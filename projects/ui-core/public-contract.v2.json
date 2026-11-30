@@ -10606,7 +10606,7 @@
           "required": false,
           "static": false,
           "status": "SUPPORTED",
-          "signature": "readonly dateFormat: import(\"@angular/core\").InputSignal<\"short\" | \"medium\" | \"long\" | \"full\" | \"numeric\">;"
+          "signature": "readonly dateFormat: import(\"@angular/core\").InputSignal<\"short\" | \"long\" | \"numeric\" | \"medium\" | \"full\">;"
         },
         {
           "id": "./date-input#NeuDateInputControl.input:dirty",
@@ -11453,7 +11453,7 @@
           "kind": "property",
           "static": false,
           "status": "INTERNAL/UNSUPPORTED",
-          "signature": "readonly texts: import(\"@angular/core\").Signal<{\n    chooseDate: string;\n    chooseTime: string;\n    prevMonth: string;\n    nextMonth: string;\n    clear: string;\n    today: string;\n    prevHour: string;\n    nextHour: string;\n    prevMinute: string;\n    nextMinute: string;\n    chooseMonth: string;\n    chooseYear: string;\n    prevYearPage: string;\n    nextYearPage: string;\n    datePlaceholder: string;\n    timePlaceholder: string;\n    dateTimePlaceholder: string;\n    rangePlaceholder: string;\n    multiplePlaceholder: string;\n    rangeStart: string;\n    rangeEnd: string;\n}>;"
+          "signature": "readonly texts: import(\"@angular/core\").Signal<{\n    chooseDate: string;\n    chooseTime: string;\n    prevMonth: string;\n    nextMonth: string;\n    clear: string;\n    today: string;\n    prevHour: string;\n    nextHour: string;\n    prevMinute: string;\n    nextMinute: string;\n    chooseMonth: string;\n    chooseYear: string;\n    prevYearPage: string;\n    nextYearPage: string;\n    datePlaceholder: string;\n    timePlaceholder: string;\n    rangePlaceholder: string;\n    multiplePlaceholder: string;\n    rangeStart: string;\n    rangeEnd: string;\n}>;"
         },
         {
           "id": "./date-input#NeuDateInputControl.property:todayCivil",
@@ -54513,7 +54513,7 @@
       "kind": "input",
       "required": false,
       "status": "SUPPORTED",
-      "signature": "readonly dateFormat: import(\"@angular/core\").InputSignal<\"short\" | \"medium\" | \"long\" | \"full\" | \"numeric\">;"
+      "signature": "readonly dateFormat: import(\"@angular/core\").InputSignal<\"short\" | \"long\" | \"numeric\" | \"medium\" | \"full\">;"
     },
     {
       "id": "./date-input#NeuDateInputControl.input:dirty",

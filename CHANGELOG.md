@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Toast supports an optional action and pauses timed dismissal while a control has focus.
 
+### Fixed
+
+- DateInput keeps its localized date and time visible while focused and accepts edits in the same format.
+
 ## [2.1.0] - 2026-11-23
 
 ### Added
