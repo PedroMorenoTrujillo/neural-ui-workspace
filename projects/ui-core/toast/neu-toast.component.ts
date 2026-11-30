@@ -1,4 +1,5 @@
-import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ViewEncapsulation, inject } from '@angular/core';
+import { NeuButtonComponent } from '@neural-ui/core/button';
 import { NeuToastService } from './neu-toast.service';
 import { NeuToastTone } from './neu-toast.types';
 import { InternalNeuIconOutletComponent, neuStructuralIconPath, neuSemanticIconText } from '@neural-ui/core/icon-outlet-internal';
@@ -36,7 +37,8 @@ const TOAST_ICONS: Record<NeuToastTone, NeuIconKey> = {
 @Component({
   selector: 'neu-toast-container',
   encapsulation: ViewEncapsulation.None,
-  imports: [InternalNeuIconOutletComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [InternalNeuIconOutletComponent, NeuButtonComponent],
   host: {
     class: 'neu-toast-container',
     '[class.neu-toast-container--top-right]': 'toastService.position() === "top-right"',
@@ -46,28 +48,43 @@ const TOAST_ICONS: Record<NeuToastTone, NeuIconKey> = {
   },
   template: `
     @for (toast of toastService.toasts(); track toast.id) {
+      @let urgent = toast.tone === 'danger' || toast.tone === 'warning';
+      @let announcementRole = urgent ? 'alert' : 'status';
       <div
+        #item
         class="neu-toast"
         [class]="'neu-toast neu-toast--' + toast.tone"
-        [attr.role]="toast.tone === 'danger' || toast.tone === 'warning' ? 'alert' : 'status'"
-        [attr.aria-live]="
-          toast.tone === 'danger' || toast.tone === 'warning' ? 'assertive' : 'polite'
-        "
+        [attr.role]="toast.action ? null : announcementRole"
+        [attr.aria-live]="toast.action ? null : urgent ? 'assertive' : 'polite'"
+        (focusin)="onFocusIn(toast.id, item, $event)"
+        (focusout)="onFocusOut(toast.id, item, $event)"
       >
         <span class="neu-toast__icon-wrap" aria-hidden="true">
           <neu-icon-outlet [icon]="getIcon(toast.tone)" [fallbackPath]="iconFallbackPath(getIcon(toast.tone))" [fallbackText]="iconFallbackText(getIcon(toast.tone))" size="1rem" />
         </span>
         <div class="neu-toast__body">
-          @if (toast.title) {
-            <p class="neu-toast__title">{{ toast.title }}</p>
+          <div [attr.role]="toast.action ? announcementRole : null">
+            @if (toast.title) {
+              <p class="neu-toast__title">{{ toast.title }}</p>
+            }
+            <p class="neu-toast__message">{{ toast.message }}</p>
+          </div>
+          @if (toast.action; as action) {
+            <button
+              neu-button
+              class="neu-toast__action"
+              type="button"
+              variant="ghost"
+              size="sm"
+              (neuClick)="dismiss(toast.id, item, true)"
+            >{{ action.label }}</button>
           }
-          <p class="neu-toast__message">{{ toast.message }}</p>
         </div>
         <button
           class="neu-toast__close"
           type="button"
           [attr.aria-label]="closeLabel"
-          (click)="toastService.dismiss(toast.id)"
+          (click)="dismiss(toast.id, item)"
         >
           <neu-icon-outlet [icon]="iconX" [fallbackPath]="iconFallbackPath(iconX)" [fallbackText]="iconFallbackText(iconX)" size="1rem" aria-hidden="true" />
         </button>
@@ -82,6 +99,28 @@ export class NeuToastContainerComponent {
   protected readonly iconFallbackText = neuSemanticIconText;
   protected readonly iconX = iconX;
   readonly toastService = inject(NeuToastService);
+  private readonly focusOrigins = new WeakMap<HTMLElement, HTMLElement>();
+
+  protected onFocusIn(id: string, item: HTMLElement, event: FocusEvent): void {
+    this.toastService.pause(id);
+    const origin = event.relatedTarget;
+    if (origin instanceof HTMLElement && !item.contains(origin)) this.focusOrigins.set(item, origin);
+  }
+
+  protected onFocusOut(id: string, item: HTMLElement, event: FocusEvent): void {
+    const next = event.relatedTarget;
+    if (!(next instanceof Node) || !item.contains(next)) this.toastService.resume(id);
+  }
+
+  protected dismiss(id: string, item: HTMLElement, activate = false): void {
+    if (activate) this.toastService.activateAction(id);
+    else this.toastService.dismiss(id);
+
+    const origin = this.focusOrigins.get(item);
+    if (origin?.isConnected && item.contains(item.ownerDocument.activeElement)) {
+      origin.focus({ preventScroll: true });
+    }
+  }
 
   getIcon(tone: NeuToastTone): NeuIconKey {
     return TOAST_ICONS[tone];

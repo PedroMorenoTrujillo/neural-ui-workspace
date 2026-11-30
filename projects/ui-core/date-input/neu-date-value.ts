@@ -16,6 +16,12 @@ export interface CivilDateRange {
   readonly end: CivilDate | null;
 }
 
+/** Two local dates and times. The consumer decides which time zone applies. */
+export interface LocalDateTimeRange {
+  readonly start: LocalDateTime | null;
+  readonly end: LocalDateTime | null;
+}
+
 export interface CivilMonth {
   readonly year: number;
   readonly month: number;
