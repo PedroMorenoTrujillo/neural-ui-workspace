@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- DateInput keeps its localized date and time visible while focused and accepts edits in the same format.
+- DateInput keeps dates and date-time values in the localized format while focused and accepts edits in that format.
 
 ## [2.1.0] - 2026-11-23
 
