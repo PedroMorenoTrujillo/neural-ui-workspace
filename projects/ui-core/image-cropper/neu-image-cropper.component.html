@@ -1,0 +1,79 @@
+@let crop = geometry();
+@if (source(); as currentSource) {
+  @if (!error() || crop) {
+    <div
+      #viewport
+      class="neu-image-cropper__viewport"
+      [class.neu-image-cropper__viewport--ready]="crop"
+      [style.--neu-crop-ratio]="ratio()"
+      [attr.role]="crop ? 'img' : null"
+      [attr.aria-label]="crop ? messages().preview : null"
+      (pointerdown)="crop && startDrag($event, viewport.getBoundingClientRect(), crop.rect, crop.image.size)"
+      (pointermove)="moveDrag($event)"
+      (pointerup)="endDrag($event)"
+      (pointercancel)="endDrag($event)"
+      (lostpointercapture)="endDrag($event)"
+    >
+      <img
+        #imageElement
+        class="neu-image-cropper__image"
+        [src]="currentSource.url"
+        alt=""
+        draggable="false"
+        decoding="async"
+        [class.neu-image-cropper__image--ready]="crop"
+        [style.width.%]="crop ? crop.image.size.width / crop.rect.width * 100 : null"
+        [style.height.%]="crop ? crop.image.size.height / crop.rect.height * 100 : null"
+        [style.transform]="offset()"
+        (load)="imageLoaded(imageElement, currentSource)"
+        (error)="imageFailed(imageElement, currentSource)"
+      />
+      @if (!crop) {
+        <span role="status">{{ messages().loading }}</span>
+      }
+    </div>
+  }
+} @else if (!error()) {
+  <p class="neu-image-cropper__hint">{{ messages().empty }}</p>
+}
+
+@if (crop) {
+  <p class="neu-image-cropper__hint">{{ messages().instructions }}</p>
+  <div class="neu-image-cropper__controls">
+    <neu-slider
+      [label]="messages().zoom"
+      [minValue]="100"
+      [maxValue]="300"
+      [step]="1"
+      unit="%"
+      [disabled]="exporting()"
+      [value]="zoom()"
+      (valueChange)="zoom.set($event)"
+    />
+    <neu-slider
+      [label]="messages().horizontal"
+      [showValue]="false"
+      [disabled]="exporting() || crop.rect.width >= crop.image.size.width"
+      [value]="position().horizontal"
+      (valueChange)="setHorizontal($event)"
+    />
+    <neu-slider
+      [label]="messages().vertical"
+      [showValue]="false"
+      [disabled]="exporting() || crop.rect.height >= crop.image.size.height"
+      [value]="position().vertical"
+      (valueChange)="setVertical($event)"
+    />
+  </div>
+}
+
+@if (error(); as failure) {
+  <p class="neu-image-cropper__error" role="alert">{{ messages()[failure] }}</p>
+}
+
+<div class="neu-image-cropper__actions">
+  <button neu-button type="button" variant="outline" (neuClick)="cancel()">{{ messages().cancel }}</button>
+  <button neu-button type="button" [disabled]="!crop || exporting()" (neuClick)="apply()">
+    {{ messages().apply }}
+  </button>
+</div>

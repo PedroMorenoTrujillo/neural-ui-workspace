@@ -68,6 +68,7 @@ const expectedSignalControls = new Map([
   ],
   ['projects/ui-core/knob/neu-knob.component.ts', /readonly\s+value\s*=\s*model<number>\(0\)/],
   ['projects/ui-core/date-input/neu-date-input.component.ts', /readonly\s+value\s*=\s*model<V>\(/],
+  ['projects/ui-core/date-input/neu-date-time-range-input.component.ts', /readonly\s+value\s*=\s*model<LocalDateTimeRange>\(/],
   [
     'projects/ui-core/select/neu-select.component.ts',
     /readonly\s+value\s*=\s*model<NeuSelectionValue<V,\s*M>>\(/,

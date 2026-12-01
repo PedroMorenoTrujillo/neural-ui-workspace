@@ -344,6 +344,7 @@
         "./date-input#isLocalTime",
         "./date-input#localDateTime",
         "./date-input#LocalDateTime",
+        "./date-input#LocalDateTimeRange",
         "./date-input#localTime",
         "./date-input#LocalTime",
         "./date-input#NeuDateBoundary",
@@ -352,9 +353,18 @@
         "./date-input#NeuDateMode",
         "./date-input#NeuDatePresentation",
         "./date-input#NeuDatePreset",
+        "./date-input#NeuDateTimeRangeInputComponent",
         "./date-input#NeuDateValue",
         "./date-input#NeuDateValueMap",
         "./date-input#NeuDateViewChangeEvent"
+      ]
+    },
+    {
+      "entrypoint": "./detail-list",
+      "types": "./types/neural-ui-core-detail-list.d.ts",
+      "exports": [
+        "./detail-list#NeuDetailItemComponent",
+        "./detail-list#NeuDetailListComponent"
       ]
     },
     {
@@ -497,6 +507,13 @@
         "./icon-outlet-internal#neuMoveUpIconPath",
         "./icon-outlet-internal#neuSemanticIconText",
         "./icon-outlet-internal#neuStructuralIconPath"
+      ]
+    },
+    {
+      "entrypoint": "./image-cropper",
+      "types": "./types/neural-ui-core-image-cropper.d.ts",
+      "exports": [
+        "./image-cropper#NeuImageCropperComponent"
       ]
     },
     {
@@ -1333,6 +1350,7 @@
       "entrypoint": "./toast",
       "types": "./types/neural-ui-core-toast.d.ts",
       "exports": [
+        "./toast#NeuToastAction",
         "./toast#NeuToastContainerComponent",
         "./toast#NeuToastItem",
         "./toast#NeuToastOptions",
@@ -10490,6 +10508,32 @@
       "members": []
     },
     {
+      "id": "./date-input#LocalDateTimeRange",
+      "entrypoint": "./date-input",
+      "name": "LocalDateTimeRange",
+      "kind": "interface",
+      "status": "SUPPORTED",
+      "signature": "export interface LocalDateTimeRange {\n}",
+      "members": [
+        {
+          "id": "./date-input#LocalDateTimeRange.property:end",
+          "name": "end",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly end: LocalDateTime | null;"
+        },
+        {
+          "id": "./date-input#LocalDateTimeRange.property:start",
+          "name": "start",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly start: LocalDateTime | null;"
+        }
+      ]
+    },
+    {
       "id": "./date-input#localTime",
       "entrypoint": "./date-input",
       "name": "localTime",
@@ -10562,7 +10606,7 @@
           "required": false,
           "static": false,
           "status": "SUPPORTED",
-          "signature": "readonly dateFormat: import(\"@angular/core\").InputSignal<\"short\" | \"medium\" | \"long\" | \"full\" | \"numeric\">;"
+          "signature": "readonly dateFormat: import(\"@angular/core\").InputSignal<\"short\" | \"long\" | \"numeric\" | \"medium\" | \"full\">;"
         },
         {
           "id": "./date-input#NeuDateInputControl.input:dirty",
@@ -11409,7 +11453,7 @@
           "kind": "property",
           "static": false,
           "status": "INTERNAL/UNSUPPORTED",
-          "signature": "readonly texts: import(\"@angular/core\").Signal<{\n    chooseDate: string;\n    chooseTime: string;\n    prevMonth: string;\n    nextMonth: string;\n    clear: string;\n    today: string;\n    prevHour: string;\n    nextHour: string;\n    prevMinute: string;\n    nextMinute: string;\n    chooseMonth: string;\n    chooseYear: string;\n    prevYearPage: string;\n    nextYearPage: string;\n    datePlaceholder: string;\n    timePlaceholder: string;\n    dateTimePlaceholder: string;\n    rangePlaceholder: string;\n    multiplePlaceholder: string;\n    rangeStart: string;\n    rangeEnd: string;\n}>;"
+          "signature": "readonly texts: import(\"@angular/core\").Signal<{\n    chooseDate: string;\n    chooseTime: string;\n    prevMonth: string;\n    nextMonth: string;\n    clear: string;\n    today: string;\n    prevHour: string;\n    nextHour: string;\n    prevMinute: string;\n    nextMinute: string;\n    chooseMonth: string;\n    chooseYear: string;\n    prevYearPage: string;\n    nextYearPage: string;\n    timePlaceholder: string;\n    rangePlaceholder: string;\n    multiplePlaceholder: string;\n    rangeStart: string;\n    rangeEnd: string;\n}>;"
         },
         {
           "id": "./date-input#NeuDateInputControl.property:todayCivil",
@@ -11530,6 +11574,230 @@
       ]
     },
     {
+      "id": "./date-input#NeuDateTimeRangeInputComponent",
+      "entrypoint": "./date-input",
+      "name": "NeuDateTimeRangeInputComponent",
+      "kind": "component",
+      "status": "SUPPORTED",
+      "selector": "neu-date-time-range-input",
+      "signature": "export declare class NeuDateTimeRangeInputComponent implements FormValueControl<LocalDateTimeRange> {\n}",
+      "members": [
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.input:disabled",
+          "name": "disabled",
+          "kind": "input",
+          "publicName": "disabled",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly disabled: import(\"@angular/core\").InputSignal<boolean>;"
+        },
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.input:earliest",
+          "name": "earliest",
+          "kind": "input",
+          "publicName": "earliest",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly earliest: import(\"@angular/core\").InputSignal<LocalDateTime | undefined>;"
+        },
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.input:endLabel",
+          "name": "endLabel",
+          "kind": "input",
+          "publicName": "endLabel",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly endLabel: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.input:errorMessage",
+          "name": "errorMessage",
+          "kind": "input",
+          "publicName": "errorMessage",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly errorMessage: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.input:errors",
+          "name": "errors",
+          "kind": "input",
+          "publicName": "errors",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly errors: import(\"@angular/core\").InputSignal<readonly ValidationError.WithOptionalFieldTree[]>;"
+        },
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.input:floatingLabel",
+          "name": "floatingLabel",
+          "kind": "input",
+          "publicName": "floatingLabel",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly floatingLabel: import(\"@angular/core\").InputSignal<boolean>;"
+        },
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.input:hidden",
+          "name": "hidden",
+          "kind": "input",
+          "publicName": "hidden",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly hidden: import(\"@angular/core\").InputSignal<boolean>;"
+        },
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.input:invalid",
+          "name": "invalid",
+          "kind": "input",
+          "publicName": "invalid",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly invalid: import(\"@angular/core\").InputSignal<boolean>;"
+        },
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.input:label",
+          "name": "label",
+          "kind": "input",
+          "publicName": "label",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly label: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.input:latest",
+          "name": "latest",
+          "kind": "input",
+          "publicName": "latest",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly latest: import(\"@angular/core\").InputSignal<LocalDateTime | undefined>;"
+        },
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.input:locale",
+          "name": "locale",
+          "kind": "input",
+          "publicName": "locale",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly locale: import(\"@angular/core\").InputSignal<string | null>;"
+        },
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.input:pending",
+          "name": "pending",
+          "kind": "input",
+          "publicName": "pending",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly pending: import(\"@angular/core\").InputSignal<boolean>;"
+        },
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.input:readonly",
+          "name": "readonly",
+          "kind": "input",
+          "publicName": "readonly",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly readonly: import(\"@angular/core\").InputSignal<boolean>;"
+        },
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.input:required",
+          "name": "required",
+          "kind": "input",
+          "publicName": "required",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly required: import(\"@angular/core\").InputSignal<boolean>;"
+        },
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.input:startLabel",
+          "name": "startLabel",
+          "kind": "input",
+          "publicName": "startLabel",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly startLabel: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.input:step",
+          "name": "step",
+          "kind": "input",
+          "publicName": "step",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly step: import(\"@angular/core\").InputSignal<number>;"
+        },
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.method:focus",
+          "name": "focus",
+          "kind": "method",
+          "static": false,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "focus(options?: FocusOptions): void;"
+        },
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.method:reset",
+          "name": "reset",
+          "kind": "method",
+          "static": false,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "reset(): void;"
+        },
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.model:value",
+          "name": "value",
+          "kind": "model",
+          "publicName": "value",
+          "changePublicName": "valueChange",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly value: import(\"@angular/core\").ModelSignal<LocalDateTimeRange>;"
+        },
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.output:touch",
+          "name": "touch",
+          "kind": "output",
+          "publicName": "touch",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly touch: import(\"@angular/core\").OutputEmitterRef<void>;"
+        },
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.property:ɵcmp",
+          "name": "ɵcmp",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuDateTimeRangeInputComponent, \"neu-date-time-range-input\", never, {\n    \"value\": {\n        \"alias\": \"value\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"label\": {\n        \"alias\": \"label\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"startLabel\": {\n        \"alias\": \"startLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"endLabel\": {\n        \"alias\": \"endLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"earliest\": {\n        \"alias\": \"earliest\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"latest\": {\n        \"alias\": \"latest\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"step\": {\n        \"alias\": \"step\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"locale\": {\n        \"alias\": \"locale\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"floatingLabel\": {\n        \"alias\": \"floatingLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"required\": {\n        \"alias\": \"required\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"readonly\": {\n        \"alias\": \"readonly\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"disabled\": {\n        \"alias\": \"disabled\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"hidden\": {\n        \"alias\": \"hidden\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"pending\": {\n        \"alias\": \"pending\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"invalid\": {\n        \"alias\": \"invalid\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"errors\": {\n        \"alias\": \"errors\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"errorMessage\": {\n        \"alias\": \"errorMessage\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {\n    \"value\": \"valueChange\";\n    \"touch\": \"touch\";\n}, never, never, true, never>;"
+        },
+        {
+          "id": "./date-input#NeuDateTimeRangeInputComponent.property:ɵfac",
+          "name": "ɵfac",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵfac: i0.ɵɵFactoryDeclaration<NeuDateTimeRangeInputComponent, never>;"
+        }
+      ]
+    },
+    {
       "id": "./date-input#NeuDateValue",
       "entrypoint": "./date-input",
       "name": "NeuDateValue",
@@ -11627,6 +11895,90 @@
           "static": false,
           "status": "SUPPORTED",
           "signature": "readonly start: CivilDate;"
+        }
+      ]
+    },
+    {
+      "id": "./detail-list#NeuDetailItemComponent",
+      "entrypoint": "./detail-list",
+      "name": "NeuDetailItemComponent",
+      "kind": "component",
+      "status": "SUPPORTED",
+      "selector": "div[neu-detail-item]",
+      "signature": "export declare class NeuDetailItemComponent {\n}",
+      "members": [
+        {
+          "id": "./detail-list#NeuDetailItemComponent.input:label",
+          "name": "label",
+          "kind": "input",
+          "publicName": "label",
+          "required": true,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly label: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./detail-list#NeuDetailItemComponent.property:ɵcmp",
+          "name": "ɵcmp",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuDetailItemComponent, \"div[neu-detail-item]\", never, {\n    \"label\": {\n        \"alias\": \"label\";\n        \"required\": true;\n        \"isSignal\": true;\n    };\n}, {}, never, [\n    \"*\"\n], true, never>;"
+        },
+        {
+          "id": "./detail-list#NeuDetailItemComponent.property:ɵfac",
+          "name": "ɵfac",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵfac: i0.ɵɵFactoryDeclaration<NeuDetailItemComponent, never>;"
+        }
+      ]
+    },
+    {
+      "id": "./detail-list#NeuDetailListComponent",
+      "entrypoint": "./detail-list",
+      "name": "NeuDetailListComponent",
+      "kind": "component",
+      "status": "SUPPORTED",
+      "selector": "neu-detail-list",
+      "signature": "export declare class NeuDetailListComponent {\n}",
+      "members": [
+        {
+          "id": "./detail-list#NeuDetailListComponent.input:ariaLabel",
+          "name": "ariaLabel",
+          "kind": "input",
+          "publicName": "ariaLabel",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly ariaLabel: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./detail-list#NeuDetailListComponent.input:columns",
+          "name": "columns",
+          "kind": "input",
+          "publicName": "columns",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly columns: import(\"@angular/core\").InputSignal<number>;"
+        },
+        {
+          "id": "./detail-list#NeuDetailListComponent.property:ɵcmp",
+          "name": "ɵcmp",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuDetailListComponent, \"neu-detail-list\", never, {\n    \"columns\": {\n        \"alias\": \"columns\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"ariaLabel\": {\n        \"alias\": \"ariaLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {}, never, [\n    \"[neu-detail-item]\"\n], true, never>;"
+        },
+        {
+          "id": "./detail-list#NeuDetailListComponent.property:ɵfac",
+          "name": "ɵfac",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵfac: i0.ɵɵFactoryDeclaration<NeuDetailListComponent, never>;"
         }
       ]
     },
@@ -14934,6 +15286,83 @@
       "status": "INTERNAL/UNSUPPORTED",
       "signature": "export declare function neuStructuralIconPath(key: string): string | null;",
       "members": []
+    },
+    {
+      "id": "./image-cropper#NeuImageCropperComponent",
+      "entrypoint": "./image-cropper",
+      "name": "NeuImageCropperComponent",
+      "kind": "component",
+      "status": "SUPPORTED",
+      "selector": "neu-image-cropper",
+      "signature": "export declare class NeuImageCropperComponent {\n}",
+      "members": [
+        {
+          "id": "./image-cropper#NeuImageCropperComponent.input:aspectRatio",
+          "name": "aspectRatio",
+          "kind": "input",
+          "publicName": "aspectRatio",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly aspectRatio: import(\"@angular/core\").InputSignal<number>;"
+        },
+        {
+          "id": "./image-cropper#NeuImageCropperComponent.input:file",
+          "name": "file",
+          "kind": "input",
+          "publicName": "file",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly file: import(\"@angular/core\").InputSignal<File | null>;"
+        },
+        {
+          "id": "./image-cropper#NeuImageCropperComponent.input:locale",
+          "name": "locale",
+          "kind": "input",
+          "publicName": "locale",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly locale: import(\"@angular/core\").InputSignal<string | undefined>;"
+        },
+        {
+          "id": "./image-cropper#NeuImageCropperComponent.output:cancelRequested",
+          "name": "cancelRequested",
+          "kind": "output",
+          "publicName": "cancelRequested",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly cancelRequested: import(\"@angular/core\").OutputEmitterRef<void>;"
+        },
+        {
+          "id": "./image-cropper#NeuImageCropperComponent.output:cropped",
+          "name": "cropped",
+          "kind": "output",
+          "publicName": "cropped",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly cropped: import(\"@angular/core\").OutputEmitterRef<Blob>;"
+        },
+        {
+          "id": "./image-cropper#NeuImageCropperComponent.property:ɵcmp",
+          "name": "ɵcmp",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuImageCropperComponent, \"neu-image-cropper\", never, {\n    \"file\": {\n        \"alias\": \"file\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"aspectRatio\": {\n        \"alias\": \"aspectRatio\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"locale\": {\n        \"alias\": \"locale\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {\n    \"cropped\": \"cropped\";\n    \"cancelRequested\": \"cancelRequested\";\n}, never, never, true, never>;"
+        },
+        {
+          "id": "./image-cropper#NeuImageCropperComponent.property:ɵfac",
+          "name": "ɵfac",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵfac: i0.ɵɵFactoryDeclaration<NeuImageCropperComponent, never>;"
+        }
+      ]
     },
     {
       "id": "./image-viewer#NeuImageViewerDirective",
@@ -42851,6 +43280,32 @@
       ]
     },
     {
+      "id": "./toast#NeuToastAction",
+      "entrypoint": "./toast",
+      "name": "NeuToastAction",
+      "kind": "interface",
+      "status": "SUPPORTED",
+      "signature": "export interface NeuToastAction {\n}",
+      "members": [
+        {
+          "id": "./toast#NeuToastAction.property:label",
+          "name": "label",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly label: string;"
+        },
+        {
+          "id": "./toast#NeuToastAction.property:onAction",
+          "name": "onAction",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly onAction: () => void | Promise<void>;"
+        }
+      ]
+    },
+    {
       "id": "./toast#NeuToastContainerComponent",
       "entrypoint": "./toast",
       "name": "NeuToastContainerComponent",
@@ -42899,8 +43354,16 @@
       "name": "NeuToastItem",
       "kind": "interface",
       "status": "SUPPORTED",
-      "signature": "export interface NeuToastItem extends Required<Omit<NeuToastOptions, 'title'>> {\n}",
+      "signature": "export interface NeuToastItem extends Required<Omit<NeuToastOptions, 'title' | 'action'>> {\n}",
       "members": [
+        {
+          "id": "./toast#NeuToastItem.property:action",
+          "name": "action",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "action?: NeuToastAction;"
+        },
         {
           "id": "./toast#NeuToastItem.property:id",
           "name": "id",
@@ -42927,6 +43390,14 @@
       "status": "SUPPORTED",
       "signature": "export interface NeuToastOptions {\n}",
       "members": [
+        {
+          "id": "./toast#NeuToastOptions.property:action",
+          "name": "action",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "action?: NeuToastAction;"
+        },
         {
           "id": "./toast#NeuToastOptions.property:duration",
           "name": "duration",
@@ -42979,6 +43450,14 @@
       "signature": "export declare class NeuToastService {\n}",
       "members": [
         {
+          "id": "./toast#NeuToastService.method:activateAction",
+          "name": "activateAction",
+          "kind": "method",
+          "static": false,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "activateAction(id: string): void;"
+        },
+        {
           "id": "./toast#NeuToastService.method:clear",
           "name": "clear",
           "kind": "method",
@@ -43009,6 +43488,22 @@
           "static": false,
           "status": "SUPPORTED",
           "signature": "info(message: string, opts?: Partial<NeuToastOptions>): string;"
+        },
+        {
+          "id": "./toast#NeuToastService.method:pause",
+          "name": "pause",
+          "kind": "method",
+          "static": false,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "pause(id: string): void;"
+        },
+        {
+          "id": "./toast#NeuToastService.method:resume",
+          "name": "resume",
+          "kind": "method",
+          "static": false,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "resume(id: string): void;"
         },
         {
           "id": "./toast#NeuToastService.method:setPosition",
@@ -54018,7 +54513,7 @@
       "kind": "input",
       "required": false,
       "status": "SUPPORTED",
-      "signature": "readonly dateFormat: import(\"@angular/core\").InputSignal<\"short\" | \"medium\" | \"long\" | \"full\" | \"numeric\">;"
+      "signature": "readonly dateFormat: import(\"@angular/core\").InputSignal<\"short\" | \"long\" | \"numeric\" | \"medium\" | \"full\">;"
     },
     {
       "id": "./date-input#NeuDateInputControl.input:dirty",
@@ -54440,6 +54935,259 @@
       "required": false,
       "status": "SUPPORTED",
       "signature": "readonly viewChange: import(\"@angular/core\").OutputEmitterRef<NeuDateViewChangeEvent>;"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:disabled",
+      "entrypoint": "./date-input",
+      "declaration": "NeuDateTimeRangeInputComponent",
+      "selector": "neu-date-time-range-input",
+      "propertyName": "disabled",
+      "publicName": "disabled",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly disabled: import(\"@angular/core\").InputSignal<boolean>;"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:earliest",
+      "entrypoint": "./date-input",
+      "declaration": "NeuDateTimeRangeInputComponent",
+      "selector": "neu-date-time-range-input",
+      "propertyName": "earliest",
+      "publicName": "earliest",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly earliest: import(\"@angular/core\").InputSignal<LocalDateTime | undefined>;"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:endLabel",
+      "entrypoint": "./date-input",
+      "declaration": "NeuDateTimeRangeInputComponent",
+      "selector": "neu-date-time-range-input",
+      "propertyName": "endLabel",
+      "publicName": "endLabel",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly endLabel: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:errorMessage",
+      "entrypoint": "./date-input",
+      "declaration": "NeuDateTimeRangeInputComponent",
+      "selector": "neu-date-time-range-input",
+      "propertyName": "errorMessage",
+      "publicName": "errorMessage",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly errorMessage: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:errors",
+      "entrypoint": "./date-input",
+      "declaration": "NeuDateTimeRangeInputComponent",
+      "selector": "neu-date-time-range-input",
+      "propertyName": "errors",
+      "publicName": "errors",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly errors: import(\"@angular/core\").InputSignal<readonly ValidationError.WithOptionalFieldTree[]>;"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:floatingLabel",
+      "entrypoint": "./date-input",
+      "declaration": "NeuDateTimeRangeInputComponent",
+      "selector": "neu-date-time-range-input",
+      "propertyName": "floatingLabel",
+      "publicName": "floatingLabel",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly floatingLabel: import(\"@angular/core\").InputSignal<boolean>;"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:hidden",
+      "entrypoint": "./date-input",
+      "declaration": "NeuDateTimeRangeInputComponent",
+      "selector": "neu-date-time-range-input",
+      "propertyName": "hidden",
+      "publicName": "hidden",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly hidden: import(\"@angular/core\").InputSignal<boolean>;"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:invalid",
+      "entrypoint": "./date-input",
+      "declaration": "NeuDateTimeRangeInputComponent",
+      "selector": "neu-date-time-range-input",
+      "propertyName": "invalid",
+      "publicName": "invalid",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly invalid: import(\"@angular/core\").InputSignal<boolean>;"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:label",
+      "entrypoint": "./date-input",
+      "declaration": "NeuDateTimeRangeInputComponent",
+      "selector": "neu-date-time-range-input",
+      "propertyName": "label",
+      "publicName": "label",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly label: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:latest",
+      "entrypoint": "./date-input",
+      "declaration": "NeuDateTimeRangeInputComponent",
+      "selector": "neu-date-time-range-input",
+      "propertyName": "latest",
+      "publicName": "latest",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly latest: import(\"@angular/core\").InputSignal<LocalDateTime | undefined>;"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:locale",
+      "entrypoint": "./date-input",
+      "declaration": "NeuDateTimeRangeInputComponent",
+      "selector": "neu-date-time-range-input",
+      "propertyName": "locale",
+      "publicName": "locale",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly locale: import(\"@angular/core\").InputSignal<string | null>;"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:pending",
+      "entrypoint": "./date-input",
+      "declaration": "NeuDateTimeRangeInputComponent",
+      "selector": "neu-date-time-range-input",
+      "propertyName": "pending",
+      "publicName": "pending",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly pending: import(\"@angular/core\").InputSignal<boolean>;"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:readonly",
+      "entrypoint": "./date-input",
+      "declaration": "NeuDateTimeRangeInputComponent",
+      "selector": "neu-date-time-range-input",
+      "propertyName": "readonly",
+      "publicName": "readonly",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly readonly: import(\"@angular/core\").InputSignal<boolean>;"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:required",
+      "entrypoint": "./date-input",
+      "declaration": "NeuDateTimeRangeInputComponent",
+      "selector": "neu-date-time-range-input",
+      "propertyName": "required",
+      "publicName": "required",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly required: import(\"@angular/core\").InputSignal<boolean>;"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:startLabel",
+      "entrypoint": "./date-input",
+      "declaration": "NeuDateTimeRangeInputComponent",
+      "selector": "neu-date-time-range-input",
+      "propertyName": "startLabel",
+      "publicName": "startLabel",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly startLabel: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:step",
+      "entrypoint": "./date-input",
+      "declaration": "NeuDateTimeRangeInputComponent",
+      "selector": "neu-date-time-range-input",
+      "propertyName": "step",
+      "publicName": "step",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly step: import(\"@angular/core\").InputSignal<number>;"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.model:value",
+      "entrypoint": "./date-input",
+      "declaration": "NeuDateTimeRangeInputComponent",
+      "selector": "neu-date-time-range-input",
+      "propertyName": "value",
+      "publicName": "value",
+      "changePublicName": "valueChange",
+      "kind": "model",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly value: import(\"@angular/core\").ModelSignal<LocalDateTimeRange>;"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.output:touch",
+      "entrypoint": "./date-input",
+      "declaration": "NeuDateTimeRangeInputComponent",
+      "selector": "neu-date-time-range-input",
+      "propertyName": "touch",
+      "publicName": "touch",
+      "kind": "output",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly touch: import(\"@angular/core\").OutputEmitterRef<void>;"
+    },
+    {
+      "id": "./detail-list#NeuDetailItemComponent.input:label",
+      "entrypoint": "./detail-list",
+      "declaration": "NeuDetailItemComponent",
+      "selector": "div[neu-detail-item]",
+      "propertyName": "label",
+      "publicName": "label",
+      "kind": "input",
+      "required": true,
+      "status": "SUPPORTED",
+      "signature": "readonly label: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
+      "id": "./detail-list#NeuDetailListComponent.input:ariaLabel",
+      "entrypoint": "./detail-list",
+      "declaration": "NeuDetailListComponent",
+      "selector": "neu-detail-list",
+      "propertyName": "ariaLabel",
+      "publicName": "ariaLabel",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly ariaLabel: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
+      "id": "./detail-list#NeuDetailListComponent.input:columns",
+      "entrypoint": "./detail-list",
+      "declaration": "NeuDetailListComponent",
+      "selector": "neu-detail-list",
+      "propertyName": "columns",
+      "publicName": "columns",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly columns: import(\"@angular/core\").InputSignal<number>;"
     },
     {
       "id": "./divider#NeuDividerComponent.input:label",
@@ -55820,6 +56568,66 @@
       "required": false,
       "status": "INTERNAL/UNSUPPORTED",
       "signature": "readonly strokeWidth: import(\"@angular/core\").InputSignal<number>;"
+    },
+    {
+      "id": "./image-cropper#NeuImageCropperComponent.input:aspectRatio",
+      "entrypoint": "./image-cropper",
+      "declaration": "NeuImageCropperComponent",
+      "selector": "neu-image-cropper",
+      "propertyName": "aspectRatio",
+      "publicName": "aspectRatio",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly aspectRatio: import(\"@angular/core\").InputSignal<number>;"
+    },
+    {
+      "id": "./image-cropper#NeuImageCropperComponent.input:file",
+      "entrypoint": "./image-cropper",
+      "declaration": "NeuImageCropperComponent",
+      "selector": "neu-image-cropper",
+      "propertyName": "file",
+      "publicName": "file",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly file: import(\"@angular/core\").InputSignal<File | null>;"
+    },
+    {
+      "id": "./image-cropper#NeuImageCropperComponent.input:locale",
+      "entrypoint": "./image-cropper",
+      "declaration": "NeuImageCropperComponent",
+      "selector": "neu-image-cropper",
+      "propertyName": "locale",
+      "publicName": "locale",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly locale: import(\"@angular/core\").InputSignal<string | undefined>;"
+    },
+    {
+      "id": "./image-cropper#NeuImageCropperComponent.output:cancelRequested",
+      "entrypoint": "./image-cropper",
+      "declaration": "NeuImageCropperComponent",
+      "selector": "neu-image-cropper",
+      "propertyName": "cancelRequested",
+      "publicName": "cancelRequested",
+      "kind": "output",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly cancelRequested: import(\"@angular/core\").OutputEmitterRef<void>;"
+    },
+    {
+      "id": "./image-cropper#NeuImageCropperComponent.output:cropped",
+      "entrypoint": "./image-cropper",
+      "declaration": "NeuImageCropperComponent",
+      "selector": "neu-image-cropper",
+      "propertyName": "cropped",
+      "publicName": "cropped",
+      "kind": "output",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly cropped: import(\"@angular/core\").OutputEmitterRef<Blob>;"
     },
     {
       "id": "./image-viewer#NeuImageViewerDirective.input:neuImageViewer",
@@ -68685,33 +69493,33 @@
     "--neu-z-toast"
   ],
   "summary": {
-    "entrypoints": 106,
-    "exportedDeclarations": 897,
+    "entrypoints": 108,
+    "exportedDeclarations": 903,
     "declarationKinds": {
       "class": 19,
-      "component": 101,
+      "component": 105,
       "directive": 119,
       "function": 57,
-      "interface": 287,
+      "interface": 289,
       "reexport": 48,
       "service": 12,
       "token": 5,
       "type": 202,
       "variable": 47
     },
-    "publicSymbols": 5467,
+    "publicSymbols": 5518,
     "statuses": {
-      "SUPPORTED": 3458,
+      "SUPPORTED": 3496,
       "COMPATIBILITY": 0,
       "DEPRECATED": 0,
-      "INTERNAL/UNSUPPORTED": 1990,
+      "INTERNAL/UNSUPPORTED": 2003,
       "REVIEW": 19
     },
     "bindings": {
-      "input": 1262,
-      "output": 240,
-      "model": 26,
-      "total": 1528
+      "input": 1284,
+      "output": 243,
+      "model": 27,
+      "total": 1554
     },
     "designTokens": 251
   }

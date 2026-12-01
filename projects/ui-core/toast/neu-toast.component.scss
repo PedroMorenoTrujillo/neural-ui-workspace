@@ -138,6 +138,14 @@
   word-break: break-word;
 }
 
+.neu-toast__action {
+  margin-block-start: var(--neu-space-2);
+  max-inline-size: 100%;
+  min-block-size: 2rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .neu-toast__close {
   flex-shrink: 0;
   display: flex;

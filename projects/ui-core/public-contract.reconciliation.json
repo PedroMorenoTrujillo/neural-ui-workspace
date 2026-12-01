@@ -4,17 +4,17 @@
   "newSchemaVersion": 2,
   "summary": {
     "oldBindings": 1167,
-    "declarationBindings": 1528,
-    "bindingDelta": 361,
+    "declarationBindings": 1554,
+    "bindingDelta": 387,
     "mapped": 618,
     "aliasCorrections": 3,
     "missingOldEntries": 543,
-    "newlyDiscovered": 904,
+    "newlyDiscovered": 930,
     "ambiguities": 6,
     "discoveryReasons": {
       "compound-declaration-collision-hidden-by-file-oriented-snapshot": 6,
-      "declaration-or-selector-was-not-recorded": 476,
-      "model-binding-was-not-supported": 26,
+      "declaration-or-selector-was-not-recorded": 501,
+      "model-binding-was-not-supported": 27,
       "multiline-annotated-or-compound-declaration-was-missed": 396
     }
   },
@@ -3722,6 +3722,90 @@
       "reason": "multiline-annotated-or-compound-declaration-was-missed"
     },
     {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:disabled",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:earliest",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:endLabel",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:errorMessage",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:errors",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:floatingLabel",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:hidden",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:invalid",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:label",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:latest",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:locale",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:pending",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:readonly",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:required",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:startLabel",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.input:step",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.model:value",
+      "reason": "model-binding-was-not-supported"
+    },
+    {
+      "id": "./date-input#NeuDateTimeRangeInputComponent.output:touch",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./detail-list#NeuDetailItemComponent.input:label",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./detail-list#NeuDetailListComponent.input:ariaLabel",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./detail-list#NeuDetailListComponent.input:columns",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
       "id": "./dock#NeuDockComponent.input:ariaLabel",
       "reason": "declaration-or-selector-was-not-recorded"
     },
@@ -3999,6 +4083,26 @@
     },
     {
       "id": "./icon-outlet-internal#InternalNeuIconOutletComponent.input:strokeWidth",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./image-cropper#NeuImageCropperComponent.input:aspectRatio",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./image-cropper#NeuImageCropperComponent.input:file",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./image-cropper#NeuImageCropperComponent.input:locale",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./image-cropper#NeuImageCropperComponent.output:cancelRequested",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./image-cropper#NeuImageCropperComponent.output:cropped",
       "reason": "declaration-or-selector-was-not-recorded"
     },
     {

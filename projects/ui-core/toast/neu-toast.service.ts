@@ -1,7 +1,13 @@
 import { isPlatformBrowser } from '@angular/common';
-import { DestroyRef, Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
+import { DestroyRef, ErrorHandler, Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { NeuIdGenerator } from '@neural-ui/core/internal';
 import { NeuToastItem, NeuToastOptions, NeuToastPosition } from './neu-toast.types';
+
+interface ToastTimer {
+  remaining: number;
+  startedAt: number;
+  handle?: ReturnType<typeof setTimeout>;
+}
 
 /**
  * NeuralUI Toast Service
@@ -18,13 +24,14 @@ import { NeuToastItem, NeuToastOptions, NeuToastPosition } from './neu-toast.typ
 export class NeuToastService {
   private readonly ids = inject(NeuIdGenerator);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly errorHandler = inject(ErrorHandler);
   /** Lista reactiva de toasts activos / Reactive list of active toasts */
   readonly toasts = signal<NeuToastItem[]>([]);
 
   /** Posición del contenedor de toasts / Toast container position */
   readonly position = signal<NeuToastPosition>('top-right');
 
-  private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
+  private readonly timers = new Map<string, ToastTimer>();
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.clear());
@@ -36,7 +43,7 @@ export class NeuToastService {
 
   show(options: NeuToastOptions): string {
     const id = this.ids.getId('neu-toast-');
-    const duration = options.duration ?? 4000;
+    const duration = options.duration ?? (options.action ? 0 : 4000);
 
     const item: NeuToastItem = {
       id,
@@ -44,13 +51,14 @@ export class NeuToastService {
       title: options.title ?? '',
       tone: options.tone ?? 'info',
       duration,
+      ...(options.action ? { action: options.action } : {}),
     };
 
     this.toasts.update((list) => [...list, item]);
 
     if (this.isBrowser && duration > 0) {
-      const timer = setTimeout(() => this.dismiss(id), duration);
-      this.timers.set(id, timer);
+      this.timers.set(id, { remaining: duration, startedAt: 0 });
+      this.resume(id);
     }
 
     return id;
@@ -73,22 +81,45 @@ export class NeuToastService {
   }
 
   dismiss(id: string): void {
-    this.clearTimer(id);
+    clearTimeout(this.timers.get(id)?.handle);
+    this.timers.delete(id);
     this.toasts.update((list) => list.filter((t) => t.id !== id));
   }
 
   clear(): void {
     for (const timer of this.timers.values()) {
-      clearTimeout(timer);
+      clearTimeout(timer.handle);
     }
     this.timers.clear();
     this.toasts.set([]);
   }
 
-  private clearTimer(id: string): void {
+  /** Pause an active auto-dismiss timer while a toast control has focus. */
+  pause(id: string): void {
     const timer = this.timers.get(id);
-    if (!timer) return;
-    clearTimeout(timer);
-    this.timers.delete(id);
+    if (timer?.handle === undefined) return;
+    clearTimeout(timer.handle);
+    timer.handle = undefined;
+    timer.remaining = Math.max(0, timer.remaining - (Date.now() - timer.startedAt));
+  }
+
+  /** Resume the remaining display time when focus leaves the toast. */
+  resume(id: string): void {
+    const timer = this.timers.get(id);
+    if (!timer || timer.handle !== undefined) return;
+    timer.startedAt = Date.now();
+    timer.handle = setTimeout(() => this.dismiss(id), timer.remaining);
+  }
+
+  /** Dismiss the toast and invoke its action once. */
+  activateAction(id: string): void {
+    const action = this.toasts().find((toast) => toast.id === id)?.action;
+    if (!action) return;
+    this.dismiss(id);
+    try {
+      void Promise.resolve(action.onAction()).catch((error: unknown) => this.errorHandler.handleError(error));
+    } catch (error) {
+      this.errorHandler.handleError(error);
+    }
   }
 }

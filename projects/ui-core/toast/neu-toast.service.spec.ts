@@ -1,4 +1,4 @@
-import { PLATFORM_ID } from '@angular/core';
+import { ErrorHandler, PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NeuToastService } from './neu-toast.service';
 
@@ -155,6 +155,57 @@ describe('NeuToastService', () => {
 
     expect(service.toasts()).toHaveLength(1);
     expect(service.toasts()[0].message).toBe('A');
+  });
+
+  it('keeps actions reachable by default and invokes each one at most once', () => {
+    vi.useFakeTimers();
+    const onAction = vi.fn();
+    const id = service.success('Archived', { action: { label: 'Undo', onAction } });
+    vi.advanceTimersByTime(30_000);
+    expect(service.toasts()[0]?.id).toBe(id);
+    service.activateAction(id);
+    service.activateAction(id);
+    expect(onAction).toHaveBeenCalledOnce();
+    expect(service.toasts()).toEqual([]);
+  });
+
+  it('retains the remaining timeout while a toast action has focus', () => {
+    vi.useFakeTimers();
+    const id = service.show({
+      message: 'Archived', duration: 1000, action: { label: 'Undo', onAction: vi.fn() },
+    });
+    vi.advanceTimersByTime(250);
+    service.pause(id);
+    service.pause(id);
+    vi.advanceTimersByTime(5000);
+    expect(service.toasts()).toHaveLength(1);
+    service.resume(id);
+    service.resume(id);
+    vi.advanceTimersByTime(749);
+    expect(service.toasts()).toHaveLength(1);
+    vi.advanceTimersByTime(1);
+    expect(service.toasts()).toEqual([]);
+  });
+
+  it('reports an async failure through Angular and consumes the action', async () => {
+    const error = new Error('Undo failed');
+    const handler = vi.spyOn(TestBed.inject(ErrorHandler), 'handleError').mockImplementation(() => {});
+    const id = service.show({
+      message: 'Archived', action: { label: 'Undo', onAction: async () => { throw error; } },
+    });
+    service.activateAction(id);
+    await Promise.resolve();
+    expect(handler).toHaveBeenCalledWith(error);
+    expect(service.toasts()).toEqual([]);
+  });
+
+  it('reports a synchronous failure through Angular and consumes the action', () => {
+    const error = new Error('Undo failed');
+    const handler = vi.spyOn(TestBed.inject(ErrorHandler), 'handleError').mockImplementation(() => {});
+    const id = service.show({ message: 'Archived', action: { label: 'Undo', onAction: () => { throw error; } } });
+    service.activateAction(id);
+    expect(handler).toHaveBeenCalledWith(error);
+    expect(service.toasts()).toEqual([]);
   });
 });
 

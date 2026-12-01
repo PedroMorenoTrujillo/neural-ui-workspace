@@ -526,6 +526,120 @@ describe('NeuDateInputComponent', () => {
     expect(dateTimeFixture.componentInstance.value()).toBe('2026-03-29T02:30');
   });
 
+  it('keeps the displayed datetime when clicking, closing the picker or tabbing out', async () => {
+    const fixture = create('datetime');
+    fixture.componentRef.setInput('locale', 'es-ES');
+    fixture.componentRef.setInput('value', localDateTime('2026-12-04T18:00'));
+    fixture.detectChanges();
+    const changed = vi.fn();
+    fixture.componentInstance.value.subscribe(changed);
+    expect(input(fixture).value).toBe('04/12/2026, 18:00');
+    input(fixture).focus();
+    input(fixture).click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.isOpen()).toBe(true);
+    expect(input(fixture).value).toBe('04/12/2026, 18:00');
+    fixture.componentInstance.close(true);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(input(fixture).value).toBe('04/12/2026, 18:00');
+    expect(changed).not.toHaveBeenCalled();
+  });
+
+  it('keeps a plain date localized on focus, picker close and blur', async () => {
+    const fixture = create('date');
+    fixture.componentRef.setInput('locale', 'es-ES');
+    fixture.componentRef.setInput('value', civilDate('2026-10-15'));
+    fixture.detectChanges();
+    const changed = vi.fn();
+    fixture.componentInstance.value.subscribe(changed);
+    expect(input(fixture).value).toBe('15/10/2026');
+    input(fixture).focus();
+    fixture.detectChanges();
+    expect(input(fixture).value).toBe('15/10/2026');
+    input(fixture).click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.isOpen()).toBe(true);
+    expect(input(fixture).value).toBe('15/10/2026');
+    fixture.componentInstance.close(true);
+    await fixture.whenStable();
+    input(fixture).blur();
+    await fixture.whenStable();
+    expect(input(fixture).value).toBe('15/10/2026');
+    expect(changed).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['es-ES', 'short', '05/12/2026', '2026-12-05'],
+    ['en-US', 'short', '12/05/2026', '2026-12-05'],
+    ['en-GB', 'medium', '05 Dec 2026', '2026-12-05'],
+    ['es-ES', 'full', 'sábado, 5 de diciembre de 2026', '2026-12-05'],
+    ['en-US', 'numeric', '12/5/96', '1996-12-05'],
+    ['ar-EG', 'short', '٠٥/١٢/٢٠٢٦', '2026-12-05'],
+  ])('edits the displayed %s %s plain date with a civil ISO value', (locale, format, text, expected) => {
+    const fixture = create('date');
+    fixture.componentRef.setInput('locale', locale);
+    fixture.componentRef.setInput('dateFormat', format);
+    fixture.componentRef.setInput('value', civilDate('1996-12-04'));
+    typeText(fixture, text);
+    expect(fixture.componentInstance.value()).toBe(expected);
+    expect(fixture.componentInstance.draftState()).toBe('valid');
+  });
+
+  it('does not commit a partial localized year or impossible localized date', () => {
+    const fixture = create('date');
+    fixture.componentRef.setInput('locale', 'es-ES');
+    typeText(fixture, '05/12/202');
+    expect(fixture.componentInstance.draftState()).toBe('incomplete');
+    expect(fixture.componentInstance.value()).toBeNull();
+    typeText(fixture, '31/02/2026');
+    expect(fixture.componentInstance.draftState()).toBe('invalid');
+    expect(fixture.componentInstance.value()).toBeNull();
+    typeText(fixture, '2026-12-05');
+    expect(fixture.componentInstance.value()).toBe('2026-12-05');
+  });
+
+  it.each([
+    ['es-ES', 'short', '05/12/2026, 19:35:12', '2026-12-05T19:35:12'],
+    ['en-US', 'short', '12/05/2026, 19:35', '2026-12-05T19:35'],
+    ['en-GB', 'medium', '05 Dec 2026, 19:35', '2026-12-05T19:35'],
+    ['es-ES', 'full', 'sábado, 5 de diciembre de 2026, 19:35', '2026-12-05T19:35'],
+    ['en-US', 'numeric', '12/5/96, 19:35', '1996-12-05T19:35'],
+    ['es-ES', 'short', '04/12/0096, 19:35', '0096-12-04T19:35'],
+    ['ar-EG', 'short', '٠٥/١٢/٢٠٢٦, ١٩:٣٥', '2026-12-05T19:35'],
+  ])('edits visible %s %s datetime text without changing the civil model format', (locale, format, text, expected) => {
+    const fixture = create('datetime');
+    fixture.componentRef.setInput('locale', locale);
+    fixture.componentRef.setInput('dateFormat', format);
+    fixture.componentRef.setInput('value', localDateTime('1996-12-04T18:00'));
+    fixture.detectChanges();
+    typeText(fixture, text);
+    expect(fixture.componentInstance.value()).toBe(expected);
+    expect(fixture.componentInstance.draftState()).toBe('valid');
+  });
+
+  it('accepts ISO paste, preserves partial typing and reformats a valid edit when leaving the field', async () => {
+    const fixture = create('datetime');
+    fixture.componentRef.setInput('locale', 'es-ES');
+    expect(input(fixture).placeholder).not.toContain('T');
+    typeText(fixture, '05/12/2026, 19:');
+    expect(fixture.componentInstance.value()).toBeNull();
+    expect(fixture.componentInstance.draftState()).toBe('incomplete');
+    typeText(fixture, '31/02/2026, 19:35');
+    expect(fixture.componentInstance.draftState()).toBe('invalid');
+    fixture.componentRef.setInput('dateFormat', 'long');
+    typeText(fixture, '5 de noventubre de 2026, 19:35');
+    expect(fixture.componentInstance.draftState()).toBe('invalid');
+    fixture.componentRef.setInput('dateFormat', 'short');
+    typeText(fixture, '2026-12-05 18:35');
+    expect(fixture.componentInstance.value()).toBe('2026-12-05T18:35');
+    typeText(fixture, '2026-12-05T19:35');
+    input(fixture).dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    await fixture.whenStable();
+    expect(input(fixture).value).toBe('05/12/2026, 19:35');
+    expect(fixture.componentInstance.value()).toBe('2026-12-05T19:35');
+  });
+
   it('keeps incomplete or invalid drafts without mutating the model', () => {
     const fixture = create();
     typeText(fixture, '2026-03');

@@ -11,6 +11,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+## [2.2.0] - 2026-12-01
+
+### Added
+
+- Date and time ranges with two civil endpoints and chronological validation.
+- Detail lists with responsive columns and native description-list semantics.
+- Image cropping with an adjustable preview and browser-side export.
+
+### Changed
+
+- Toast supports an optional action and pauses timed dismissal while a control has focus.
+
+### Fixed
+
+- DateInput keeps dates and date-time values in the localized format while focused and accepts edits in that format.
+
 ## [2.1.0] - 2026-11-23
 
 ### Added

@@ -154,6 +154,68 @@ describe('NeuToastContainerComponent', () => {
     expect(toast.getAttribute('role')).toBe('status');
   });
 
+  it('keeps the action outside the live message, invokes it and removes the toast', () => {
+    const { f, service } = setup();
+    const onAction = vi.fn();
+    service.show({ message: 'Archivado', action: { label: 'Deshacer', onAction } });
+    f.detectChanges();
+    const button: HTMLButtonElement = f.nativeElement.querySelector('.neu-toast__action');
+    expect(button.textContent?.trim()).toBe('Deshacer');
+    expect(button.closest('[role="status"]')).toBeNull();
+    expect(f.nativeElement.querySelector('.neu-toast__body [role="status"]')?.textContent).toContain('Archivado');
+    button.click();
+    f.detectChanges();
+    expect(onAction).toHaveBeenCalledOnce();
+    expect(f.nativeElement.querySelector('.neu-toast')).toBeNull();
+  });
+
+  it('pauses focus within the toast, resumes outside and restores the previous focus on dismissal', () => {
+    const { f, service } = setup();
+    const previous = document.createElement('button');
+    document.body.append(previous);
+    try {
+      const id = service.show({ message: 'Archivado', duration: 1000, action: { label: 'Deshacer', onAction: vi.fn() } });
+      f.detectChanges();
+      const pause = vi.spyOn(service, 'pause');
+      const resume = vi.spyOn(service, 'resume');
+      const action: HTMLButtonElement = f.nativeElement.querySelector('.neu-toast__action');
+      const close: HTMLButtonElement = f.nativeElement.querySelector('.neu-toast__close');
+      action.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+      expect(resume).toHaveBeenCalledWith(id);
+      resume.mockClear();
+      previous.focus();
+      action.focus();
+      close.focus();
+      expect(pause).toHaveBeenCalledWith(id);
+      expect(resume).not.toHaveBeenCalled();
+      close.click();
+      f.detectChanges();
+      expect(document.activeElement).toBe(previous);
+      expect(service.toasts()).toHaveLength(0);
+    } finally {
+      previous.remove();
+    }
+  });
+
+  it('leaves focus where the action puts it', () => {
+    const { f, service } = setup();
+    const previous = document.createElement('button');
+    const destination = document.createElement('button');
+    document.body.append(previous, destination);
+    try {
+      service.show({ message: 'Archivado', action: { label: 'Deshacer', onAction: () => destination.focus() } });
+      f.detectChanges();
+      const action: HTMLButtonElement = f.nativeElement.querySelector('.neu-toast__action');
+      previous.focus();
+      action.focus();
+      action.click();
+      expect(document.activeElement).toBe(destination);
+    } finally {
+      previous.remove();
+      destination.remove();
+    }
+  });
+
   it('getIcon() should return correct icons for all types', () => {
     const { f } = setup();
     const comp = f.componentInstance;

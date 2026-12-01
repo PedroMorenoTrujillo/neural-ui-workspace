@@ -44,6 +44,16 @@ import {
   shiftCivilMonth,
   validCivilYear,
 } from './neu-date-period';
+import { createCivilTextParser } from './neu-civil-date-text';
+
+const CIVIL_DATE_FORMATS: Record<string, Intl.DateTimeFormatOptions> = {
+  short: { day: '2-digit', month: '2-digit', year: 'numeric' },
+  medium: { day: '2-digit', month: 'short', year: 'numeric' },
+  long: { day: 'numeric', month: 'long', year: 'numeric' },
+  full: { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
+  numeric: { day: 'numeric', month: 'numeric', year: '2-digit' },
+};
+const EXAMPLE_DATE = civilDate('2026-11-24');
 
 export interface NeuDateViewChangeEvent {
   readonly start: CivilDate;
@@ -502,6 +512,12 @@ export class NeuDateInputControl<V = NeuDateAnyValue> implements FormValueContro
   readonly errorId = computed(() => `${this.controlId()}-error`);
   readonly hintId = computed(() => `${this.controlId()}-hint`);
   readonly resolvedLocale = computed(() => this.locale()?.trim() || this.defaultLocale || 'en-US');
+  private readonly civilFormatter = computed(() => new Intl.DateTimeFormat(this.resolvedLocale(), {
+    ...CIVIL_DATE_FORMATS[this.dateFormat()],
+    calendar: ['date', 'datetime'].includes(this.mode()) ? 'gregory' : undefined,
+    timeZone: 'UTC',
+  }));
+  private readonly civilText = computed(() => createCivilTextParser(this.civilFormatter()));
   readonly hasError = computed(() => this.invalid() || this.errors().length > 0 || this.draftState() === 'invalid');
   readonly resolvedDescribedBy = computed(() =>
     [
@@ -524,12 +540,12 @@ export class NeuDateInputControl<V = NeuDateAnyValue> implements FormValueContro
   readonly placeholderText = computed(() => {
     if (this.placeholder()) return this.placeholder();
     if (this.mode() === 'time') return this.texts().timePlaceholder;
-    if (this.mode() === 'datetime') return this.texts().dateTimePlaceholder;
+    if (this.mode() === 'datetime') return `${this.formatCivil(EXAMPLE_DATE)}, 09:30`;
     if (this.mode() === 'range') return this.texts().rangePlaceholder;
     if (this.mode() === 'multiple') return this.texts().multiplePlaceholder;
     if (this.mode() === 'month') return this.texts().chooseMonth;
     if (this.mode() === 'year') return this.texts().chooseYear;
-    return this.texts().datePlaceholder;
+    return this.formatCivil(EXAMPLE_DATE);
   });
   readonly texts = computed(() => {
     const spanish = this.resolvedLocale().toLowerCase().startsWith('es');
@@ -549,9 +565,7 @@ export class NeuDateInputControl<V = NeuDateAnyValue> implements FormValueContro
           chooseYear: 'Seleccionar año',
           prevYearPage: 'Años anteriores',
           nextYearPage: 'Años siguientes',
-          datePlaceholder: 'aaaa-mm-dd',
           timePlaceholder: 'hh:mm',
-          dateTimePlaceholder: 'aaaa-mm-ddThh:mm',
           rangePlaceholder: 'Seleccionar rango',
           multiplePlaceholder: 'Seleccionar fechas',
           rangeStart: 'Inicio',
@@ -572,9 +586,7 @@ export class NeuDateInputControl<V = NeuDateAnyValue> implements FormValueContro
           chooseYear: 'Choose year',
           prevYearPage: 'Previous years',
           nextYearPage: 'Next years',
-          datePlaceholder: 'yyyy-mm-dd',
           timePlaceholder: 'hh:mm',
-          dateTimePlaceholder: 'yyyy-mm-ddThh:mm',
           rangePlaceholder: 'Select date range',
           multiplePlaceholder: 'Select dates',
           rangeStart: 'Start',
@@ -666,10 +678,6 @@ export class NeuDateInputControl<V = NeuDateAnyValue> implements FormValueContro
   beginEditing(): void {
     if (this.disabled()) return;
     this.focusVisitActive = true;
-    if (!this.textReadonly()) {
-      this.draft.set({ raw: this.editableValue(), base: this.valueSignature() });
-      this.draftState.set('valid');
-    }
   }
 
   focus(options?: FocusOptions): void {
@@ -705,7 +713,7 @@ export class NeuDateInputControl<V = NeuDateAnyValue> implements FormValueContro
       // Leave an unhandled Escape to the enclosing editor/dialog once our
       // picker is closed and there is no unfinished text to discard.
       const hasDraft = this.draftState() !== 'valid' ||
-        (this.draft() !== null && this.draft()!.raw !== this.editableValue());
+        (this.draft() !== null && this.draft()!.raw !== this.formatValue());
       const wasOpen = this.isOpen();
       if (wasOpen || hasDraft) event.preventDefault();
       this.finishEditing();
@@ -785,6 +793,7 @@ export class NeuDateInputControl<V = NeuDateAnyValue> implements FormValueContro
       const insidePanel = active instanceof Node && !!panel?.contains(active);
       if (insideHost || insidePanel) return;
       this.focusVisitActive = false;
+      if (this.draftState() === 'valid' && this.draft()) this.finishEditing();
       this.touch.emit();
     });
   }
@@ -1006,9 +1015,19 @@ export class NeuDateInputControl<V = NeuDateAnyValue> implements FormValueContro
 
   private parseAndCommit(raw: string): ParseState {
     try {
-      if (this.mode() === 'date') this.commit(civilDate(raw));
+      if (this.mode() === 'date') {
+        const value = /^\d{4}-\d{2}-\d{2}$/.test(raw)
+          ? civilDate(raw)
+          : this.civilText().parseDate(raw, this.referenceYear());
+        this.commit(value);
+      }
       else if (this.mode() === 'time') this.commit(localTime(raw));
-      else if (this.mode() === 'datetime') this.commit(localDateTime(raw));
+      else if (this.mode() === 'datetime') {
+        const value = /^\d{4}-\d{2}-\d{2}[T ]/.test(raw)
+          ? localDateTime(raw.replace(' ', 'T'))
+          : this.civilText().parseDateTime(raw, this.referenceYear());
+        this.commit(value);
+      }
       else return 'invalid';
       return 'valid';
     } catch {
@@ -1017,16 +1036,24 @@ export class NeuDateInputControl<V = NeuDateAnyValue> implements FormValueContro
   }
 
   private isIncompleteText(raw: string): boolean {
-    if (this.mode() === 'date')
-      return raw.length < 10 && /^\d{0,4}(?:-\d{0,2}(?:-\d{0,2})?)?$/.test(raw);
+    if (this.mode() === 'date') {
+      if (/^\d{0,4}(?:-\d{0,2}(?:-\d{0,2})?)?$/.test(raw)) return raw.length < 10;
+      return this.isCivilTextPrefix(raw) && !this.civilText().isCompleteDate(raw, this.referenceYear());
+    }
     if (this.mode() === 'time')
       return raw.length < 5 && /^\d{0,2}(?::\d{0,2}(?::\d{0,2})?)?$/.test(raw);
-    if (this.mode() === 'datetime')
-      return (
-        raw.length < 16 &&
-        /^\d{0,4}(?:-\d{0,2}(?:-\d{0,2})?)?(?:T\d{0,2}(?::\d{0,2}(?::\d{0,2})?)?)?$/.test(raw)
-      );
+    if (this.mode() === 'datetime') {
+      return this.isCivilTextPrefix(raw) && !/\p{Decimal_Number}{1,2}:\p{Decimal_Number}{2}(?::\p{Decimal_Number}{2})?$/u.test(raw);
+    }
     return false;
+  }
+
+  private isCivilTextPrefix(raw: string): boolean {
+    return (this.dateFormat() !== 'short' || /\p{N}/u.test(raw)) && /^[\p{L}\p{M}\p{N}\p{P}\p{Z}\p{Cf}]+$/u.test(raw);
+  }
+
+  private referenceYear(): number {
+    return Number((this.readDate() ?? this.todayCivil).slice(0, 4));
   }
 
   private finishEditing(): void {
@@ -1106,11 +1133,6 @@ export class NeuDateInputControl<V = NeuDateAnyValue> implements FormValueContro
     return typeof value === 'object' && value !== null && 'start' in value && 'end' in value;
   }
 
-  private editableValue(): string {
-    const value: unknown = this.value();
-    return typeof value === 'string' ? value : '';
-  }
-
   private formatValue(): string {
     const value: unknown = this.value();
     if (this.mode() === 'month') {
@@ -1137,17 +1159,7 @@ export class NeuDateInputControl<V = NeuDateAnyValue> implements FormValueContro
   }
 
   private formatCivil(value: CivilDate): string {
-    const options: Record<string, Intl.DateTimeFormatOptions> = {
-      short: { day: '2-digit', month: '2-digit', year: 'numeric' },
-      medium: { day: '2-digit', month: 'short', year: 'numeric' },
-      long: { day: 'numeric', month: 'long', year: 'numeric' },
-      full: { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
-      numeric: { day: 'numeric', month: 'numeric', year: '2-digit' },
-    };
-    return new Intl.DateTimeFormat(this.resolvedLocale(), {
-      ...options[this.dateFormat()],
-      timeZone: 'UTC',
-    }).format(this.toUtcDate(value));
+    return this.civilFormatter().format(this.toUtcDate(value));
   }
 
   private buildCalendarDays(): CalendarCell[] {
@@ -1349,13 +1361,9 @@ export class NeuDateInputControl<V = NeuDateAnyValue> implements FormValueContro
   }
 
   private toUtcDate(value: CivilDate): Date {
-    return new Date(
-      Date.UTC(
-        Number(value.slice(0, 4)),
-        Number(value.slice(5, 7)) - 1,
-        Number(value.slice(8, 10)),
-      ),
-    );
+    const date = new Date(0);
+    date.setUTCFullYear(Number(value.slice(0, 4)), Number(value.slice(5, 7)) - 1, Number(value.slice(8, 10)));
+    return date;
   }
 
   private fromUtcDate(value: Date): CivilDate {
