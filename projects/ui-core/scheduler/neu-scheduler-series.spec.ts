@@ -1,5 +1,5 @@
 import { expandSchedulerSeries, type NeuSchedulerSeries } from './neu-scheduler-series';
-import { clockFor } from './neu-scheduler-time';
+import { clockFor, instantsFor } from './neu-scheduler-time';
 
 const weekly: NeuSchedulerSeries = {
   id: 'updates',
@@ -50,6 +50,26 @@ describe('weekly scheduler series', () => {
     expect(expand(changed, '2026-06-02')).toContainEqual(['2026-03-22', '2026-06-02T10:00:00.000Z', 'Moved update']);
     expect(expand({ ...changed, exceptions: ['2026-03-22'] }, '2026-06-02'))
       .not.toContainEqual(['2026-03-22', '2026-06-02T10:00:00.000Z', 'Moved update']);
+  });
+
+  it('rejects overrides for days outside the weekly pattern or its cutoff', () => {
+    const replacement = { title: 'Replacement', start: Date.parse('2026-03-22T11:00Z'), end: Date.parse('2026-03-22T11:30Z') };
+    expect(expand({
+      ...weekly,
+      until: '2026-03-29',
+      overrides: [
+        { date: '2026-03-23', event: replacement },
+        { date: '2026-04-05', event: replacement },
+      ],
+    }, '2026-03-22')).toEqual([
+      ['2026-03-22', '2026-03-22T08:00:00.000Z', 'Weekly updates'],
+    ]);
+  });
+
+  it('rejects malformed or out-of-range civil time edits before resolving the time zone', () => {
+    const clock = clockFor('Europe/Madrid');
+    expect(instantsFor(clock, '2026-04-01T10:30:15')).toEqual([]);
+    expect(instantsFor(clock, '2026-04-01T24:00')).toEqual([]);
   });
 
   it('rejects invalid parameters and can jump directly to a distant week', () => {

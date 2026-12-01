@@ -130,6 +130,8 @@ describe('Scheduler agenda candidate', () => {
     submit();
     enter('number', '0');
     submit();
+    enter('number', '1000000000000');
+    submit();
     enter('number', '30');
     enter('datetime-local', '');
     submit();
@@ -185,6 +187,64 @@ describe('Scheduler agenda candidate', () => {
     expect(changes[2]).toEqual({ kind: 'skip-occurrence', seriesId: 'standup', date: '2026-03-29' });
     expect(proposals).toEqual([]);
     expect(fixture.componentInstance.series()).toEqual([series]);
+    expect(element.querySelector('form')).toBeNull();
+  });
+
+  it('can return to editing the original occurrence after the visible week changes', () => {
+    const { fixture, element, button, enter } = create('2026-03-29', 'UTC');
+    fixture.componentRef.setInput('series', [{
+      id: 'updates', title: 'Weekly updates', timeZone: 'Europe/Madrid',
+      start: '2026-03-22T09:00', durationMinutes: 45,
+    }]);
+    fixture.detectChanges();
+    const changes: NeuSchedulerSeriesProposal[] = [];
+    fixture.componentInstance.seriesChange.subscribe(change => changes.push(change));
+    button('Edit').click();
+    fixture.detectChanges();
+
+    const scope = element.querySelector('select')!;
+    const changeScope = (value: string) => {
+      scope.value = value;
+      scope.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+    };
+    changeScope('series');
+    enter('number', '10081');
+    element.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    expect(changes).toEqual([]);
+
+    fixture.componentRef.setInput('date', '2026-04-05');
+    fixture.detectChanges();
+    changeScope('invalid');
+    expect(element.querySelector('input[type="time"]')).not.toBeNull();
+    changeScope('occurrence');
+    expect(element.querySelector<HTMLInputElement>('input[type="datetime-local"]')?.value).toBe('2026-03-29T07:00');
+    button('Save appointment').click();
+    expect(changes[0]).toMatchObject({ kind: 'update-occurrence', seriesId: 'updates', date: '2026-03-29' });
+  });
+
+  it('ignores edit and skip actions after the application changes to read-only', () => {
+    const mounted = create('2026-03-29', 'UTC');
+    const { fixture, element, button } = mounted;
+    fixture.componentRef.setInput('series', [{
+      id: 'updates', title: 'Weekly updates', timeZone: 'UTC',
+      start: '2026-03-22T09:00', durationMinutes: 45,
+    }]);
+    fixture.detectChanges();
+    const changes: NeuSchedulerSeriesProposal[] = [];
+    fixture.componentInstance.seriesChange.subscribe(change => changes.push(change));
+    const edit = button('Edit');
+    edit.click();
+    fixture.detectChanges();
+    const skip = button('Skip this appointment');
+
+    fixture.componentRef.setInput('readonly', true);
+    skip.click();
+    button('Close editor').click();
+    edit.click();
+    expect(changes).toEqual([]);
+    fixture.componentRef.setInput('readonly', false);
+    fixture.detectChanges();
     expect(element.querySelector('form')).toBeNull();
   });
 });

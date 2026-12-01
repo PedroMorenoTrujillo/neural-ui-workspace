@@ -38,7 +38,7 @@ interface RenderedItem<T, K extends NeuVirtualListKey> {
   host: { class: 'neu-virtual-list' },
   template: `
     <div #viewport class="neu-virtual-list__viewport" role="list" tabindex="0"
-      [style.block-size.px]="viewportBlockSize()" [style.overflow-anchor]="variableHeight() ? 'none' : null">
+      [style.block-size.px]="viewportBlockSize()" [style.overflow-anchor]="measureRows() ? 'none' : null">
       <div class="neu-virtual-list__spacer" aria-hidden="true"
         [style.block-size.px]="window().topSpacer"></div>
       @for (row of renderedItems(); track row.track) {
@@ -46,7 +46,7 @@ interface RenderedItem<T, K extends NeuVirtualListKey> {
           [attr.data-virtual-key]="row.track"
           [attr.aria-posinset]="row.index + 1"
           [attr.aria-setsize]="items().length"
-          [style.block-size.px]="variableHeight() ? null : window().itemSize">
+          [style.block-size.px]="measureRows() ? null : window().itemSize">
           @if (itemTemplate(); as projected) {
             <ng-container [ngTemplateOutlet]="projected.templateRef"
               [ngTemplateOutletContext]="row.context" />
@@ -82,6 +82,8 @@ export class NeuVirtualListComponent<T, K extends NeuVirtualListKey = string> {
   private readonly scrollTop = signal(0);
   private readonly measuredHeight = signal<number | null>(null);
   private readonly browserActive = signal(false);
+  protected readonly measureRows = computed(() => this.variableHeight() &&
+    (!this.browserActive() || typeof ResizeObserver !== 'undefined'));
   private readonly heights = signal<ReadonlyMap<string, number>>(new Map());
   private readonly rowTracks = computed(() => this.items().map((item, index) => this.rowTrack(item, index)));
   private rowObserver: ResizeObserver | null = null;
@@ -100,7 +102,7 @@ export class NeuVirtualListComponent<T, K extends NeuVirtualListKey = string> {
     return (Number.isFinite(rows) ? Math.max(1, Math.floor(rows)) : 1) * this.normalizedItemSize();
   });
   private readonly offsets = computed(() => {
-    if (!this.variableHeight()) return null;
+    if (!this.measureRows()) return null;
     const sizes = this.heights();
     const estimate = this.normalizedItemSize();
     const prefix = [0];
@@ -114,11 +116,11 @@ export class NeuVirtualListComponent<T, K extends NeuVirtualListKey = string> {
     const height = this.measuredHeight() ?? this.viewportBlockSize();
     if (offsets) return projectMeasuredVirtualWindow(offsets, this.scrollTop(), height, this.normalizedItemSize());
     return projectVirtualWindow({
-    scrollTop: this.scrollTop(),
-    viewportHeight: height,
-    itemSize: this.itemSize(),
-    itemCount: this.items().length,
-    overscan: 2,
+      scrollTop: this.scrollTop(),
+      viewportHeight: height,
+      itemSize: this.itemSize(),
+      itemCount: this.items().length,
+      overscan: 2,
     });
   });
   private readonly duplicateKeys = computed(() =>
@@ -167,7 +169,7 @@ export class NeuVirtualListComponent<T, K extends NeuVirtualListKey = string> {
       this.browserActive.set(true);
     });
     afterRenderEffect((onCleanup) => {
-      if (!this.browserActive() || !this.variableHeight() || typeof ResizeObserver === 'undefined') return;
+      if (!this.browserActive() || !this.measureRows()) return;
       const observer = this.rowObserver ??= new ResizeObserver(entries => this.recordHeights(entries));
       const rows = this.rows().map(row => row.nativeElement);
       for (const row of rows) observer.observe(row, { box: 'border-box' });
@@ -232,10 +234,14 @@ export class NeuVirtualListComponent<T, K extends NeuVirtualListKey = string> {
     const anchor = projectMeasuredVirtualWindow(before, scrollTop, height, this.normalizedItemSize()).visible.start;
     this.heights.set(heights);
     const after = this.offsets();
-    const delta = after ? after[anchor] - before[anchor] : 0;
-    if (delta) {
-      this.pendingAnchor = Math.max(0, scrollTop + delta);
-      this.scrollTop.set(this.pendingAnchor);
+    if (after && anchor < after.length - 1) {
+      const intraRow = Math.max(0, scrollTop - before[anchor]);
+      const extent = Math.max(0, after[anchor + 1] - after[anchor] - 1);
+      const next = after[anchor] + Math.min(intraRow, extent);
+      if (next !== scrollTop) {
+        this.pendingAnchor = next;
+        this.scrollTop.set(next);
+      }
     }
   }
 
@@ -251,6 +257,7 @@ export class NeuVirtualListComponent<T, K extends NeuVirtualListKey = string> {
       index = items.findIndex((item) => keyToken(getKey(item)) === requested);
     }
     if (!Number.isInteger(index) || index < 0 || index >= items.length) return false;
+    this.pendingAnchor = null;
     const viewport = this.viewport().nativeElement;
     const offsets = this.offsets();
     const estimated = this.normalizedItemSize();

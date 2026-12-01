@@ -30,4 +30,24 @@ describe('NeuCopyTextDirective', () => {
     expect(writeText).toHaveBeenCalledWith('Pedido 1042');
     expect(document.activeElement).toBe(button);
   });
+
+  it('reports the unavailable API and ignores an older write finishing after a newer write', async () => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+    const fixture = TestBed.createComponent(CopyExample);
+    fixture.detectChanges();
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button');
+    button.click();
+    expect(fixture.componentInstance.result()).toBe('failed');
+
+    let rejectOlder!: (error: Error) => void;
+    const first = new Promise<void>((_, reject) => { rejectOlder = reject; });
+    const writeText = vi.fn().mockReturnValueOnce(first).mockResolvedValueOnce(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    button.click();
+    button.click();
+    await vi.waitFor(() => expect(fixture.componentInstance.result()).toBe('copied'));
+    rejectOlder(new Error('Older attempt'));
+    await Promise.resolve();
+    expect(fixture.componentInstance.result()).toBe('copied');
+  });
 });

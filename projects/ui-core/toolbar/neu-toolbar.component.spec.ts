@@ -111,14 +111,14 @@ describe('NeuToolbarComponent managed actions', () => {
     { id: 'disabled', label: 'Disabled', disabled: true },
   ];
 
-  function toolbar() {
+  function toolbar({ observer = true, gap = '8px' } = {}) {
     let resized: ResizeObserverCallback | undefined;
     const disconnect = vi.fn();
-    vi.stubGlobal('ResizeObserver', class {
+    vi.stubGlobal('ResizeObserver', observer ? class {
       constructor(callback: ResizeObserverCallback) { resized = callback; }
       observe() {}
       disconnect() { disconnect(); }
-    });
+    } : undefined);
 
     const fixture = TestBed.createComponent(NeuToolbarComponent);
     fixture.componentRef.setInput('actions', actions);
@@ -133,7 +133,7 @@ describe('NeuToolbarComponent managed actions', () => {
     const trigger = more.querySelector<HTMLButtonElement>('button')!;
     const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('.neu-toolbar__action'));
     let available = 300;
-    group.style.columnGap = '8px';
+    group.style.columnGap = gap;
     Object.defineProperty(group, 'clientWidth', { get: () => available });
     Object.defineProperty(more, 'offsetWidth', { get: () => 40 });
     for (const button of buttons) {
@@ -146,9 +146,11 @@ describe('NeuToolbarComponent managed actions', () => {
       trigger,
       buttons,
       disconnect,
-      resize(width: number) {
+      resize(width: number, beforeRender?: () => void) {
         available = width;
-        resized?.([], {} as ResizeObserver);
+        if (observer) resized?.([], {} as ResizeObserver);
+        else fixture.componentRef.setInput('actions', [...actions]);
+        beforeRender?.();
         fixture.detectChanges();
       },
       visible() {
@@ -222,5 +224,59 @@ describe('NeuToolbarComponent managed actions', () => {
     expect(t.trigger.closest('[inert]')).toBeNull();
     expect(t.trigger.getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(t.buttons[0]);
+  });
+
+  it('recomputes after an input update when ResizeObserver is unavailable', async () => {
+    const t = toolbar({ observer: false, gap: 'normal' });
+    t.resize(195);
+    await t.fixture.whenStable();
+    expect(t.visible()).toEqual(['Create', 'Export']);
+    t.resize(300);
+    await t.fixture.whenStable();
+    expect(t.visible()).toEqual(['Print', 'Create', 'Export', 'Disabled']);
+  });
+
+  it('leaves a popup open when measurements have changed without moving any action', async () => {
+    const t = toolbar();
+    t.resize(196);
+    t.trigger.click();
+    t.fixture.detectChanges();
+    await t.fixture.whenStable();
+    expect(document.activeElement?.textContent?.trim()).toBe('Print');
+
+    t.resize(200);
+    await t.fixture.whenStable();
+    expect(t.trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement?.textContent?.trim()).toBe('Print');
+  });
+
+  it('keeps focus outside the group if the user moved it before the resize rendered', () => {
+    const t = toolbar();
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    try {
+      t.buttons[0]!.focus();
+      t.resize(196, () => outside.focus());
+      expect(t.visible()).toEqual(['Create', 'Export']);
+      expect(document.activeElement).toBe(outside);
+    } finally {
+      outside.remove();
+    }
+  });
+
+  it('ignores a stale menu item that was removed from the managed actions', async () => {
+    const t = toolbar();
+    t.resize(196);
+    t.trigger.click();
+    t.fixture.detectChanges();
+    await t.fixture.whenStable();
+    const item = document.activeElement as HTMLButtonElement;
+    expect(item.textContent?.trim()).toBe('Print');
+
+    t.fixture.componentRef.setInput('actions', actions.filter(({ id }) => id !== 'print'));
+    item.click();
+    t.fixture.detectChanges();
+    await t.fixture.whenStable();
+    expect(t.selected).toEqual([]);
   });
 });

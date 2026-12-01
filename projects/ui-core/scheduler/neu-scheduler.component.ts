@@ -40,7 +40,7 @@ export type NeuSchedulerEventProposal =
 interface Draft {
   readonly id: string | null;
   readonly originalStart: number | null;
-  readonly occurrence: SchedulerSeriesSlot | null;
+  readonly occurrence: (SchedulerSeriesSlot & { readonly event: NeuSchedulerEvent }) | null;
   readonly scope: 'occurrence' | 'series';
   readonly title: string;
   readonly start: string;
@@ -178,7 +178,7 @@ export class NeuSchedulerComponent {
     this.draft.set({
       id: event?.id ?? null,
       originalStart: event?.start ?? null,
-      occurrence,
+      occurrence: event && occurrence ? { ...occurrence, event } : null,
       scope: 'occurrence',
       title: event?.title ?? '',
       start: event ? localMinute(this.clock(), event.start) : date + 'T09:00',
@@ -206,10 +206,8 @@ export class NeuSchedulerComponent {
       return;
     }
     const entry = this.days().flatMap(day => day.events).find(({ slot }) => slot?.date === date && slot.series.id === series.id);
-    if (entry) {
-      const { title, start, end } = entry.event;
-      this.draft.set({ ...draft, scope: value, title, start: localMinute(this.clock(), start), duration: (end - start) / MINUTE });
-    }
+    const { title, start, end } = entry?.event ?? draft.occurrence.event;
+    this.draft.set({ ...draft, scope: value, title, start: localMinute(this.clock(), start), duration: (end - start) / MINUTE });
   }
 
   protected setSeriesTime(time: string): void {

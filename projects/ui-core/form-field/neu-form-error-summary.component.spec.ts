@@ -41,4 +41,27 @@ describe('NeuFormErrorSummary', () => {
     await fixture.whenStable();
     expect(root.querySelector('section')).toBeNull();
   });
+
+  it('leaves focus with the most recent error when an older reveal finishes later', async () => {
+    const fixture = TestBed.createComponent(SummaryExample);
+    fixture.detectChanges();
+    const example = fixture.componentInstance;
+    let finish!: () => void;
+    const revealing = new Promise<void>(resolve => { finish = resolve; });
+    example.errors.set([
+      { controlId: 'summary-hidden', message: 'Address', reveal: () => revealing },
+      { controlId: 'summary-first', message: 'Name' },
+      { controlId: 'summary-hidden', message: 'Unavailable',
+        reveal: () => Promise.reject(new Error('Section could not open')) },
+    ]);
+    await fixture.whenStable();
+    const links: NodeListOf<HTMLAnchorElement> = fixture.nativeElement.querySelectorAll('a');
+    links[0].click();
+    links[1].click();
+    finish();
+    await revealing;
+    links[2].click();
+    await fixture.whenStable();
+    expect(document.activeElement?.id).toBe('summary-first');
+  });
 });
