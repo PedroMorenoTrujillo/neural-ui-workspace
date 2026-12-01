@@ -75,18 +75,15 @@
 @media (min-width: 280px) and (max-width: 380px) {
   :host {
     gap: var(--neu-space-3);
-    container-type: inline-size;
   }
 
-  @container (min-width: 220px) {
-    .neu-image-cropper__controls {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--neu-space-2);
-    }
+  .neu-image-cropper__controls {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.625rem), 1fr));
+    gap: var(--neu-space-2);
+  }
 
-    .neu-image-cropper__controls > :first-child {
-      grid-column: 1 / -1;
-    }
+  .neu-image-cropper__controls > :first-child {
+    grid-column: 1 / -1;
   }
 
   .neu-image-cropper__actions > button {
