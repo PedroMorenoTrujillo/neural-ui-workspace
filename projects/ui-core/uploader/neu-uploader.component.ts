@@ -15,6 +15,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import type { FormValueControl, ValidationError } from '@angular/forms/signals';
 import { NeuButtonComponent } from '@neural-ui/core/button';
+import { NEURAL_LOCALE } from '@neural-ui/core/foundation';
 import { InternalNeuIconOutletComponent, neuSemanticIconText } from '@neural-ui/core/icon-outlet-internal';
 import { neuIconUpload as iconUpload } from '@neural-ui/core/internal';
 import { NeuProgressBarComponent } from '@neural-ui/core/progress-bar';
@@ -32,6 +33,11 @@ export type {
   NeuUploaderFileStatus,
   NeuUploaderSize,
 } from './neu-uploader.types';
+
+const FILE_STATUS_LABELS: Record<'en' | 'es', Record<NeuUploaderFileStatus, string>> = {
+  en: { idle: 'Selected', uploading: 'Uploading', success: 'Uploaded', error: 'Error' },
+  es: { idle: 'Seleccionado', uploading: 'Subiendo', success: 'Subido', error: 'Error' },
+};
 
 @Component({
   selector: 'neu-uploader',
@@ -182,7 +188,7 @@ export type {
               <div class="neu-uploader__item-main">
                 <span class="neu-uploader__item-name">{{ item.name }}</span>
                 <span class="neu-uploader__item-meta">
-                  {{ formatBytes(item.size) }} · {{ item.status }}
+                  {{ formatBytes(item.size) }} · {{ fileStatusLabels[item.status] }}
                   @if (item.error) {
                     · {{ item.error }}
                   }
@@ -305,6 +311,7 @@ export class NeuUploaderComponent implements FormValueControl<readonly File[]> {
 
   readonly inputId = input<string>(inject(NeuIdGenerator).getId('neu-uploader-'));
 
+  protected readonly fileStatusLabels = FILE_STATUS_LABELS[/^es(?:-|$)/i.test(inject(NEURAL_LOCALE)) ? 'es' : 'en'];
   protected readonly isDragOver = signal(false);
   protected readonly internalErrors = linkedSignal<readonly File[], readonly NeuUploaderError[]>({
     source: () => this.value(),

@@ -1,6 +1,7 @@
 import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { NEURAL_LOCALE } from '@neural-ui/core/foundation';
 import { vi } from 'vitest';
 import { NeuUploaderComponent } from './neu-uploader.component';
 
@@ -190,6 +191,24 @@ describe('NeuUploaderComponent N2-009', () => {
       'max-files',
     ]);
     expect(changes).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['en', 'Selected', 'Uploading', 'Uploaded'],
+    ['es-ES', 'Seleccionado', 'Subiendo', 'Subido'],
+  ])('displays localized file states in %s', async (locale, selected, uploading, uploaded) => {
+    TestBed.overrideProvider(NEURAL_LOCALE, { useValue: locale });
+    const fixture = await setup({ value: [file('report.txt')] });
+    const component = fixture.componentInstance;
+    const id = component['fileItems']()[0].id;
+    const meta = fixture.nativeElement.querySelector('.neu-uploader__item-meta');
+    expect(meta.textContent).toContain(selected);
+    component.setFileState(id, { status: 'uploading' });
+    fixture.detectChanges();
+    expect(meta.textContent).toContain(uploading);
+    component.setFileState(id, { status: 'success' });
+    fixture.detectChanges();
+    expect(meta.textContent).toContain(uploaded);
   });
 
   it('removes, retries and clears with exactly one domain event per gesture', async () => {

@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Table drops saved sort and filter settings when the current columns no longer offer those operations.
 - Form error links retain the current page URL under a custom application base.
 - Hidden Toolbar measurements stay outside the scrollable area, and section navigation refreshes when sections are reordered.
+- Uploader shows localized, readable file statuses.
 
 ## [2.2.0] - 2026-12-01
 
