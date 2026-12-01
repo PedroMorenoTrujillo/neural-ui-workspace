@@ -185,6 +185,11 @@
   gap: inherit;
 }
 
+/* Empty projection slots must not use the action group's width through flex gaps. */
+.neu-toolbar:has(> .neu-toolbar__actions) > .neu-toolbar__section:empty {
+  display: none;
+}
+
 .neu-toolbar__action,
 .neu-toolbar__more {
   flex: 0 0 auto;
