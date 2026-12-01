@@ -56,3 +56,34 @@ export function projectVirtualWindow(options: {
     bottomSpacer: (count - renderEnd) * size,
   };
 }
+
+export function projectMeasuredVirtualWindow(
+  offsets: readonly number[], scrollTop: number, height: number, estimate: number,
+): NeuVirtualWindow {
+  const count = offsets.length - 1;
+  const total = offsets[count];
+  const top = Math.max(0, Math.min(scrollTop, total - height));
+  // Find the first offset reaching the boundary. The last visible row ends at
+  // the bottom boundary, while a row starting exactly there is excluded.
+  const lowerBound = (boundary: number, inclusive: boolean) => {
+    let low = 0;
+    let high = count;
+    while (low < high) {
+      const mid = Math.floor((low + high) / 2);
+      if (offsets[mid] < boundary || (inclusive && offsets[mid] === boundary)) low = mid + 1;
+      else high = mid;
+    }
+    return low;
+  };
+  const start = top >= total ? count : Math.max(0, lowerBound(top, true) - 1);
+  const end = Math.max(start, lowerBound(top + Math.max(0, height), false));
+  const renderStart = Math.max(0, start - 2);
+  const renderEnd = Math.min(count, end + 2);
+  return {
+    itemSize: estimate,
+    visible: { start, end },
+    render: { start: renderStart, end: renderEnd },
+    topSpacer: offsets[renderStart],
+    bottomSpacer: total - offsets[renderEnd],
+  };
+}

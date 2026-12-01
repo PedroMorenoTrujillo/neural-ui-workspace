@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { duplicateVirtualListKeys, keyToken, projectVirtualWindow } from './neu-virtual-list.engine';
+import { duplicateVirtualListKeys, keyToken, projectMeasuredVirtualWindow, projectVirtualWindow } from './neu-virtual-list.engine';
+
+describe('NeuVirtualList measured geometry', () => {
+  it('uses the measured height to resolve exact, partial and terminal windows', () => {
+    const offsets = [0, 10, 40, 60, 120];
+    expect(projectMeasuredVirtualWindow(offsets, 10, 30, 20).visible).toEqual({ start: 1, end: 2 });
+    expect(projectMeasuredVirtualWindow(offsets, 39, 2, 20).visible).toEqual({ start: 1, end: 3 });
+    expect(projectMeasuredVirtualWindow(offsets, 999, 30, 20).visible).toEqual({ start: 3, end: 4 });
+    expect(projectMeasuredVirtualWindow([0], 0, 30, 20).visible).toEqual({ start: 0, end: 0 });
+  });
+});
 
 const project = (overrides: Partial<Parameters<typeof projectVirtualWindow>[0]> = {}) =>
   projectVirtualWindow({ scrollTop: 0, viewportHeight: 100, itemSize: 10, itemCount: 100,

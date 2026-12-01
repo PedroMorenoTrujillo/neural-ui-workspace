@@ -4,18 +4,18 @@
   "newSchemaVersion": 2,
   "summary": {
     "oldBindings": 1167,
-    "declarationBindings": 1554,
-    "bindingDelta": 387,
+    "declarationBindings": 1567,
+    "bindingDelta": 400,
     "mapped": 618,
     "aliasCorrections": 3,
     "missingOldEntries": 543,
-    "newlyDiscovered": 930,
+    "newlyDiscovered": 943,
     "ambiguities": 6,
     "discoveryReasons": {
       "compound-declaration-collision-hidden-by-file-oriented-snapshot": 6,
-      "declaration-or-selector-was-not-recorded": 501,
+      "declaration-or-selector-was-not-recorded": 511,
       "model-binding-was-not-supported": 27,
-      "multiline-annotated-or-compound-declaration-was-missed": 396
+      "multiline-annotated-or-compound-declaration-was-missed": 399
     }
   },
   "mappings": [
@@ -3470,6 +3470,14 @@
       "reason": "multiline-annotated-or-compound-declaration-was-missed"
     },
     {
+      "id": "./code-block#NeuCopyTextDirective.input:neuCopyText",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./code-block#NeuCopyTextDirective.output:neuCopyTextResult",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
       "id": "./color-picker#NeuColorPickerComponent.input:dirty",
       "reason": "multiline-annotated-or-compound-declaration-was-missed"
     },
@@ -3923,6 +3931,14 @@
     },
     {
       "id": "./filter-builder#NeuFilterBuilderComponent.output:valueChange",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./form-field#NeuFormErrorSummaryComponent.input:errors",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./form-field#NeuFormErrorSummaryComponent.input:title",
       "reason": "declaration-or-selector-was-not-recorded"
     },
     {
@@ -4958,6 +4974,18 @@
       "reason": "multiline-annotated-or-compound-declaration-was-missed"
     },
     {
+      "id": "./nav#NeuSectionNavDirective.input:neuSectionNav",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./nav#NeuSectionNavDirective.input:sectionOffset",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./nav#NeuSectionNavDirective.input:sectionScrollRoot",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
       "id": "./number-input#NeuNumberInputComponent.input:ariaDescribedBy",
       "reason": "multiline-annotated-or-compound-declaration-was-missed"
     },
@@ -5534,6 +5562,10 @@
       "reason": "declaration-or-selector-was-not-recorded"
     },
     {
+      "id": "./scheduler#NeuSchedulerComponent.input:series",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
       "id": "./scheduler#NeuSchedulerComponent.input:timeZone",
       "reason": "declaration-or-selector-was-not-recorded"
     },
@@ -5547,6 +5579,10 @@
     },
     {
       "id": "./scheduler#NeuSchedulerComponent.output:eventChange",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./scheduler#NeuSchedulerComponent.output:seriesChange",
       "reason": "declaration-or-selector-was-not-recorded"
     },
     {
@@ -6326,11 +6362,23 @@
       "reason": "declaration-or-selector-was-not-recorded"
     },
     {
+      "id": "./toolbar#NeuToolbarComponent.input:actions",
+      "reason": "multiline-annotated-or-compound-declaration-was-missed"
+    },
+    {
+      "id": "./toolbar#NeuToolbarComponent.input:moreActionsLabel",
+      "reason": "multiline-annotated-or-compound-declaration-was-missed"
+    },
+    {
       "id": "./toolbar#NeuToolbarComponent.input:tone",
       "reason": "multiline-annotated-or-compound-declaration-was-missed"
     },
     {
       "id": "./toolbar#NeuToolbarComponent.input:variant",
+      "reason": "multiline-annotated-or-compound-declaration-was-missed"
+    },
+    {
+      "id": "./toolbar#NeuToolbarComponent.output:actionSelected",
       "reason": "multiline-annotated-or-compound-declaration-was-missed"
     },
     {
@@ -6755,6 +6803,10 @@
     },
     {
       "id": "./virtual-list#NeuVirtualListComponent.input:itemKey",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./virtual-list#NeuVirtualListComponent.input:variableHeight",
       "reason": "declaration-or-selector-was-not-recorded"
     },
     {

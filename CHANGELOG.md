@@ -11,6 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+### Added
+
+- Form error summary with links to invalid controls, including controls in closed steps.
+- Versioned Table view capture and restoration against the current columns.
+- Priority-based Toolbar overflow for constrained containers.
+- Copy-to-clipboard directive that reports the result of a write.
+- Section navigation for the page or a scrollable panel.
+- Optional measured row heights in VirtualList.
+- FilterBuilder and ImageCropper harnesses for consumer tests.
+- Weekly Scheduler series with time zones, omissions, and edits to a single appointment or the series.
+
 ## [2.2.0] - 2026-12-01
 
 ### Added

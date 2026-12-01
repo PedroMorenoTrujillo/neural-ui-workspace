@@ -8,21 +8,40 @@
 @if (draft(); as form) {
   @if (!readonly()) {
     <form class="neu-scheduler__editor" (submit)="save($event)" (keydown.escape)="close()">
+      @if (form.occurrence) {
+        <label>
+          {{ labels.scope }}
+          <select #scope [value]="form.scope" (change)="setScope(scope.value)">
+            <option value="occurrence">{{ labels.occurrence }}</option>
+            <option value="series">{{ labels.series }}</option>
+          </select>
+        </label>
+      }
       <label>
         {{ labels.title }}
         <input #titleInput type="text" required [value]="form.title" (input)="updateDraft('title', titleInput.value)" />
       </label>
-      <label>
-        {{ labels.start }} {{ timeZone() }}
-        <input #startInput type="datetime-local" required [value]="form.start" (input)="updateDraft('start', startInput.value)" />
-      </label>
+      @if (form.scope === 'series') {
+        <label>
+          {{ labels.seriesTime }} {{ draftZone() }}
+          <input #seriesTime type="time" required [value]="form.start.slice(11)" (input)="setSeriesTime(seriesTime.value)" />
+        </label>
+      } @else {
+        <label>
+          {{ labels.start }} {{ draftZone() }}
+          <input #startInput type="datetime-local" required [value]="form.start" (input)="updateDraft('start', startInput.value)" />
+        </label>
+      }
       <label>
         {{ labels.duration }}
-        <input #durationInput type="number" min="1" step="any" required [value]="form.duration" (input)="updateDraft('duration', durationInput.valueAsNumber)" />
+        <input #durationInput type="number" min="1" [attr.max]="form.scope === 'series' ? maxSeriesDuration : null" step="any" required [value]="form.duration" (input)="updateDraft('duration', durationInput.valueAsNumber)" />
       </label>
       <div class="neu-scheduler__actions">
         <button neu-button size="sm" type="submit" [disabled]="starts().length === 0">{{ labels.save }}</button>
         <button neu-button size="sm" variant="outline" type="button" (click)="close()">{{ labels.cancel }}</button>
+        @if (form.occurrence && form.scope === 'occurrence') {
+          <button neu-button size="sm" variant="outline" type="button" (click)="skipOccurrence()">{{ labels.skip }}</button>
+        }
       </div>
       @if (form.start && starts().length === 0) {
         <div class="neu-scheduler__notice" role="status">{{ labels.gap }}</div>
@@ -43,12 +62,15 @@
     }
     @if (day.events.length) {
       <ul>
-        @for (entry of day.events; track entry.event.id) {
+        @for (entry of day.events; track entry.key) {
           <li>
             <strong>{{ entry.event.title }}</strong>
             {{ entry.label }}
+            @if (entry.slot) {
+              <span>{{ labels.repeat }}</span>
+            }
             @if (!readonly()) {
-              <button neu-button size="sm" variant="outline" type="button" [attr.aria-label]="labels.edit + ' ' + entry.event.title" (click)="open(day.date, entry.event, $event.currentTarget)">
+              <button neu-button size="sm" variant="outline" type="button" [attr.aria-label]="labels.edit + ' ' + entry.event.title" (click)="open(day.date, entry.event, $event.currentTarget, entry.slot)">
                 {{ labels.edit }}
               </button>
             }

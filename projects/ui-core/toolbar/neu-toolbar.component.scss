@@ -175,6 +175,29 @@
   display: flex;
 }
 
+.neu-toolbar__actions {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-inline-size: 0;
+  align-items: center;
+  justify-content: safe flex-end;
+  gap: inherit;
+}
+
+.neu-toolbar__action,
+.neu-toolbar__more {
+  flex: 0 0 auto;
+}
+
+.neu-toolbar__action--measuring {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 @media (max-width: 640px) {
   .neu-toolbar--wrap {
     .neu-toolbar__section--center {
