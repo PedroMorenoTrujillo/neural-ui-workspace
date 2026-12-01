@@ -51,7 +51,9 @@ export class NeuFormErrorSummaryComponent {
   }
 
   protected fragment(id: string): string {
-    return '#' + encodeURIComponent(id);
+    const hash = '#' + encodeURIComponent(id);
+    const href = this.document.location?.href;
+    return href ? href.split('#', 1)[0] + hash : hash;
   }
 
   protected async follow(event: MouseEvent, error: NeuFormSummaryError): Promise<void> {

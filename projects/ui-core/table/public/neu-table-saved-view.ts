@@ -80,8 +80,7 @@ export function captureNeuTableView<F extends string>(
 
 function readFilter<F extends string>(
   filter: unknown,
-  fields: ReadonlyMap<string, F>,
-  rulesByField: ReadonlyMap<F, ReadonlySet<TableFilterRule>>,
+  filtersByField: ReadonlyMap<string, { field: F; rules: ReadonlySet<TableFilterRule> }>,
   ancestors: Set<object>,
 ): NeuFilterExpression<F> | null {
   if (!isRecord(filter) || ancestors.has(filter)) throw new TypeError('Invalid table view filter');
@@ -91,9 +90,9 @@ function readFilter<F extends string>(
     if (typeof field !== 'string' || typeof rule !== 'string' || !isNeuTableFilterRule(rule)) {
       throw new TypeError('Invalid table view filter condition');
     }
-    const currentField = fields.get(field);
-    if (currentField === undefined || rulesByField.get(currentField)?.has(rule) === false) return null;
-    return { kind: 'condition', field: currentField, rule, value: cloneJson(value) };
+    const current = filtersByField.get(field);
+    if (!current?.rules.has(rule)) return null;
+    return { kind: 'condition', field: current.field, rule, value: cloneJson(value) };
   }
   if (
     kind !== 'group' ||
@@ -105,7 +104,7 @@ function readFilter<F extends string>(
   ancestors.add(filter);
   try {
     const restoredChildren = children
-      .map((child) => readFilter(child, fields, rulesByField, ancestors))
+      .map((child) => readFilter(child, filtersByField, ancestors))
       .filter((child) => child !== null);
     return restoredChildren.length ? { kind, operator, children: restoredChildren } : null;
   } finally {
@@ -162,8 +161,9 @@ function readSort<F extends string>(
 }
 
 /**
- * Reads a stored snapshot using the current column schema. Removed columns and
- * obsolete filter rules are discarded. New columns use their current defaults.
+ * Reads a stored snapshot using the current column schema. Only sorting and
+ * filtering enabled by the current columns are restored. Reapply application-owned
+ * constraints separately. New columns use their current defaults.
  * Returns null for a malformed snapshot or an unsupported version.
  */
 export function restoreNeuTableView<T, F extends string>(
@@ -178,17 +178,15 @@ export function restoreNeuTableView<T, F extends string>(
     typeof search !== 'string'
   ) return null;
 
-  const fields = new Map<string, F>();
-  const rulesByField = new Map<F, Set<TableFilterRule>>();
+  const sortFields = new Map<string, F>();
+  const filtersByField = new Map<string, { field: F; rules: Set<TableFilterRule> }>();
   for (const column of columns) {
-    for (const field of [column.field, column.sort?.field, column.filter?.field]) {
-      if (field !== undefined) fields.set(field, field);
-    }
+    if (column.sort) sortFields.set(column.sort.field, column.sort.field);
     if (column.filter) {
       const { field, rules } = column.filter;
-      const fieldRules = rulesByField.get(field) ?? new Set<TableFilterRule>();
-      rules.forEach((rule) => fieldRules.add(rule));
-      rulesByField.set(field, fieldRules);
+      const current = filtersByField.get(field) ?? { field, rules: new Set<TableFilterRule>() };
+      rules.forEach((rule) => current.rules.add(rule));
+      filtersByField.set(field, current);
     }
   }
 
@@ -198,8 +196,8 @@ export function restoreNeuTableView<T, F extends string>(
         page,
         pageSize,
         search,
-        sort: readSort(sort, fields),
-        filters: filters === null ? null : readFilter(filters, fields, rulesByField, new Set()),
+        sort: readSort(sort, sortFields),
+        filters: filters === null ? null : readFilter(filters, filtersByField, new Set()),
       },
       layout: readLayout(snapshot['layout'], new Set(columns.map((column) => column.id))),
     };

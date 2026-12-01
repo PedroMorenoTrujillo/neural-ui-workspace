@@ -22,6 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - FilterBuilder and ImageCropper harnesses for consumer tests.
 - Weekly Scheduler series with time zones, omissions, and edits to a single appointment or the series.
 
+### Fixed
+
+- Scheduler closes the editor after creating an appointment, keeps keyboard focus when a recurrence is skipped, and supports editing series anchored in skipped daylight-saving hours.
+- Table drops saved sort and filter settings when the current columns no longer offer those operations.
+- Form error links retain the current page URL under a custom application base.
+- Hidden Toolbar measurements stay outside the scrollable area, and section navigation refreshes when sections are reordered.
+
 ## [2.2.0] - 2026-12-01
 
 ### Added

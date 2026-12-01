@@ -34,10 +34,14 @@ describe('Scheduler agenda candidate', () => {
     expect(dates).toEqual(['2026-11-03']);
     expect(fixture.componentInstance.date()).toBe('2026-11-02');
 
-    button('Add appointment').click();
+    const add = button('Add appointment');
+    add.click();
     fixture.detectChanges();
     enter('text', 'Daily handoff');
-    button('Save appointment').click();
+    const save = button('Save appointment');
+    save.click();
+    save.click();
+    fixture.detectChanges();
     expect(proposals).toEqual([{
       kind: 'create',
       event: {
@@ -48,6 +52,8 @@ describe('Scheduler agenda candidate', () => {
     }]);
     expect(fixture.componentInstance.events()).toEqual([]);
     expect(element.querySelector('li')).toBeNull();
+    expect(element.querySelector('form')).toBeNull();
+    expect(element.ownerDocument.activeElement).toBe(add);
   });
 
   it('blocks a skipped DST minute and uses the earlier repeated instant for a new event', () => {
@@ -221,6 +227,70 @@ describe('Scheduler agenda candidate', () => {
     expect(element.querySelector<HTMLInputElement>('input[type="datetime-local"]')?.value).toBe('2026-03-29T07:00');
     button('Save appointment').click();
     expect(changes[0]).toMatchObject({ kind: 'update-occurrence', seriesId: 'updates', date: '2026-03-29' });
+  });
+
+  it('saves a weekly civil time even when it did not occur on the first scheduled date', () => {
+    const { fixture, element, button, enter } = create('2026-04-05', 'Europe/Madrid');
+    const series: NeuSchedulerSeries = {
+      id: 'updates', title: 'Weekly updates', timeZone: 'Europe/Madrid',
+      start: '2026-03-29T02:30', durationMinutes: 45,
+    };
+    fixture.componentRef.setInput('series', [series]);
+    fixture.detectChanges();
+    const changes: NeuSchedulerSeriesProposal[] = [];
+    fixture.componentInstance.seriesChange.subscribe(change => changes.push(change));
+    button('Edit').click();
+    fixture.detectChanges();
+
+    const scope = element.querySelector('select')!;
+    scope.value = 'series';
+    scope.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(element.querySelector<HTMLInputElement>('input[type="time"]')?.value).toBe('02:30');
+    expect(element.querySelector('[role="status"]')).toBeNull();
+    enter('time', '');
+    expect(button('Save appointment').disabled).toBe(true);
+    enter('time', '02:30');
+    enter('text', 'Updated title');
+    enter('number', '60');
+    expect(button('Save appointment').disabled).toBe(false);
+    button('Save appointment').click();
+    expect(changes).toEqual([{
+      kind: 'update-series', seriesId: series.id,
+      changes: { title: 'Updated title', start: series.start, durationMinutes: 60 },
+    }]);
+  });
+
+  it('names edit actions after their appointments and moves focus to the day when an occurrence is removed', () => {
+    const { fixture, element, button } = create('2026-04-05', 'Europe/Madrid');
+    const series: NeuSchedulerSeries = {
+      id: 'updates', title: 'Weekly updates', timeZone: 'Europe/Madrid',
+      start: '2026-04-05T07:30', durationMinutes: 45,
+    };
+    fixture.componentRef.setInput('series', [series]);
+    fixture.componentRef.setInput('events', [{
+      id: 'standalone', title: 'Pickup', start: Date.parse('2026-04-05T07:00Z'), end: Date.parse('2026-04-05T08:00Z'),
+    }]);
+    fixture.detectChanges();
+    fixture.componentInstance.seriesChange.subscribe(proposal => {
+      if (proposal.kind === 'skip-occurrence') {
+        fixture.componentRef.setInput('series', [{ ...series, exceptions: [proposal.date] }]);
+      }
+    });
+
+    const edit = element.querySelector<HTMLButtonElement>('button[aria-label="Edit Weekly updates"]')!;
+    expect(edit).not.toBeNull();
+    expect(element.querySelector('button[aria-label="Edit Pickup"]')).not.toBeNull();
+    edit.focus();
+    edit.click();
+    fixture.detectChanges();
+    const skip = button('Skip this appointment');
+    skip.focus();
+    skip.click();
+    fixture.detectChanges();
+    expect(edit.isConnected).toBe(false);
+    expect(element.querySelector('form')).toBeNull();
+    expect(element.ownerDocument.activeElement).toBe(button('Add appointment'));
   });
 
   it('ignores edit and skip actions after the application changes to read-only', () => {

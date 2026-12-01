@@ -82,14 +82,16 @@ function mockFrames() {
 
 function mockObserver() {
   const observe = vi.fn();
+  const unobserve = vi.fn();
   const disconnect = vi.fn();
   let resize: (() => void) | undefined;
   vi.stubGlobal('ResizeObserver', class {
     constructor(callback: () => void) { resize = callback; }
     observe = observe;
+    unobserve = unobserve;
     disconnect = disconnect;
   });
-  return { observe, disconnect, resize: () => resize?.() };
+  return { observe, unobserve, disconnect, resize: () => resize?.() };
 }
 
 afterEach(() => {
@@ -164,6 +166,39 @@ describe('NeuSectionNavDirective', () => {
     panel.dispatchEvent(new Event('scroll'));
     frames.flush();
     expect(directive.activeSection()).toBe('section-nav-last');
+  });
+
+  it('updates after sections move or are replaced without waiting for scroll or resize', async () => {
+    const frames = mockFrames();
+    const observer = mockObserver();
+    const { directive, host, target, fixture, panel } = mount();
+    const first = target('first');
+    const middle = target('middle');
+    mockGeometry(panel, 0);
+    const moveFirst = mockGeometry(first, 0);
+    const moveMiddle = mockGeometry(middle, 30);
+    mockGeometry(target('last'), 60);
+    host.scrollRoot.set(panel);
+    fixture.detectChanges();
+    frames.flush();
+    expect(directive.activeSection()).toBe(first.id);
+
+    panel.prepend(middle);
+    moveFirst(30);
+    moveMiddle(0);
+    await vi.waitFor(() => expect(frames.pending.size).toBe(1));
+    frames.flush();
+    expect(directive.activeSection()).toBe(middle.id);
+
+    const replacement = document.createElement('section');
+    replacement.id = middle.id;
+    mockGeometry(replacement, 45);
+    middle.replaceWith(replacement);
+    await vi.waitFor(() => expect(frames.pending.size).toBe(1));
+    frames.flush();
+    expect(observer.unobserve).toHaveBeenCalledWith(middle);
+    expect(observer.observe).toHaveBeenCalledWith(replacement);
+    expect(directive.activeSection()).toBe(first.id);
   });
 
   it('treats a negative or nonfinite offset as zero and returns null for an empty target list', () => {

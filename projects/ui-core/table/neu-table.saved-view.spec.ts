@@ -118,6 +118,25 @@ describe('NeuTable saved views', () => {
     });
   });
 
+  it('drops each retired capability even when the data field still exists', () => {
+    const snapshot = captureNeuTableView<Field>({
+      ...emptyQuery,
+      sort: [{ field: 'name', direction: 'asc' }, { field: 'team', direction: 'desc' }],
+      filters: { kind: 'group', operator: 'and', children: [
+        { kind: 'condition', field: 'name', rule: 'contains', value: 'Ada' },
+        { kind: 'condition', field: 'team', rule: 'equals', value: 'Design' },
+      ] },
+    }, savedLayout);
+    const restored = restoreNeuTableView(snapshot, [
+      { id: 'customer', field: 'name', header: 'Customer', sort: { field: 'name' } },
+      { id: 'team', field: 'team', header: 'Team', filter: { field: 'team', rules: ['equals'], defaultRule: 'equals' } },
+    ] satisfies readonly NeuTableColumn<Row, Field>[]);
+    expect(restored?.query.sort).toEqual([{ field: 'name', direction: 'asc' }]);
+    expect(restored?.query.filters).toEqual({ kind: 'group', operator: 'and', children: [
+      { kind: 'condition', field: 'team', rule: 'equals', value: 'Design' },
+    ] });
+  });
+
   it('uses the current defaults for a new column', () => {
     const added = { id: 'notes', header: 'Notes', width: '12rem' };
     const oldLayout = { ...savedLayout, pinnedEnd: ['id'] };

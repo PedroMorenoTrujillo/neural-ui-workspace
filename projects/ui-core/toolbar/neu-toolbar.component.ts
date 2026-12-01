@@ -66,33 +66,37 @@ interface ToolbarFocus {
     @if (actions().length) {
       <div #actionGroup class="neu-toolbar__actions">
         @for (action of actions(); track action.id) {
-          <button
-            #actionButton
-            neu-button
-            class="neu-toolbar__action"
-            [class.neu-toolbar__action--measuring]="!isVisible(action.id)"
-            [attr.inert]="isVisible(action.id) ? null : ''"
-            [attr.aria-hidden]="isVisible(action.id) ? null : 'true'"
-            [attr.data-neu-toolbar-action]="action.id"
-            [size]="size()"
-            [tone]="tone()"
-            [variant]="action.variant ?? 'ghost'"
-            [disabled]="action.disabled ?? false"
-            (neuClick)="selectInlineAction(action)"
-          >{{ action.label }}</button>
+          <div class="neu-toolbar__action-slot"
+            [class.neu-toolbar__action-slot--measuring]="!isVisible(action.id)">
+            <button
+              #actionButton
+              neu-button
+              class="neu-toolbar__action"
+              [attr.inert]="isVisible(action.id) ? null : ''"
+              [attr.aria-hidden]="isVisible(action.id) ? null : 'true'"
+              [attr.data-neu-toolbar-action]="action.id"
+              [size]="size()"
+              [tone]="tone()"
+              [variant]="action.variant ?? 'ghost'"
+              [disabled]="action.disabled ?? false"
+              (neuClick)="selectInlineAction(action)"
+            >{{ action.label }}</button>
+          </div>
         }
-        <div
-          #moreContainer
-          class="neu-toolbar__more"
-          [class.neu-toolbar__action--measuring]="!overflowItems().length"
-          [attr.inert]="overflowItems().length ? null : ''"
-          [attr.aria-hidden]="overflowItems().length ? null : 'true'"
-        >
-          <neu-menu-button
-            [label]="moreActionsLabel()"
-            [items]="overflowItems()"
-            (itemClick)="selectOverflowAction($event)"
-          />
+        <div class="neu-toolbar__action-slot"
+          [class.neu-toolbar__action-slot--measuring]="!overflowItems().length">
+          <div
+            #moreContainer
+            class="neu-toolbar__more"
+            [attr.inert]="overflowItems().length ? null : ''"
+            [attr.aria-hidden]="overflowItems().length ? null : 'true'"
+          >
+            <neu-menu-button
+              [label]="moreActionsLabel()"
+              [items]="overflowItems()"
+              (itemClick)="selectOverflowAction($event)"
+            />
+          </div>
         </div>
       </div>
     }

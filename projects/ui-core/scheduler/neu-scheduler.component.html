@@ -1,5 +1,5 @@
 <div class="neu-scheduler__toolbar">
-  <button neu-button size="sm" variant="outline" type="button" (click)="move(-1)">{{ labels.previous }}</button>
+  <button #previousButton neu-button size="sm" variant="outline" type="button" (click)="move(-1)">{{ labels.previous }}</button>
   <button neu-button size="sm" variant="outline" type="button" (click)="move(1)">{{ labels.next }}</button>
   <button neu-button size="sm" variant="outline" type="button" [attr.aria-pressed]="view() === 'day'" (click)="viewChange.emit('day')">{{ labels.day }}</button>
   <button neu-button size="sm" variant="outline" type="button" [attr.aria-pressed]="view() === 'week'" (click)="viewChange.emit('week')">{{ labels.week }}</button>
@@ -37,13 +37,13 @@
         <input #durationInput type="number" min="1" [attr.max]="form.scope === 'series' ? maxSeriesDuration : null" step="any" required [value]="form.duration" (input)="updateDraft('duration', durationInput.valueAsNumber)" />
       </label>
       <div class="neu-scheduler__actions">
-        <button neu-button size="sm" type="submit" [disabled]="starts().length === 0">{{ labels.save }}</button>
+        <button neu-button size="sm" type="submit" [disabled]="!validStart()">{{ labels.save }}</button>
         <button neu-button size="sm" variant="outline" type="button" (click)="close()">{{ labels.cancel }}</button>
         @if (form.occurrence && form.scope === 'occurrence') {
           <button neu-button size="sm" variant="outline" type="button" (click)="skipOccurrence()">{{ labels.skip }}</button>
         }
       </div>
-      @if (form.start && starts().length === 0) {
+      @if (form.scope === 'occurrence' && form.start && starts().length === 0) {
         <div class="neu-scheduler__notice" role="status">{{ labels.gap }}</div>
       } @else if (starts().length > 1) {
         <div class="neu-scheduler__notice" role="status">{{ labels.overlap }}</div>
@@ -56,7 +56,7 @@
   <section class="neu-scheduler__day" [attr.aria-label]="day.label">
     <h3>{{ day.label }}</h3>
     @if (!readonly()) {
-      <button neu-button size="sm" variant="outline" type="button" (click)="open(day.date, null, $event.currentTarget)">
+      <button class="neu-scheduler__add" neu-button size="sm" variant="outline" type="button" (click)="open(day.date, null, $event.currentTarget)">
         {{ labels.add }}
       </button>
     }
@@ -70,7 +70,7 @@
               <span>{{ labels.repeat }}</span>
             }
             @if (!readonly()) {
-              <button neu-button size="sm" variant="outline" type="button" [attr.aria-label]="labels.edit + ' ' + entry.event.title" (click)="open(day.date, entry.event, $event.currentTarget, entry.slot)">
+              <button neu-button size="sm" variant="outline" type="button" [ariaLabel]="labels.edit + ' ' + entry.event.title" (click)="open(day.date, entry.event, $event.currentTarget, entry.slot)">
                 {{ labels.edit }}
               </button>
             }

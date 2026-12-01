@@ -20,7 +20,7 @@ import {
   type NeuSchedulerSeriesProposal,
   type SchedulerSeriesSlot,
 } from './neu-scheduler-series';
-import { MINUTE, addDays, civilDate, clockFor, instantsFor, localMinute } from './neu-scheduler-time';
+import { MINUTE, addDays, civilDate, clockFor, instantsFor, localMinute, validCivilMinute } from './neu-scheduler-time';
 
 export type NeuSchedulerView = 'day' | 'week';
 
@@ -111,6 +111,7 @@ export class NeuSchedulerComponent {
   private readonly locale = inject(NEURAL_LOCALE);
   private readonly injector = inject(Injector);
   private readonly titleInput = viewChild<ElementRef<HTMLInputElement>>('titleInput');
+  private readonly previousButton = viewChild.required<ElementRef<HTMLButtonElement>>('previousButton');
   private opener?: HTMLButtonElement;
   protected readonly labels = /^es(?:-|$)/i.test(this.locale) ? LABELS.es : LABELS.en;
   protected readonly clock = computed(() => clockFor(this.timeZone()));
@@ -120,10 +121,13 @@ export class NeuSchedulerComponent {
     const form = this.draft();
     return form?.scope === 'series' && form.occurrence ? form.occurrence.series.timeZone : this.timeZone();
   });
-  private readonly draftClock = computed(() => clockFor(this.draftZone()));
   protected readonly starts = computed(() => {
     const draft = this.draft();
-    return draft?.start ? instantsFor(this.draftClock(), draft.start) : [];
+    return draft?.start && draft.scope === 'occurrence' ? instantsFor(this.clock(), draft.start) : [];
+  });
+  protected readonly validStart = computed(() => {
+    const draft = this.draft();
+    return draft?.scope === 'series' ? validCivilMinute(draft.start) : this.starts().length > 0;
   });
   protected readonly days = computed(() => {
     const anchor = this.date();
@@ -219,19 +223,22 @@ export class NeuSchedulerComponent {
     const form = this.draft();
     if (!form?.occurrence || form.scope !== 'occurrence' || this.readonly()) return;
     const { date, series } = form.occurrence;
+    const addButton = this.opener?.closest('.neu-scheduler__day')
+      ?.querySelector<HTMLButtonElement>('.neu-scheduler__add');
+    this.draft.set(null);
+    this.opener = undefined;
     this.seriesChange.emit({ kind: 'skip-occurrence', seriesId: series.id, date });
-    this.close();
+    afterNextRender({
+      write: () => (addButton?.isConnected ? addButton : this.previousButton().nativeElement).focus(),
+    }, { injector: this.injector });
   }
 
   protected save(event: Event): void {
     event.preventDefault();
     const draft = this.draft();
     if (!draft || this.readonly() || !draft.title.trim() || !Number.isFinite(draft.duration) || draft.duration <= 0) return;
-    const [first] = this.starts();
-    if (first === undefined) return;
-
     if (draft.scope === 'series' && draft.occurrence) {
-      if (draft.duration > MAX_SERIES_DURATION_MINUTES) return;
+      if (!this.validStart() || draft.duration > MAX_SERIES_DURATION_MINUTES) return;
       this.seriesChange.emit({
         kind: 'update-series',
         seriesId: draft.occurrence.series.id,
@@ -239,6 +246,9 @@ export class NeuSchedulerComponent {
       });
       return;
     }
+
+    const [first] = this.starts();
+    if (first === undefined) return;
 
     // Preserve the exact original instant when the displayed civil minute was unchanged.
     const existing = draft.originalStart;
@@ -251,8 +261,11 @@ export class NeuSchedulerComponent {
       this.seriesChange.emit({ kind: 'update-occurrence', seriesId: series.id, date, event: details });
       return;
     }
-    this.eventChange.emit(draft.id === null ? { kind: 'create', event: details } : {
-      kind: 'update', id: draft.id, event: details,
-    });
+    if (draft.id === null) {
+      this.close();
+      this.eventChange.emit({ kind: 'create', event: details });
+      return;
+    }
+    this.eventChange.emit({ kind: 'update', id: draft.id, event: details });
   }
 }
