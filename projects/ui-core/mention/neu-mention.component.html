@@ -14,7 +14,7 @@
   [attr.aria-activedescendant]="activeOption() >= 0 ? listId + '-' + activeOption() : null"
   (input)="handleInput($event)"
   (click)="readCaret()"
-  (select)="readCaret()"
+  (select)="readCaret(true)"
   (keydown)="onKeydown($event)"
   (keyup)="onKeyup($event)"
   (compositionstart)="startComposition()"
