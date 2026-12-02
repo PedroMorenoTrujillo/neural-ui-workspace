@@ -184,6 +184,16 @@ async function render(fixture: ComponentFixture<InteractionHostComponent>): Prom
   await fixture.whenStable();
 }
 
+function setVirtualViewportHeight(fixture: ComponentFixture<InteractionHostComponent>): HTMLElement {
+  fixture.detectChanges();
+  const viewport = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.neu-table2__viewport')!;
+  // jsdom does not lay out the viewport. Supply its geometry before the
+  // renderer's first animation frame so the tested row stays in range.
+  Object.defineProperty(viewport, 'clientHeight', { configurable: true, value: 200 });
+  viewport.dispatchEvent(new Event('scroll'));
+  return viewport;
+}
+
 function click(element: Element | null): void {
   expect(element).not.toBeNull();
   element!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -389,10 +399,9 @@ describe('NeuTable H editing, expansion and grouping integration', () => {
     host.metadata.update((metadata) => ({ ...metadata, totalItems: 100 }));
     host.virtualizationOptions.set({ enabled: true, itemSize: 20, overscan: 1 });
     host.editState.set({ kind: 'cell', key: 1, columnId: 'name' });
+    const viewport = setVirtualViewportHeight(fixture);
     await render(fixture);
     const native = fixture.nativeElement as HTMLElement;
-    const viewport = native.querySelector<HTMLElement>('.neu-table2__viewport')!;
-    Object.defineProperty(viewport, 'clientHeight', { configurable: true, value: 200 });
     const input = native.querySelector<HTMLInputElement>('.neu-table2__editor input')!;
     input.value = 'Draft one';
     input.dispatchEvent(new InputEvent('input', { bubbles: true }));
@@ -437,10 +446,15 @@ describe('NeuTable H editing, expansion and grouping integration', () => {
       requestStep: 50,
     });
     host.editState.set({ kind: 'cell', key: 1, columnId: 'name' });
+    setVirtualViewportHeight(fixture);
     await render(fixture);
     const native = fixture.nativeElement as HTMLElement;
-    const input = native.querySelector<HTMLInputElement>('.neu-table2__editor input')!;
-    expect(input).not.toBeNull();
+    const activeEditor = () => native.querySelector<HTMLInputElement>('.neu-table2__editor input');
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(activeEditor()).not.toBeNull();
+    });
+    const input = activeEditor()!;
     input.value = 'Remote draft';
     input.dispatchEvent(new InputEvent('input', { bubbles: true }));
 
@@ -456,9 +470,10 @@ describe('NeuTable H editing, expansion and grouping integration', () => {
     host.rows.set(range(0));
     host.metadata.update((metadata) => ({ ...metadata, dataRange: { start: 0, end: 50 } }));
     await render(fixture);
-    expect(native.querySelector<HTMLInputElement>('.neu-table2__editor input')?.value).toBe(
-      'Remote draft',
-    );
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(activeEditor()?.value).toBe('Remote draft');
+    });
 
     host.rows.set(range(50));
     host.metadata.update((metadata) => ({
