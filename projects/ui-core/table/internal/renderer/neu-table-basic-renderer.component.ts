@@ -55,6 +55,7 @@ import {
   findNeuTableFilterCondition,
   isNeuTableFilterRule,
   neuTableFilterValueFromText,
+  nextNeuTableSortDirection,
   proposeNeuTableFilters,
   proposeNeuTablePage,
   proposeNeuTablePageSize,
@@ -109,6 +110,7 @@ import type {
   NeuTableRowMove,
   NeuTableRowOptions,
   NeuTableSelectionOptions,
+  NeuSortDirection,
   NeuSortEntry,
   NeuTableSortOptions,
   NeuTableStateTemplateContext,
@@ -336,18 +338,10 @@ export class NeuTableBasicRendererComponent<
 
   readonly #draggedColumnId = signal<string | null>(null);
   protected readonly draggedRow = signal<NeuTableRenderRow<T, K> | null>(null);
-  readonly #resizeGesture = signal<{
-    readonly column: NeuTableColumn<T, F>;
-    readonly startX: number;
-    readonly startWidth: number;
-    readonly direction: 1 | -1;
-  } | null>(null);
   protected readonly resizePreview = signal<{
     readonly columnId: string;
     readonly width: string;
   } | null>(null);
-  protected readonly searchDraft = signal('');
-  protected readonly searchEditing = signal(false);
   protected readonly rowFilterDrafts = signal<
     ReadonlyMap<string, { readonly rule: NeuTableFilterRule; readonly value: string }>
   >(new Map());
@@ -449,7 +443,7 @@ export class NeuTableBasicRendererComponent<
           kind: 'row' as const,
           row,
           track: row.track,
-          rowspan: new Map<string, number>(),
+          rowspan: this.emptyRowspan,
         })),
   );
 
@@ -521,7 +515,7 @@ export class NeuTableBasicRendererComponent<
     disabled: row ? this.rowDisabled(row) : this.selectionProjection().selectableCount === 0,
     ariaLabel: row ? this.text('selectRow', { key: row.key }) : this.text('selectAll'),
     activate: (event) => row ? this.onSelectionControlClick(row, event) : this.#onHeaderToggle(event),
-    enter: (event) => row ? this.onSelectionEnter(row, event) : this.#onHeaderSelectionEnter(event),
+    enter: (event) => row ? this.onSelectionEnter(row, event) : this.#onHeaderToggle(event),
   });
   protected readonly rowIdentity = (row: NeuTableRenderRow<T, K>) => neuTableIdentityToken(row.key);
   protected readonly virtualRowSize = (row: NeuTableRenderRow<T, K>): number | null => {
@@ -532,18 +526,7 @@ export class NeuTableBasicRendererComponent<
   };
 
   scrollToVirtualIndex(index: number, itemSize: number): Promise<void> {
-    const viewport = this.viewport()?.nativeElement;
-    const offset = neuTableOffsetForIndex(index, itemSize);
-    if (viewport === undefined || offset === null) return Promise.resolve();
-    viewport.scrollTop = offset;
-    this.updateViewport()(
-      {
-        measured: true,
-        scrollTop: offset,
-        viewportSize: viewport.clientHeight,
-      },
-      'programmatic',
-    );
+    if (!this.#scrollViewport(index, itemSize)) return Promise.resolve();
     return new Promise((resolve) => afterNextRender(resolve, { injector: this.#injector }));
   }
 
@@ -565,15 +548,20 @@ export class NeuTableBasicRendererComponent<
     };
     if (focus()) return true;
     if (index === null || itemSize === null) return false;
+    if (!this.#scrollViewport(index, normalizeNeuTableItemSize(itemSize))) return false;
+    afterNextRender(focus, { injector: this.#injector });
+    return true;
+  }
+
+  #scrollViewport(index: number, itemSize: number): boolean {
     const viewport = this.viewport()?.nativeElement;
-    const offset = neuTableOffsetForIndex(index, normalizeNeuTableItemSize(itemSize));
+    const offset = neuTableOffsetForIndex(index, itemSize);
     if (viewport === undefined || offset === null) return false;
     viewport.scrollTop = offset;
     this.updateViewport()(
       { measured: true, scrollTop: offset, viewportSize: viewport.clientHeight },
       'programmatic',
     );
-    afterNextRender(focus, { injector: this.#injector });
     return true;
   }
 
@@ -588,19 +576,7 @@ export class NeuTableBasicRendererComponent<
     rule: this.filterRule(column),
     apply: (value, rule = this.filterRule(column)) => {
       if (column.filter === undefined || !this.filterRules(column).includes(rule)) return;
-      this.proposeQuery()(
-        proposeNeuTableFilters({
-          query: this.query(),
-          filters: setNeuTableFilterCondition(this.query().filters, {
-            kind: 'condition',
-            field: column.filter.field,
-            rule,
-            value,
-          }),
-          sortOptions: this.sortOptions(),
-          filterOptions: this.filterOptions(),
-        }),
-      );
+      this.#proposeFilters(this.#withFilter(column.filter.field, rule, value));
       this.#closeFilterMenu();
     },
     clear: () => this.clearFilter(column),
@@ -610,16 +586,16 @@ export class NeuTableBasicRendererComponent<
   protected readonly headerContext = (
     column: NeuTableColumn<T, F>,
   ): NeuTableHeaderContext<T, F> => ({ column, sort: this.sort() });
-  protected readonly ariaSort = (column: NeuTableColumn<T, F>) => {
+  #sortDirection(column: NeuTableColumn<T, F>): NeuSortDirection | undefined {
     const field = column.sort?.field ?? column.field;
-    if (field === undefined) return null;
-    const entry = this.sort().find((candidate) => candidate.field === field);
-    return entry?.direction === 'asc'
-      ? 'ascending'
-      : entry?.direction === 'desc'
-        ? 'descending'
-        : null;
-  };
+    return this.sort().find((candidate) => candidate.field === field)?.direction;
+  }
+  #sortLabel(direction: NeuSortDirection | null | undefined): 'ascending' | 'descending' | null {
+    if (direction === 'asc') return 'ascending';
+    return direction === 'desc' ? 'descending' : null;
+  }
+  protected readonly ariaSort = (column: NeuTableColumn<T, F>) =>
+    this.#sortLabel(this.#sortDirection(column));
   protected readonly sortIconPath = (column: NeuTableColumn<T, F>) => {
     const direction = this.ariaSort(column);
     return direction === 'ascending'
@@ -635,21 +611,12 @@ export class NeuTableBasicRendererComponent<
   };
   protected readonly sortActionLabel = (column: NeuTableColumn<T, F>) => {
     if (column.sort === undefined) return '';
-    const current = this.ariaSort(column);
-    const defaultState = this.sortOptions().defaultDirection === 'asc' ? 'ascending' : 'descending';
-    const oppositeState = defaultState === 'ascending' ? 'descending' : 'ascending';
-    const next =
-      current === null
-        ? defaultState
-        : current === defaultState
-          ? oppositeState
-          : this.sortOptions().removable
-            ? 'none'
-            : defaultState;
+    const current = this.#sortDirection(column);
+    const next = nextNeuTableSortDirection(current, this.sortOptions());
     return this.text('sortAction', {
       column: column.header,
-      current: this.text(current ?? 'none'),
-      next: this.text(next),
+      current: this.text(this.#sortLabel(current) ?? 'none'),
+      next: this.text(this.#sortLabel(next) ?? 'none'),
     });
   };
   protected readonly sortColumn = (column: NeuTableColumn<T, F>, event: MouseEvent) => {
@@ -663,50 +630,11 @@ export class NeuTableBasicRendererComponent<
       }),
     );
   };
-  protected readonly beginSearch = () => {
-    this.searchDraft.set(this.query().search);
-    this.searchEditing.set(true);
-  };
-  protected readonly updateSearchDraft = (event: Event) => {
-    this.searchDraft.set((event.currentTarget as HTMLInputElement).value);
-    if (this.filterOptions().commit === 'immediate') this.commitSearch();
-  };
-  protected readonly commitSearch = (event?: Event) => {
-    event?.preventDefault();
-    const search = this.searchDraft();
-    const input = (event?.currentTarget as HTMLElement | null)?.querySelector<HTMLInputElement>(
-      'input[type="search"]',
-    );
-    if (input !== null && input !== undefined) input.value = this.query().search;
-    this.searchDraft.set(this.query().search);
-    this.searchEditing.set(false);
+  protected readonly proposeSearch = (search: string) => {
     this.proposeQuery()(
       proposeNeuTableSearch({
         query: this.query(),
         search,
-        sortOptions: this.sortOptions(),
-      }),
-    );
-  };
-  protected readonly cancelSearch = (event?: Event) => {
-    event?.preventDefault();
-    if (event?.currentTarget instanceof HTMLInputElement) {
-      event.currentTarget.value = this.query().search;
-    }
-    this.searchDraft.set(this.query().search);
-    this.searchEditing.set(false);
-  };
-  protected readonly clearSearch = (event: Event) => {
-    const input = (event.currentTarget as HTMLElement)
-      .closest('form')
-      ?.querySelector<HTMLInputElement>('input[type="search"]');
-    if (input !== null && input !== undefined) input.value = this.query().search;
-    this.searchEditing.set(false);
-    this.searchDraft.set(this.query().search);
-    this.proposeQuery()(
-      proposeNeuTableSearch({
-        query: this.query(),
-        search: '',
         sortOptions: this.sortOptions(),
       }),
     );
@@ -722,24 +650,11 @@ export class NeuTableBasicRendererComponent<
       ? null
       : findNeuTableFilterCondition(this.query().filters, column.filter.field);
   protected readonly filterValueText = (value: unknown): string => {
-    if (typeof value === 'string') return value;
-    if (typeof value === 'number' || typeof value === 'bigint' || typeof value === 'boolean') {
-      return String(value);
-    }
     if (value instanceof Date) return Number.isNaN(value.getTime()) ? '' : value.toISOString();
     if (Array.isArray(value)) {
-      return value
-        .filter(
-          (entry): entry is string | number | bigint | boolean =>
-            typeof entry === 'string' ||
-            typeof entry === 'number' ||
-            typeof entry === 'bigint' ||
-            typeof entry === 'boolean',
-        )
-        .map(String)
-        .join(', ');
+      return value.map(presentNeuTableBasicValue).filter((entry) => entry !== null).join(', ');
     }
-    return '';
+    return String(presentNeuTableBasicValue(value) ?? '');
   };
   protected readonly filterRule = (column: NeuTableColumn<T, F>) => {
     const draft = this.rowFilterDrafts().get(column.id);
@@ -754,6 +669,17 @@ export class NeuTableBasicRendererComponent<
   protected readonly filterValue = (column: NeuTableColumn<T, F>) =>
     this.rowFilterDrafts().get(column.id)?.value ??
     this.filterValueText(this.appliedFilter(column)?.value);
+  #withFilter(field: F, rule: NeuTableFilterRule, value: unknown): NeuTableQuery<F>['filters'] {
+    return setNeuTableFilterCondition(this.query().filters, { kind: 'condition', field, rule, value });
+  }
+  #proposeFilters(filters: NeuTableQuery<F>['filters']): void {
+    this.proposeQuery()(proposeNeuTableFilters({
+      query: this.query(),
+      filters,
+      sortOptions: this.sortOptions(),
+      filterOptions: this.filterOptions(),
+    }));
+  }
   readonly #filterNeedsValue = (rule: NeuTableFilterRule) =>
     !['isNull', 'isNotNull', 'isEmpty', 'isNotEmpty'].includes(rule);
   protected readonly queryFilterControls = (
@@ -790,6 +716,19 @@ export class NeuTableBasicRendererComponent<
       template: this.filterTemplate(column.id) ?? null,
       context: this.filterContext(column),
     } : undefined,
+    resize: this.columnOptions().resizable ? {
+      preview: (value) => {
+        const width = normalizeNeuTableResize(column, value);
+        if (width !== null) this.resizePreview.set({ columnId: column.id, width });
+      },
+      finish: (commit) => {
+        const preview = this.resizePreview();
+        if (preview?.columnId !== column.id) return;
+        this.resizePreview.set(null);
+        if (commit) this.#applyResize(column, Number.parseFloat(preview.width));
+      },
+      apply: (width) => this.#applyResize(column, width),
+    } : undefined,
     action: (action, event) => {
       switch (action) {
         case 'filter':
@@ -806,24 +745,6 @@ export class NeuTableBasicRendererComponent<
           break;
         case 'hide':
           this.#hideColumn(column.id);
-          break;
-        case 'resizeStart':
-          this.#onResizeStart(column, event as PointerEvent);
-          break;
-        case 'resizeMove':
-          this.onResizeMove(event as PointerEvent);
-          break;
-        case 'resizeCommit':
-          this.commitResize();
-          break;
-        case 'resizeCancel':
-          this.#cancelResize();
-          break;
-        case 'resizeLeft':
-          this.resizeWithKeyboard(column, -1, event as KeyboardEvent);
-          break;
-        case 'resizeRight':
-          this.resizeWithKeyboard(column, 1, event as KeyboardEvent);
           break;
       }
     },
@@ -854,8 +775,7 @@ export class NeuTableBasicRendererComponent<
     this.rowFilterDrafts.set(next);
   }
   #scheduleRowFilter(column: NeuTableColumn<T, F>): void {
-    const timer = this.filterTimers.get(column.id);
-    if (timer !== undefined) clearTimeout(timer);
+    this.#cancelRowFilterTimer(column.id);
     if (this.filterOptions().commit !== 'immediate') return;
     this.filterTimers.set(
       column.id,
@@ -868,54 +788,36 @@ export class NeuTableBasicRendererComponent<
       ),
     );
   }
+  #cancelRowFilterTimer(id: string): void {
+    clearTimeout(this.filterTimers.get(id));
+    this.filterTimers.delete(id);
+  }
+  #clearRowFilterDraft(id: string): void {
+    const drafts = new Map(this.rowFilterDrafts());
+    drafts.delete(id);
+    this.rowFilterDrafts.set(drafts);
+  }
   protected readonly commitRowFilter = (column: NeuTableColumn<T, F>, event?: Event) => {
     event?.preventDefault();
-    const timer = this.filterTimers.get(column.id);
-    if (timer !== undefined) clearTimeout(timer);
-    this.filterTimers.delete(column.id);
+    this.#cancelRowFilterTimer(column.id);
     if (column.filter === undefined) return;
     const rule = this.filterRule(column);
-    const value = this.filterValue(column);
-    const filters = setNeuTableFilterCondition(this.query().filters, {
-      kind: 'condition',
-      field: column.filter.field,
-      rule,
-      value: neuTableFilterValueFromText(rule, value, this.filterValueSample()(column.filter.field)),
-    });
-    const drafts = new Map(this.rowFilterDrafts());
-    drafts.delete(column.id);
-    this.rowFilterDrafts.set(drafts);
+    const field = column.filter.field;
+    const value = neuTableFilterValueFromText(rule, this.filterValue(column), this.filterValueSample()(field));
+    const filters = this.#withFilter(field, rule, value);
+    this.#clearRowFilterDraft(column.id);
     const control = this.rowFilterControls.get(column.id);
     this.rowFilterControls.delete(column.id);
     if (control instanceof HTMLSelectElement) control.value = this.filterRule(column);
     if (control instanceof HTMLInputElement) control.value = this.filterValue(column);
-    this.proposeQuery()(
-      proposeNeuTableFilters({
-        query: this.query(),
-        filters,
-        sortOptions: this.sortOptions(),
-        filterOptions: this.filterOptions(),
-      }),
-    );
+    this.#proposeFilters(filters);
   };
   protected readonly clearFilter = (column: NeuTableColumn<T, F>) => {
     if (column.filter === undefined) return;
-    const timer = this.filterTimers.get(column.id);
-    if (timer !== undefined) clearTimeout(timer);
-    this.filterTimers.delete(column.id);
+    this.#cancelRowFilterTimer(column.id);
     this.rowFilterControls.delete(column.id);
-    const drafts = new Map(this.rowFilterDrafts());
-    drafts.delete(column.id);
-    this.rowFilterDrafts.set(drafts);
-    const filters = removeNeuTableFilterField(this.query().filters, column.filter.field);
-    this.proposeQuery()(
-      proposeNeuTableFilters({
-        query: this.query(),
-        filters,
-        sortOptions: this.sortOptions(),
-        filterOptions: this.filterOptions(),
-      }),
-    );
+    this.#clearRowFilterDraft(column.id);
+    this.#proposeFilters(removeNeuTableFilterField(this.query().filters, column.filter.field));
     this.#closeFilterMenu();
   };
   protected readonly openFilterMenu = (column: NeuTableColumn<T, F>, event: MouseEvent) => {
@@ -942,20 +844,9 @@ export class NeuTableBasicRendererComponent<
     if (column?.filter === undefined) return;
     const rule = this.filterDraftRule();
     if (!this.filterRules(column).includes(rule)) return;
-    const filters = setNeuTableFilterCondition(this.query().filters, {
-      kind: 'condition',
-      field: column.filter.field,
-      rule,
-      value: neuTableFilterValueFromText(rule, this.filterDraftValue(), this.filterValueSample()(column.filter.field)),
-    });
-    this.proposeQuery()(
-      proposeNeuTableFilters({
-        query: this.query(),
-        filters,
-        sortOptions: this.sortOptions(),
-        filterOptions: this.filterOptions(),
-      }),
-    );
+    const field = column.filter.field;
+    const value = neuTableFilterValueFromText(rule, this.filterDraftValue(), this.filterValueSample()(field));
+    this.#proposeFilters(this.#withFilter(field, rule, value));
     this.#closeFilterMenu();
   };
   readonly #closeFilterMenu = () => {
@@ -976,14 +867,7 @@ export class NeuTableBasicRendererComponent<
     afterNextRender(() => trigger?.focus(), { injector: this.#injector });
   };
   protected readonly applyAdvancedFilters = (filters: NonNullable<NeuTableQuery<F>['filters']>) =>
-    this.proposeQuery()(
-      proposeNeuTableFilters({
-        query: this.query(),
-        filters,
-        sortOptions: this.sortOptions(),
-        filterOptions: this.filterOptions(),
-      }),
-    );
+    this.#proposeFilters(filters);
   protected readonly changePage = (page: number) => {
     if (!Number.isFinite(page)) return;
     const count = this.pagination().pageCount;
@@ -1068,20 +952,26 @@ export class NeuTableBasicRendererComponent<
     event.stopPropagation();
     this.proposeGrouping()(proposeNeuTableGroupToggle(this.grouping(), id));
   };
-  protected readonly queryExpansionToggle = (row: NeuTableRenderRow<T, K>) => ({
-    expanded: this.rowExpanded(row),
-    label: this.text(this.rowExpanded(row) ? 'collapseRow' : 'expandRow', { key: row.key }),
-    controls: this.rowExpanded(row) ? this.detailId(row) : null,
-    activate: (event: Event) => this.toggleExpansion(row, 'toggle', event),
-  });
-  protected readonly queryGroupToggle = (node: NeuTableGroupNode<T>) => ({
-    expanded: node.context.expanded,
-    label: this.groupLabel(node.context),
-    template: this.groupHeaderTemplate(),
-    context: node.context,
-    content: this.groupLabel(node.context),
-    activate: (event: Event) => this.#toggleGroup(node.id, event),
-  });
+  protected readonly queryExpansionToggle = (row: NeuTableRenderRow<T, K>) => {
+    const expanded = this.rowExpanded(row);
+    return {
+      expanded,
+      label: this.text(expanded ? 'collapseRow' : 'expandRow', { key: row.key }),
+      controls: expanded ? this.detailId(row) : null,
+      activate: (event: Event) => this.toggleExpansion(row, 'toggle', event),
+    };
+  };
+  protected readonly queryGroupToggle = (node: NeuTableGroupNode<T>) => {
+    const label = this.groupLabel(node.context);
+    return {
+      expanded: node.context.expanded,
+      label,
+      template: this.groupHeaderTemplate(),
+      context: node.context,
+      content: label,
+      activate: (event: Event) => this.#toggleGroup(node.id, event),
+    };
+  };
   protected readonly groupLabel = (context: NeuTableGroupContext<T>) =>
     `Group ${context.value == null ? '' : String(context.value)}`.trim();
   protected readonly groupAggregateLabel = (node: NeuTableGroupNode<T>) =>
@@ -1333,16 +1223,11 @@ export class NeuTableBasicRendererComponent<
     event.stopPropagation();
     this.selectRow(renderRow, this.selectionIndicator() === 'radio' ? 'radio' : 'checkbox', event);
   };
-  readonly #onHeaderToggle = (event: MouseEvent) => {
+  #onHeaderToggle(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
     this.proposeToggleAll()();
-  };
-  readonly #onHeaderSelectionEnter = (event: Event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    this.proposeToggleAll()();
-  };
+  }
   protected readonly showColumn = (columnId: string) =>
     this.proposeLayout()(proposeNeuTableVisibility(this.layout(), columnId, true));
   readonly #hideColumn = (columnId: string) =>
@@ -1379,56 +1264,9 @@ export class NeuTableBasicRendererComponent<
     }
   };
   protected readonly cancelColumnDrag = () => this.#draggedColumnId.set(null);
-  readonly #onResizeStart = (column: NeuTableColumn<T, F>, event: PointerEvent) => {
-    const target = event.currentTarget as HTMLElement | null;
-    const header = target?.closest('th');
-    if (target === null || header == null) return;
-    target.setPointerCapture(event.pointerId);
-    this.#resizeGesture.set({
-      column,
-      startX: event.clientX,
-      startWidth: header.getBoundingClientRect().width,
-      direction: target.closest('[dir="rtl"]') === null ? 1 : -1,
-    });
-  };
-  protected readonly onResizeMove = (event: PointerEvent) => {
-    const gesture = this.#resizeGesture();
-    if (gesture === null) return;
-    const width = gesture.startWidth + (event.clientX - gesture.startX) * gesture.direction;
-    const normalized = normalizeNeuTableResize(gesture.column, width);
-    if (normalized !== null) {
-      this.resizePreview.set({ columnId: gesture.column.id, width: normalized });
-    }
-  };
-  protected readonly commitResize = () => {
-    const gesture = this.#resizeGesture();
-    const preview = this.resizePreview();
-    this.#resizeGesture.set(null);
-    this.resizePreview.set(null);
-    if (gesture !== null && preview?.columnId === gesture.column.id) {
-      this.proposeLayout()(
-        proposeNeuTableResize(this.layout(), gesture.column, Number.parseFloat(preview.width)),
-      );
-    }
-  };
-  readonly #cancelResize = () => {
-    this.#resizeGesture.set(null);
-    this.resizePreview.set(null);
-  };
-  protected readonly resizeWithKeyboard = (
-    column: NeuTableColumn<T, F>,
-    delta: -1 | 1,
-    event: Event,
-  ) => {
-    event.preventDefault();
-    const target = event.currentTarget as HTMLElement | null;
-    const width = target?.closest('th')?.getBoundingClientRect().width;
-    if (width === undefined) return;
-    const direction = target?.closest('[dir="rtl"]') === null ? 1 : -1;
-    this.proposeLayout()(
-      proposeNeuTableResize(this.layout(), column, width + delta * direction * 10),
-    );
-  };
+  #applyResize(column: NeuTableColumn<T, F>, width: number): void {
+    this.proposeLayout()(proposeNeuTableResize(this.layout(), column, width));
+  }
   protected readonly rowClass = (renderRow: NeuTableRenderRow<T, K>) => {
     const value = this.rowOptions().className?.(renderRow.row);
     return Array.isArray(value) ? value.join(' ') : (value ?? null);

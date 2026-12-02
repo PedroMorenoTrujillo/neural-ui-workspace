@@ -19,11 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - TreeTable commits the actual search or filter value from a native change event, including when no input event precedes it.
 - Color Picker keeps the user's new focus when its overlay dismisses and localizes the empty state, sampling errors and color validation in Spanish.
 - Rich Text Editor keeps focus transitions inside the component within the same edit visit.
+- Table restores an immediate search value rejected by its owner and preserves the caret when the owner accepts it.
 
 ### Changed
 
 - Reduced Button styles and Select's initial code, which also reduces the Pagination bundle.
 - Reduced Table's initial grouping and export footprint while preserving server-rendered groups and loading export serialization on demand.
+- Kept Table search drafts and column resize gestures in the deferred query controls.
 - Added regression coverage for keyboard navigation, dialogs and overlays, controlled state, projected templates, forms, and pointer handling.
 
 ## [2.3.1] - 2026-12-02

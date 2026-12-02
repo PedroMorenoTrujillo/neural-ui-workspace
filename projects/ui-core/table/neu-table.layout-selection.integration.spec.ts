@@ -322,6 +322,9 @@ describe('NeuTable 2 controlled layout and selection integration', () => {
     expect(host.layoutEvents).toBe(0);
     const resize = native.querySelector<HTMLButtonElement>('button[aria-label="Resize ID"]')!;
     const header = resize.closest('th')!;
+    resize.dispatchEvent(new MouseEvent('pointermove', { bubbles: true, clientX: 20 }));
+    resize.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, clientX: 20 }));
+    expect(host.layoutEvents).toBe(0);
     vi.spyOn(header, 'getBoundingClientRect').mockReturnValue({ width: 80 } as DOMRect);
     resize.setPointerCapture = vi.fn();
     const pointerDown = new MouseEvent('pointerdown', { bubbles: true, clientX: 0 });

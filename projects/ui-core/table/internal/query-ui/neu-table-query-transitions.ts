@@ -105,8 +105,13 @@ function proposal<F extends string>(
   return areNeuTableQuerySlicesEqual(applied, next, sortOptions, equals) ? null : next;
 }
 
-function opposite(direction: NeuSortDirection): NeuSortDirection {
-  return direction === 'asc' ? 'desc' : 'asc';
+export function nextNeuTableSortDirection(
+  current: NeuSortDirection | undefined,
+  { defaultDirection, removable }: NeuTableSortOptions,
+): NeuSortDirection | null {
+  if (current === undefined) return defaultDirection;
+  if (current === defaultDirection) return current === 'asc' ? 'desc' : 'asc';
+  return removable ? null : defaultDirection;
 }
 
 export function proposeNeuTableSort<F extends string>(options: {
@@ -117,15 +122,7 @@ export function proposeNeuTableSort<F extends string>(options: {
 }): NeuTableQuery<F> | null {
   const normalized = normalizeNeuTableQuery(options.query, options.sortOptions);
   const existing = normalized.sort.find((entry) => entry.field === options.field);
-  const alternative = opposite(options.sortOptions.defaultDirection);
-  const nextDirection =
-    existing === undefined
-      ? options.sortOptions.defaultDirection
-      : existing.direction === options.sortOptions.defaultDirection
-        ? alternative
-        : options.sortOptions.removable
-          ? null
-          : options.sortOptions.defaultDirection;
+  const nextDirection = nextNeuTableSortDirection(existing?.direction, options.sortOptions);
   const retained =
     options.sortOptions.mode === 'multiple' && options.additive
       ? normalized.sort.filter((entry) => entry.field !== options.field)

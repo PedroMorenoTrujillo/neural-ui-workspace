@@ -30,14 +30,9 @@
       <neu-table-query-host
         [controls]="{
           search: {
-            value: searchEditing() ? searchDraft() : query().search,
             appliedValue: query().search,
             immediate: filterOptions().commit === 'immediate',
-            begin: beginSearch,
-            update: updateSearchDraft,
-            cancel: cancelSearch,
-            commit: commitSearch,
-            clear: clearSearch,
+            propose: proposeSearch,
           },
           messages: labels().messages,
         }"
@@ -449,19 +444,18 @@
               </th>
             </tr>
           } @else if (node.kind === 'group-footer') {
-            @if (groupFooterTemplate(); as template) {
+            @let template = groupFooterTemplate();
+            @if (template || node.aggregates.length > 0) {
               <tr class="neu-table2__group-footer" [attr.data-group-id]="node.id">
                 <td [attr.colspan]="columnCount()">
-                  <ng-container
-                    [ngTemplateOutlet]="template"
-                    [ngTemplateOutletContext]="node.context"
-                  />
-                </td>
-              </tr>
-            } @else if (node.aggregates.length > 0) {
-              <tr class="neu-table2__group-footer" [attr.data-group-id]="node.id">
-                <td [attr.colspan]="columnCount()">
-                  {{ groupAggregateLabel(node) }}
+                  @if (template) {
+                    <ng-container
+                      [ngTemplateOutlet]="template"
+                      [ngTemplateOutletContext]="node.context"
+                    />
+                  } @else {
+                    {{ groupAggregateLabel(node) }}
+                  }
                 </td>
               </tr>
             }

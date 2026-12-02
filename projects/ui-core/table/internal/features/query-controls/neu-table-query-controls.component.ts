@@ -1,4 +1,4 @@
-import { afterNextRender, Component, DestroyRef, ElementRef, inject, Injector, input, linkedSignal, type TemplateRef } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, ElementRef, inject, Injector, input, linkedSignal, signal, type TemplateRef } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { CdkConnectedOverlay, CdkOverlayOrigin, type ConnectedPosition, type FlexibleConnectedPositionStrategy } from '@angular/cdk/overlay';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
@@ -38,13 +38,7 @@ export type TableColumnAction =
   | 'left'
   | 'right'
   | 'pin'
-  | 'hide'
-  | 'resizeStart'
-  | 'resizeMove'
-  | 'resizeCommit'
-  | 'resizeCancel'
-  | 'resizeLeft'
-  | 'resizeRight';
+  | 'hide';
 export interface TableColumnControls {
   readonly id: string;
   readonly name: string;
@@ -53,6 +47,11 @@ export interface TableColumnControls {
   readonly open: boolean;
   readonly filtered: boolean;
   readonly action: (action: TableColumnAction, event: Event) => void;
+  readonly resize?: {
+    readonly preview: (width: number) => void;
+    readonly finish: (commit: boolean) => void;
+    readonly apply: (width: number) => void;
+  };
   readonly menu?: {
     readonly filter: TableFilterControls;
     readonly template: TemplateRef<unknown> | null;
@@ -61,14 +60,9 @@ export interface TableColumnControls {
 }
 
 export interface TableSearchControls {
-  readonly value: string;
   readonly appliedValue: string;
   readonly immediate: boolean;
-  readonly begin: () => void;
-  readonly update: (event: Event) => void;
-  readonly cancel: (event: Event) => void;
-  readonly commit: (event: Event) => void;
-  readonly clear: (event: Event) => void;
+  readonly propose: (value: string) => void;
 }
 
 export interface TableQueryControls {
@@ -122,7 +116,9 @@ export interface TableQueryControls {
     @if (config.search; as state) {
       <form class="neu-table2__search" role="search" (submit)="finishSearch(state, $event, searchInput, 'commit')">
         <neu-input #searchInput type="search" [label]="text('searchTable')" [floatingLabel]="true" size="sm"
-          [value]="state.value" (focusin)="state.begin()" (valueChange)="searchValue(state, $event)"
+          [value]="searchDraft() ?? state.appliedValue"
+          (focusin)="searchDraft.set(state.appliedValue)"
+          (valueChange)="searchValue(state, searchInput, $event)"
           (keydown.escape)="finishSearch(state, $event, searchInput, 'cancel')" />
         @if (!state.immediate) { <button neu-button size="sm" type="submit">{{ text('search') }}</button> }
         <button neu-button size="sm" variant="outline" type="button" [ariaLabel]="text('clearSearch')" (click)="finishSearch(state, $event, searchInput, 'clear')">
@@ -204,18 +200,18 @@ export interface TableQueryControls {
           </form>
         }
       </ng-template>
-      @if (state.options.resizable) {
+      @if (state.resize; as resize) {
         <button
           type="button"
           class="neu-table2__resize-handle"
           [attr.aria-label]="text('resizeColumn', state.name)"
-          (pointerdown)="state.action('resizeStart', $event)"
-          (pointermove)="state.action('resizeMove', $event)"
-          (pointerup)="state.action('resizeCommit', $event)"
-          (pointercancel)="state.action('resizeCancel', $event)"
-          (keydown.arrowleft)="state.action('resizeLeft', $event)"
-          (keydown.arrowright)="state.action('resizeRight', $event)"
-          (keydown.escape)="state.action('resizeCancel', $event)"
+          (pointerdown)="startResize(resize, $event)"
+          (pointermove)="moveResize($event)"
+          (pointerup)="endResize(true)"
+          (pointercancel)="endResize(false)"
+          (keydown.arrowleft)="resizeWithKey(resize, -1, $event)"
+          (keydown.arrowright)="resizeWithKey(resize, 1, $event)"
+          (keydown.escape)="endResize(false)"
         >
           <span aria-hidden="true">↔</span>
         </button>
@@ -455,20 +451,70 @@ export interface TableQueryControls {
 })
 export class NeuTableQueryControlsComponent {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  protected readonly searchValue = (state: TableSearchControls, value: string) => {
+  private resizeGesture: {
+    readonly controls: NonNullable<TableColumnControls['resize']>;
+    readonly startX: number;
+    readonly width: number;
+    readonly direction: 1 | -1;
+  } | null = null;
+  protected startResize(controls: NonNullable<TableColumnControls['resize']>, event: PointerEvent): void {
+    const target = event.currentTarget as HTMLElement | null;
+    const width = target?.closest('th')?.getBoundingClientRect().width;
+    if (target === null || width === undefined) return;
+    target.setPointerCapture?.(event.pointerId);
+    this.resizeGesture = { controls, startX: event.clientX, width, direction: this.resizeDirection(target) };
+  }
+  protected moveResize(event: PointerEvent): void {
+    const gesture = this.resizeGesture;
+    if (gesture) {
+      gesture.controls.preview(gesture.width + (event.clientX - gesture.startX) * gesture.direction);
+    }
+  }
+  protected endResize(commit: boolean): void {
+    const gesture = this.resizeGesture;
+    this.resizeGesture = null;
+    gesture?.controls.finish(commit);
+  }
+  protected resizeWithKey(controls: NonNullable<TableColumnControls['resize']>, step: -1 | 1, event: Event): void {
+    event.preventDefault();
+    const target = event.currentTarget as HTMLElement | null;
+    const width = target?.closest('th')?.getBoundingClientRect().width;
+    if (target !== null && width !== undefined) controls.apply(width + step * this.resizeDirection(target) * 10);
+  }
+  private resizeDirection(target: HTMLElement): 1 | -1 {
+    return target.closest('[dir="rtl"]') === null ? 1 : -1;
+  }
+  protected readonly searchDraft = signal<string | null>(null);
+  protected readonly searchValue = (state: TableSearchControls, control: NeuInputComponent, value: string) => {
     if (this.restoringControl) return;
-    const input = this.element.querySelector<HTMLInputElement>('input');
-    if (input) { input.value = value; state.update({ currentTarget: input } as unknown as Event); }
+    if (!state.immediate) {
+      this.searchDraft.set(value);
+      return;
+    }
+    this.searchDraft.set(null);
+    state.propose(value);
+    afterNextRender(() => {
+      const current = this.controls().search;
+      if (current?.immediate && this.searchDraft() === null && control.value() !== current.appliedValue) {
+        this.restoreSearch(control, current.appliedValue);
+      }
+    }, { injector: this.injector });
   };
   protected readonly finishSearch = (state: TableSearchControls, event: Event, control: NeuInputComponent,
     action: 'commit' | 'cancel' | 'clear') => {
-    state[action](event);
-    this.restoreControl(() => control.value.set(state.appliedValue));
+    event.preventDefault();
+    const value = this.searchDraft() ?? state.appliedValue;
+    this.searchDraft.set(null);
+    if (action !== 'cancel') state.propose(action === 'clear' ? '' : value);
+    this.restoreSearch(control, state.appliedValue);
+  };
+  private restoreSearch(control: NeuInputComponent, value: string): void {
+    this.restoreControl(() => control.value.set(value));
     // A draft can be cancelled before Angular renders the intervening model value.
     // Restore the native field too, so its text always reflects the applied query.
     const input = this.element.querySelector<HTMLInputElement>('.neu-table2__search input');
-    if (input) input.value = state.appliedValue;
-  };
+    if (input) input.value = value;
+  }
   protected readonly filterValue = (state: TableFilterControls, value: string) => {
     const input = this.element.querySelector<HTMLInputElement>('neu-input input');
     if (input) { input.value = value; state.setValue({ currentTarget: input } as unknown as Event); }
@@ -502,7 +548,12 @@ export class NeuTableQueryControlsComponent {
     this.filterResizeObserver?.disconnect();
     this.filterResizeObserver = null;
   };
-  constructor() { this.destroyRef.onDestroy(this.detachFilterMenu); }
+  constructor() {
+    this.destroyRef.onDestroy(() => {
+      this.detachFilterMenu();
+      this.endResize(false);
+    });
+  }
   protected readonly focusFilterMenu = (overlay: CdkConnectedOverlay, origin: CdkOverlayOrigin): void => {
     afterNextRender(() => {
       const panel = overlay.overlayRef?.overlayElement;
