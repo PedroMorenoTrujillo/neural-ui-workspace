@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+## [2.3.0] - 2026-12-02
+
 ### Added
 
 - Form error summary with links to invalid controls, including controls in closed steps.
