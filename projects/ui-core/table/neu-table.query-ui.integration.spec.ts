@@ -560,9 +560,7 @@ describe('NeuTable 2 controlled query UI integration', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const native = fixture.nativeElement as HTMLElement;
-    const jump = [...native.querySelectorAll<HTMLInputElement>('input[type="number"]')].find(
-      (input) => input.closest('label')?.textContent?.includes('Go to page'),
-    )!;
+    const jump = native.querySelector<HTMLInputElement>('.neu-table2__pagination neu-number-input input')!;
 
     jump.value = '3';
     jump.dispatchEvent(new Event('change', { bubbles: true }));
@@ -821,15 +819,13 @@ describe('NeuTable 2 controlled query UI integration', () => {
     const renderer = fixture.debugElement.query(By.css('neu-table-basic-renderer'))
       .componentInstance as any;
     expect(renderer.paginationReport()).toMatch(/^Page 1 of /);
-    const controls = fixture.debugElement.query(
-      By.css('.neu-table2__pagination neu-table-query-controls'),
-    ).componentInstance as any;
-    const input = document.createElement('input');
+    const input = (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLInputElement>('.neu-table2__pagination neu-number-input input')!;
     input.value = 'unavailable';
-    controls.jump({ currentTarget: input } as unknown as Event);
+    input.dispatchEvent(new Event('change', { bubbles: true }));
     expect(fixture.componentInstance.queryEvents).toHaveLength(0);
     input.value = '2';
-    controls.jump({ currentTarget: input } as unknown as Event);
+    input.dispatchEvent(new Event('change', { bubbles: true }));
     expect(fixture.componentInstance.queryEvents.at(-1)?.page).toBe(1);
   });
 

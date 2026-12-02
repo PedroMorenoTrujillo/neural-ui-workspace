@@ -63,22 +63,6 @@
   border-radius: 50%;
 }
 
-.neu-tree__search-input {
-  display: block;
-  width: 100%;
-
-  input {
-    box-sizing: border-box;
-    inline-size: 100%;
-    min-block-size: 2.5rem;
-    padding-inline: 0.75rem;
-    border: 1px solid var(--neu-border);
-    border-radius: var(--neu-radius-lg, 14px);
-    background: var(--neu-surface);
-    color: var(--neu-text);
-  }
-}
-
 .neu-tree__sr-only {
   position: absolute;
   inline-size: 1px;

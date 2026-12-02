@@ -4,6 +4,7 @@ import { CdkConnectedOverlay, CdkOverlayOrigin, type ConnectedPosition, type Fle
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { NeuButtonComponent } from '@neural-ui/core/button';
 import { NeuInputComponent } from '@neural-ui/core/input';
+import { NeuNumberInputComponent, type NeuNumberInputFormatOptions } from '@neural-ui/core/number-input';
 import { NeuSelectComponent } from '@neural-ui/core/select';
 import type {
   NeuFilterConstraint,
@@ -101,7 +102,7 @@ export interface TableQueryControls {
 /** Optional query UI. Kept out of the basic Table's initial dependency closure. */
 @Component({
   selector: 'neu-table-query-controls',
-  imports: [NeuButtonComponent, NeuInputComponent, NeuSelectComponent, CdkConnectedOverlay, CdkOverlayOrigin, CdkTrapFocus, NgTemplateOutlet],
+  imports: [NeuButtonComponent, NeuInputComponent, NeuNumberInputComponent, NeuSelectComponent, CdkConnectedOverlay, CdkOverlayOrigin, CdkTrapFocus, NgTemplateOutlet],
   host: { '[class.pagination]': '!!controls().pagination' },
   template: `
     @let config = controls();
@@ -270,10 +271,8 @@ export interface TableQueryControls {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 5v14M7 5l7 7-7 7" /></svg>
       </button>
       @if (config.options?.showPageJump) {
-        <label
-          >{{ text('goToPage')
-          }}<input type="number" min="1" [value]="state.humanPage" (change)="jump($event)"
-        /></label>
+        <neu-number-input class="neu-table2__page-jump" size="sm" [label]="text('goToPage')" [floatingLabel]="true"
+          [min]="1" [formatOptions]="pageJumpFormat" [value]="state.humanPage" (change)="jump($event)" />
       }
       @if (state.pageSizeOptions.length) {
         <neu-select #pageSizeControl class="neu-table2__page-size" size="sm" mode="single"
@@ -583,10 +582,16 @@ export class NeuTableQueryControlsComponent {
   });
   protected readonly text = (key: NeuTableMessage, column = '') =>
     tableMessage(this.controls().messages, key, { column });
-  protected readonly jump = (event: Event) =>
-    this.controls().pagination?.changePage(
-      Number((event.currentTarget as HTMLInputElement).value) - 1,
-    );
+  protected readonly pageJumpFormat: NeuNumberInputFormatOptions = {
+    locale: 'en-US',
+    maximumFractionDigits: 0,
+    useGrouping: false,
+  };
+  protected readonly jump = (event: Event) => {
+    if (!(event.target instanceof HTMLInputElement)) return;
+    const page = Number(event.target.value);
+    if (Number.isSafeInteger(page) && page >= 1) this.controls().pagination?.changePage(page - 1);
+  };
   protected readonly size = (event: Event) =>
     this.controls().pagination?.changePageSize(
       Number((event.currentTarget as HTMLSelectElement).value),

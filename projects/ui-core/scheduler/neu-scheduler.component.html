@@ -7,37 +7,28 @@
 
 @if (draft(); as form) {
   @if (!readonly()) {
-    <form class="neu-scheduler__editor" (submit)="save($event)" (keydown.escape)="close()">
+    <form class="neu-scheduler__editor" (submit)="save($event)" (keydown.escape)="onEditorEscape($event)">
       @if (form.occurrence) {
-        <label>
-          {{ labels.scope }}
-          <select #scope [value]="form.scope" (change)="setScope(scope.value)">
-            <option value="occurrence">{{ labels.occurrence }}</option>
-            <option value="series">{{ labels.series }}</option>
-          </select>
-        </label>
+        <neu-select [label]="labels.scope" [floatingLabel]="true" [options]="scopeOptions"
+          [value]="form.scope" [clearable]="false" [fluid]="true" (valueChange)="setScope($event)" />
       }
-      <label>
-        {{ labels.title }}
-        <input #titleInput type="text" required [value]="form.title" (input)="updateDraft('title', titleInput.value)" />
-      </label>
+      <neu-input [label]="labels.title" [required]="true" [value]="form.title"
+        (valueChange)="updateDraft('title', $event)" />
       @if (form.scope === 'series') {
-        <label>
-          {{ labels.seriesTime }} {{ draftZone() }}
-          <input #seriesTime type="time" required [value]="form.start.slice(11)" (input)="setSeriesTime(seriesTime.value)" />
-        </label>
+        <neu-date-input #date mode="time" [label]="labels.seriesTime" [hint]="draftZone()" [floatingLabel]="true"
+          [required]="true" [value]="seriesTime()" (valueChange)="setSeriesTime($event)"
+          (input)="startTextValid.set(date.draftState() === 'valid')" />
       } @else {
-        <label>
-          {{ labels.start }} {{ draftZone() }}
-          <input #startInput type="datetime-local" required [value]="form.start" (input)="updateDraft('start', startInput.value)" />
-        </label>
+        <neu-date-input #date mode="datetime" [label]="labels.start" [hint]="draftZone()" [floatingLabel]="true"
+          [required]="true" [value]="startDateTime()" (valueChange)="setStart($event)"
+          (input)="startTextValid.set(date.draftState() === 'valid')" />
       }
-      <label>
-        {{ labels.duration }}
-        <input #durationInput type="number" min="1" [attr.max]="form.scope === 'series' ? maxSeriesDuration : null" step="any" required [value]="form.duration" (input)="updateDraft('duration', durationInput.valueAsNumber)" />
-      </label>
+      <neu-number-input [label]="labels.duration" [floatingLabel]="true" [required]="true"
+        [min]="1" [max]="form.scope === 'series' ? maxSeriesDuration : undefined" [formatOptions]="durationFormat"
+        [value]="form.duration" (valueChange)="setDuration($event)"
+        (inputDetail)="durationTextValid.set($event.state === 'valid')" />
       <div class="neu-scheduler__actions">
-        <button neu-button size="sm" type="submit" [disabled]="!validStart()">{{ labels.save }}</button>
+        <button neu-button size="sm" type="submit" [disabled]="!canSave()">{{ labels.save }}</button>
         <button neu-button size="sm" variant="outline" type="button" (click)="close()">{{ labels.cancel }}</button>
         @if (form.occurrence && form.scope === 'occurrence') {
           <button neu-button size="sm" variant="outline" type="button" (click)="skipOccurrence()">{{ labels.skip }}</button>

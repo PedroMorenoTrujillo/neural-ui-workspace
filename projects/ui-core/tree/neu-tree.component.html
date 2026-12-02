@@ -1,9 +1,6 @@
 <div class="neu-tree" [class.neu-tree--dragging]="dragging()" neuDragDropGroup [neuDragDropGroupDisabled]="!reorderable()" (focusout)="onFocusOut($event)">
   @if (searchable()) {
-    <label class="neu-tree__search-input">
-      <span class="neu-tree__sr-only">{{ searchLabel() }}</span>
-      <input type="search" [placeholder]="searchLabel()" [value]="searchQuery()" (input)="onSearchInput($event)" />
-    </label>
+    <neu-input type="search" [label]="searchLabel()" [value]="searchQuery()" (valueChange)="onSearchInput($event)" />
   }
 
   @if (model().issue; as issue) {

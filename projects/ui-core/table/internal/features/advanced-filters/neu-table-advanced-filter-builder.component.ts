@@ -2,12 +2,14 @@ import {
   afterNextRender,
   Component,
   computed,
-  ElementRef,
-  inject,
   input,
   signal,
+  viewChild,
   type InputSignal,
 } from '@angular/core';
+import { NeuButtonComponent } from '@neural-ui/core/button';
+import { NeuInputComponent } from '@neural-ui/core/input';
+import { NeuSelectComponent } from '@neural-ui/core/select';
 import type {
   NeuFilterExpression,
   NeuFilterOperator,
@@ -26,46 +28,28 @@ import {
 @Component({
   selector: 'neu-table-advanced-filter-builder',
   standalone: true,
+  imports: [NeuButtonComponent, NeuInputComponent, NeuSelectComponent],
   template: `
     <section
       class="neu-table2__filter-builder"
       role="dialog"
       aria-modal="false"
       [attr.aria-label]="text('advancedFilters')"
-      (keydown.escape)="cancel()"
+      (keydown.escape)="!$event.defaultPrevented && cancel()"
     >
-      <label>
-        {{ text('field') }}
-        <select [value]="field()" (change)="setField($event)">
-          @for (column of filterableColumns(); track column.id) {
-            <option [value]="column.filter!.field">{{ column.header }}</option>
-          }
-        </select>
-      </label>
-      <label>
-        {{ text('rule') }}
-        <select [value]="activeRule()" (change)="setRule($event)">
-          @for (candidate of rules(); track candidate) {
-            <option [value]="candidate">{{ text(candidate) }}</option>
-          }
-        </select>
-      </label>
+      <neu-select #fieldSelector [label]="text('field')" [floatingLabel]="true" [fluid]="true"
+        [options]="fieldOptions()" [clearable]="false" [value]="selectedField()"
+        (valueChange)="setField($event)" />
+      <neu-select [label]="text('rule')" [floatingLabel]="true" [fluid]="true"
+        [options]="ruleOptions()" [clearable]="false" [value]="activeRule()" (valueChange)="setRule($event)" />
       @if (needsValue()) {
-        <label>
-          {{ text('value') }}
-          <input [value]="value()" (input)="setValue($event)" />
-        </label>
+        <neu-input [label]="text('value')" [value]="value()" (valueChange)="value.set($event)" />
       }
-      <label>
-        {{ text('join') }}
-        <select [value]="operator()" (change)="setOperator($event)">
-          <option value="and">{{ text('and') }}</option>
-          <option value="or">{{ text('or') }}</option>
-        </select>
-      </label>
+      <neu-select [label]="text('join')" [floatingLabel]="true" [fluid]="true"
+        [options]="operators()" [clearable]="false" [value]="operator()" (valueChange)="setOperator($event)" />
       <div class="neu-table2__filter-actions">
-        <button type="button" (click)="apply()">{{ text('applyAdvancedFilter') }}</button>
-        <button type="button" (click)="cancel()">{{ text('cancelAdvancedFilter') }}</button>
+        <button neu-button type="button" size="sm" (click)="apply()">{{ text('applyAdvancedFilter') }}</button>
+        <button neu-button type="button" size="sm" variant="outline" (click)="cancel()">{{ text('cancelAdvancedFilter') }}</button>
       </div>
     </section>
   `,
@@ -88,31 +72,16 @@ import {
       box-shadow: 0 0.75rem 2rem color-mix(in srgb, currentColor 18%, transparent);
     }
 
-    label {
-      display: grid;
-      gap: 0.25rem;
-    }
-
-    select,
-    input,
-    button {
-      font: inherit;
-    }
-
     .neu-table2__filter-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
     }
 
-    :is(select, input, button):focus-visible {
-      outline: 2px solid var(--neu-focus-color, currentColor);
-      outline-offset: 2px;
-    }
   `,
 })
 export class NeuTableAdvancedFilterBuilderComponent<T extends object, F extends string> {
-  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly fieldSelector = viewChild.required<NeuSelectComponent>('fieldSelector');
   readonly messages = input<NeuTableLabels['messages']>();
   protected readonly text = (key: NeuTableMessage) => tableMessage(this.messages(), key);
   readonly columns: InputSignal<readonly NeuTableColumn<T, F>[]> = input.required();
@@ -123,6 +92,18 @@ export class NeuTableAdvancedFilterBuilderComponent<T extends object, F extends 
   protected readonly filterableColumns = computed(() =>
     this.columns().filter((column) => column.filter !== undefined),
   );
+  protected readonly fieldOptions = computed(() => this.filterableColumns().map(column => ({
+    value: column.filter!.field,
+    label: column.header,
+  })));
+  protected readonly ruleOptions = computed(() => this.rules().map(rule => ({
+    value: rule,
+    label: this.text(rule),
+  })));
+  protected readonly operators = computed(() => [
+    { value: 'and', label: this.text('and') },
+    { value: 'or', label: this.text('or') },
+  ]);
   protected readonly field = signal<F | null>(null);
   protected readonly rule = signal<NeuTableFilterRule | null>(null);
   protected readonly value = signal('');
@@ -135,6 +116,7 @@ export class NeuTableAdvancedFilterBuilderComponent<T extends object, F extends 
       null
     );
   });
+  protected readonly selectedField = computed(() => this.selectedColumn()?.filter?.field ?? null);
   protected readonly rules = computed<readonly NeuTableFilterRule[]>(() => {
     const rules = this.selectedColumn()?.filter?.rules.filter(isNeuTableFilterRule) ?? [];
     return rules.length > 0 ? rules : ['equals'];
@@ -152,26 +134,20 @@ export class NeuTableAdvancedFilterBuilderComponent<T extends object, F extends 
   );
 
   constructor() {
-    afterNextRender(() =>
-      this.elementRef.nativeElement.querySelector<HTMLElement>('select,input,button')?.focus(),
-    );
+    afterNextRender(() => this.fieldSelector().focus());
   }
 
-  protected readonly setField = (event: Event) => {
-    const field = (event.currentTarget as HTMLSelectElement).value as F;
-    this.field.set(field);
+  protected readonly setField = (field: unknown) => {
     const column = this.filterableColumns().find((candidate) => candidate.filter?.field === field);
-    const rule = column?.filter?.defaultRule;
+    if (!column?.filter) return;
+    this.field.set(column.filter.field);
+    const rule = column.filter.defaultRule;
     this.rule.set(rule !== undefined && isNeuTableFilterRule(rule) ? rule : 'equals');
   };
-  protected readonly setRule = (event: Event) => {
-    const rule = (event.currentTarget as HTMLSelectElement).value;
-    if (isNeuTableFilterRule(rule)) this.rule.set(rule);
+  protected readonly setRule = (rule: unknown) => {
+    if (typeof rule === 'string' && isNeuTableFilterRule(rule)) this.rule.set(rule);
   };
-  protected readonly setValue = (event: Event) =>
-    this.value.set((event.currentTarget as HTMLInputElement).value);
-  protected readonly setOperator = (event: Event) => {
-    const operator = (event.currentTarget as HTMLSelectElement).value;
+  protected readonly setOperator = (operator: unknown) => {
     if (operator === 'and' || operator === 'or') this.operator.set(operator);
   };
   protected readonly cancel = () => this.close()();

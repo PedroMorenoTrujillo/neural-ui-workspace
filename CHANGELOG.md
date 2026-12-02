@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hidden Toolbar measurements stay outside the scrollable area, and section navigation refreshes when sections are reordered.
 - Uploader shows localized, readable file statuses.
 - ImageCropper uses available space more efficiently on narrow and short screens.
+- Scheduler, Table advanced filters and page jump, and Tree search reuse the corresponding Neural UI form controls.
 
 ## [2.2.0] - 2026-12-01
 

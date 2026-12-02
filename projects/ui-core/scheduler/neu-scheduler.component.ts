@@ -12,7 +12,11 @@ import {
   type ElementRef,
 } from '@angular/core';
 import { NeuButtonComponent } from '@neural-ui/core/button';
+import { isLocalDateTime, isLocalTime, NeuDateInputComponent } from '@neural-ui/core/date-input';
 import { NEURAL_LOCALE } from '@neural-ui/core/foundation';
+import { NeuInputComponent } from '@neural-ui/core/input';
+import { NeuNumberInputComponent, type NeuNumberInputFormatOptions } from '@neural-ui/core/number-input';
+import { NeuSelectComponent } from '@neural-ui/core/select';
 import {
   MAX_SERIES_DURATION_MINUTES,
   expandSchedulerSeries,
@@ -44,39 +48,45 @@ interface Draft {
   readonly scope: 'occurrence' | 'series';
   readonly title: string;
   readonly start: string;
-  readonly duration: number;
+  readonly duration: number | null;
 }
 
 const LABELS = {
   en: {
     previous: 'Previous', next: 'Next', day: 'Day', week: 'Week',
     add: 'Add appointment', empty: 'No appointments', edit: 'Edit', title: 'Title',
-    start: 'Start in', duration: 'Duration in minutes', save: 'Save appointment',
+    start: 'Start date and time', duration: 'Duration in minutes', save: 'Save appointment',
     cancel: 'Close editor', gap: 'This time does not exist in the selected time zone.',
     overlap: 'This time occurs twice. Changing the time uses the first occurrence.',
     scope: 'Edit', occurrence: 'This appointment', series: 'Whole series', repeat: 'Weekly series',
-    skip: 'Skip this appointment', seriesTime: 'Recurring time in',
+    skip: 'Skip this appointment', seriesTime: 'Recurring time',
   },
   es: {
     previous: 'Anterior', next: 'Siguiente', day: 'Día', week: 'Semana',
     add: 'Añadir cita', empty: 'Sin citas', edit: 'Editar', title: 'Título',
-    start: 'Inicio en', duration: 'Duración en minutos', save: 'Guardar cita',
+    start: 'Fecha y hora de inicio', duration: 'Duración en minutos', save: 'Guardar cita',
     cancel: 'Cerrar editor', gap: 'Esta hora no existe en la zona horaria seleccionada.',
     overlap: 'Esta hora ocurre dos veces. Si cambias la hora se usa la primera ocurrencia.',
     scope: 'Editar', occurrence: 'Esta cita', series: 'Toda la serie', repeat: 'Serie semanal',
-    skip: 'Omitir esta cita', seriesTime: 'Hora habitual en',
+    skip: 'Omitir esta cita', seriesTime: 'Hora habitual',
   },
 };
 
 @Component({
   selector: 'neu-scheduler',
-  imports: [NeuButtonComponent],
+  imports: [NeuButtonComponent, NeuDateInputComponent, NeuInputComponent, NeuNumberInputComponent, NeuSelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './neu-scheduler.component.html',
   styles: `
     :host { display: grid; gap: 1rem; }
-    .neu-scheduler__toolbar, .neu-scheduler__editor, .neu-scheduler__actions {
+    .neu-scheduler__toolbar, .neu-scheduler__actions {
       display: flex; flex-wrap: wrap; align-items: end; gap: .75rem;
+    }
+    .neu-scheduler__editor {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+      align-items: start;
+      gap: var(--neu-space-4, 1rem);
     }
     .neu-scheduler__day, .neu-scheduler__editor {
       min-inline-size: 0; border: 1px solid var(--neu-border, currentColor);
@@ -85,12 +95,7 @@ const LABELS = {
     .neu-scheduler__day h3 { margin-block-start: 0; }
     .neu-scheduler__day ul { display: grid; gap: .5rem; padding-inline-start: 1.5rem; }
     .neu-scheduler__day button { margin-inline-start: .5rem; }
-    label { display: grid; gap: .25rem; }
-    input, select {
-      color: inherit; background: transparent; font: inherit; padding: .4rem;
-      border: 1px solid var(--neu-border, currentColor); border-radius: .25rem;
-    }
-    .neu-scheduler__notice { flex-basis: 100%; }
+    .neu-scheduler__actions, .neu-scheduler__notice { grid-column: 1 / -1; }
   `,
 })
 export class NeuSchedulerComponent {
@@ -110,10 +115,21 @@ export class NeuSchedulerComponent {
 
   private readonly locale = inject(NEURAL_LOCALE);
   private readonly injector = inject(Injector);
-  private readonly titleInput = viewChild<ElementRef<HTMLInputElement>>('titleInput');
+  private readonly titleInput = viewChild(NeuInputComponent);
   private readonly previousButton = viewChild.required<ElementRef<HTMLButtonElement>>('previousButton');
   private opener?: HTMLButtonElement;
   protected readonly labels = /^es(?:-|$)/i.test(this.locale) ? LABELS.es : LABELS.en;
+  protected readonly scopeOptions = [
+    { value: 'occurrence', label: this.labels.occurrence },
+    { value: 'series', label: this.labels.series },
+  ];
+  protected readonly durationFormat: NeuNumberInputFormatOptions = {
+    locale: this.locale,
+    maximumFractionDigits: 6,
+    useGrouping: false,
+  };
+  protected readonly startTextValid = signal(true);
+  protected readonly durationTextValid = signal(true);
   protected readonly clock = computed(() => clockFor(this.timeZone()));
   protected readonly draft = signal<Draft | null>(null);
   protected readonly maxSeriesDuration = MAX_SERIES_DURATION_MINUTES;
@@ -128,6 +144,20 @@ export class NeuSchedulerComponent {
   protected readonly validStart = computed(() => {
     const draft = this.draft();
     return draft?.scope === 'series' ? validCivilMinute(draft.start) : this.starts().length > 0;
+  });
+  protected readonly startDateTime = computed(() => {
+    const start = this.draft()?.start;
+    return isLocalDateTime(start) ? start : null;
+  });
+  protected readonly seriesTime = computed(() => {
+    const time = this.draft()?.start.slice(11);
+    return isLocalTime(time) ? time : null;
+  });
+  protected readonly canSave = computed(() => {
+    const draft = this.draft();
+    return !!draft?.title.trim() && this.startTextValid() && this.validStart() &&
+      this.durationTextValid() && draft.duration !== null && Number.isFinite(draft.duration) &&
+      draft.duration >= 1 && (draft.scope !== 'series' || draft.duration <= MAX_SERIES_DURATION_MINUTES);
   });
   protected readonly days = computed(() => {
     const anchor = this.date();
@@ -179,6 +209,8 @@ export class NeuSchedulerComponent {
   ): void {
     if (this.readonly()) return;
     this.opener = opener as HTMLButtonElement;
+    this.startTextValid.set(true);
+    this.durationTextValid.set(true);
     this.draft.set({
       id: event?.id ?? null,
       originalStart: event?.start ?? null,
@@ -188,7 +220,7 @@ export class NeuSchedulerComponent {
       start: event ? localMinute(this.clock(), event.start) : date + 'T09:00',
       duration: event ? (event.end - event.start) / MINUTE : 30,
     });
-    afterNextRender(() => this.titleInput()?.nativeElement.focus(), { injector: this.injector });
+    afterNextRender(() => this.titleInput()?.focus(), { injector: this.injector });
   }
 
   protected close(): void {
@@ -201,9 +233,16 @@ export class NeuSchedulerComponent {
     this.draft.update(draft => draft && { ...draft, [key]: value });
   }
 
-  protected setScope(value: string): void {
+  protected onEditorEscape(event: Event): void {
+    if (!event.defaultPrevented) this.close();
+    else if (event.target instanceof Element && event.target.closest('neu-date-input')) this.startTextValid.set(true);
+  }
+
+  protected setScope(value: unknown): void {
     const draft = this.draft();
     if (!draft?.occurrence || (value !== 'occurrence' && value !== 'series')) return;
+    this.startTextValid.set(true);
+    this.durationTextValid.set(true);
     const { date, series } = draft.occurrence;
     if (value === 'series') {
       this.draft.set({ ...draft, scope: value, title: series.title, start: series.start, duration: series.durationMinutes });
@@ -214,9 +253,21 @@ export class NeuSchedulerComponent {
     this.draft.set({ ...draft, scope: value, title, start: localMinute(this.clock(), start), duration: (end - start) / MINUTE });
   }
 
-  protected setSeriesTime(time: string): void {
+  protected setStart(value: unknown): void {
+    this.startTextValid.set(true);
+    this.updateDraft('start', isLocalDateTime(value) ? value.slice(0, 16) : '');
+  }
+
+  protected setSeriesTime(time: unknown): void {
     const form = this.draft();
-    if (form?.occurrence) this.updateDraft('start', form.occurrence.series.start.slice(0, 11) + time);
+    this.startTextValid.set(true);
+    if (form?.occurrence) this.updateDraft('start', isLocalTime(time)
+      ? form.occurrence.series.start.slice(0, 11) + time.slice(0, 5) : '');
+  }
+
+  protected setDuration(value: number | null): void {
+    this.durationTextValid.set(true);
+    this.updateDraft('duration', value);
   }
 
   protected skipOccurrence(): void {
@@ -236,9 +287,8 @@ export class NeuSchedulerComponent {
   protected save(event: Event): void {
     event.preventDefault();
     const draft = this.draft();
-    if (!draft || this.readonly() || !draft.title.trim() || !Number.isFinite(draft.duration) || draft.duration <= 0) return;
+    if (!draft || draft.duration === null || this.readonly() || !this.canSave()) return;
     if (draft.scope === 'series' && draft.occurrence) {
-      if (!this.validStart() || draft.duration > MAX_SERIES_DURATION_MINUTES) return;
       this.seriesChange.emit({
         kind: 'update-series',
         seriesId: draft.occurrence.series.id,

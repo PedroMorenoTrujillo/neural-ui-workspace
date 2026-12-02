@@ -15,6 +15,7 @@ NeuralUI is an Angular design system with a coherent Neural visual language, a s
 - State has one owner. Inputs are immutable contracts; never mutate input collections or caller objects. Emit new values for externally owned state.
 - Keep public APIs minimal and typed. New runtime APIs require a documented consumer use case and a secondary-entrypoint review.
 - Form controls implement the CVA contract, disabled state, labels/errors, and keyboard behavior consistently.
+- Compose internal fields and actions from Neural UI controls whenever they provide the required interaction. Native elements remain the underlying implementation of those controls and of specialized widgets that own their keyboard and ARIA behavior.
 - Clean up listeners, observers, timers, subscriptions, overlays, and generated DOM in the owning lifecycle.
 
 ## Accessibility and resilient CSS

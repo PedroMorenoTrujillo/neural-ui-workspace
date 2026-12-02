@@ -1,5 +1,7 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { NeuSelectComponent } from '@neural-ui/core/select';
 import { NeuTableAdvancedFilterBuilderComponent } from './internal/features/advanced-filters/neu-table-advanced-filter-builder.component';
 import type { NeuFilterExpression, NeuTableColumn } from './public/neu-table.types';
 
@@ -30,12 +32,14 @@ function create(
   fixture.componentRef.setInput('applyFilters', applied);
   fixture.componentRef.setInput('close', closed);
   fixture.detectChanges();
-  return { fixture, applied, closed };
+  const selects = fixture.debugElement.queryAll(By.directive(NeuSelectComponent))
+    .map(node => node.componentInstance as NeuSelectComponent);
+  const actions = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.neu-table2__filter-actions button');
+  return { fixture, applied, closed, selects, actions };
 }
 
-function change(select: HTMLSelectElement, value: string): void {
-  select.value = value;
-  select.dispatchEvent(new Event('change', { bubbles: true }));
+function change(select: NeuSelectComponent, value: string): void {
+  select.value.set(value);
 }
 
 describe('NeuTable advanced filter builder interactions', () => {
@@ -45,16 +49,15 @@ describe('NeuTable advanced filter builder interactions', () => {
     const existing: NeuFilterExpression<Field> = {
       kind: 'condition', field: 'name', rule: 'contains', value: 'Ada',
     };
-    const { fixture, applied, closed } = create(columns, existing);
-    const selects = fixture.nativeElement.querySelectorAll('select') as NodeListOf<HTMLSelectElement>;
+    const { fixture, applied, closed, selects, actions } = create(columns, existing);
     change(selects[0], 'score');
     fixture.detectChanges();
-    expect(selects[1].value).toBe('greaterThan');
+    expect(selects[1].value()).toBe('greaterThan');
     const value = fixture.nativeElement.querySelector('input') as HTMLInputElement;
     value.value = '10';
     value.dispatchEvent(new Event('input', { bubbles: true }));
     change(selects[2], 'or');
-    (fixture.nativeElement.querySelectorAll('button')[0] as HTMLButtonElement).click();
+    actions[0].click();
 
     expect(applied).toHaveBeenCalledExactlyOnceWith({
       kind: 'group', operator: 'or', children: [
@@ -65,28 +68,27 @@ describe('NeuTable advanced filter builder interactions', () => {
   });
 
   it('switches to a valueless rule and ignores unsupported control values', () => {
-    const { fixture, applied } = create();
-    const selects = fixture.nativeElement.querySelectorAll('select') as NodeListOf<HTMLSelectElement>;
+    const { fixture, applied, selects, actions } = create();
     change(selects[1], 'not-a-rule');
     change(selects[2], 'xor');
     fixture.detectChanges();
-    expect(selects[1].value).toBe('');
+    expect(fixture.nativeElement.querySelector('input')).not.toBeNull();
     change(selects[1], 'isNull');
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('input')).toBeNull();
-    (fixture.nativeElement.querySelectorAll('button')[0] as HTMLButtonElement).click();
+    actions[0].click();
     expect(applied).toHaveBeenCalledExactlyOnceWith({
       kind: 'condition', field: 'name', rule: 'isNull', value: null,
     });
   });
 
   it('does not apply without a filterable field and closes on Cancel or Escape', () => {
-    const { fixture, applied, closed } = create([
+    const { fixture, applied, closed, actions } = create([
       { id: 'name', header: 'Name', field: 'name' },
     ]);
-    (fixture.nativeElement.querySelectorAll('button')[0] as HTMLButtonElement).click();
+    actions[0].click();
     expect(applied).not.toHaveBeenCalled();
-    (fixture.nativeElement.querySelectorAll('button')[1] as HTMLButtonElement).click();
+    actions[1].click();
     fixture.nativeElement.querySelector('section').dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
     );

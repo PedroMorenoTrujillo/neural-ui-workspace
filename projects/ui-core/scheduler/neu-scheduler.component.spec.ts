@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { NeuDateInputComponent } from '@neural-ui/core/date-input';
 import { NEURAL_LOCALE } from '@neural-ui/core/foundation';
+import { NeuSelectComponent } from '@neural-ui/core/select';
 import {
   NeuSchedulerComponent,
   type NeuSchedulerEventProposal,
@@ -14,15 +17,24 @@ function create(date: string, timeZone: string) {
   fixture.detectChanges();
   const element: HTMLElement = fixture.nativeElement;
   const button = (text: string) => [...element.querySelectorAll('button')].find(node => node.textContent?.trim() === text)!;
+  const dateInput = () => fixture.debugElement.query(By.directive(NeuDateInputComponent)).componentInstance as
+    NeuDateInputComponent<'datetime' | 'time'>;
+  const changeScope = (value: string) => {
+    const select = fixture.debugElement.query(By.directive(NeuSelectComponent)).componentInstance as NeuSelectComponent;
+    select.value.set(value);
+    fixture.detectChanges();
+  };
   const enter = (type: string, value: string) => {
-    const field = element.querySelector<HTMLInputElement>('input[type="' + type + '"]')!;
+    const selector = type === 'text' ? 'neu-input'
+      : type === 'number' ? 'neu-number-input' : 'neu-date-input';
+    const field = element.querySelector<HTMLInputElement>(selector + ' input')!;
     field.value = value;
-    field.dispatchEvent(new Event('input'));
+    field.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
   };
   const proposals: NeuSchedulerEventProposal[] = [];
   fixture.componentInstance.eventChange.subscribe(proposal => proposals.push(proposal));
-  return { fixture, element, button, enter, proposals };
+  return { fixture, element, button, enter, proposals, dateInput, changeScope };
 }
 
 describe('Scheduler agenda candidate', () => {
@@ -150,7 +162,7 @@ describe('Scheduler agenda candidate', () => {
   });
 
   it('proposes editing or skipping one occurrence and editing the whole series separately', () => {
-    const { fixture, element, button, enter, proposals } = create('2026-03-29', 'UTC');
+    const { fixture, element, button, enter, proposals, dateInput, changeScope } = create('2026-03-29', 'UTC');
     const series: NeuSchedulerSeries = {
       id: 'standup', title: 'Weekly standup', timeZone: 'Europe/Madrid',
       start: '2026-03-22T09:00', durationMinutes: 30,
@@ -163,7 +175,7 @@ describe('Scheduler agenda candidate', () => {
     expect(element.querySelector('li')?.textContent).toContain('Weekly series');
     button('Edit').click();
     fixture.detectChanges();
-    expect(element.querySelector<HTMLInputElement>('input[type="datetime-local"]')?.value).toBe('2026-03-29T07:00');
+    expect(dateInput().value()).toBe('2026-03-29T07:00');
     enter('text', 'Only this time');
     button('Save appointment').click();
     expect(changes[0]).toEqual({
@@ -171,14 +183,8 @@ describe('Scheduler agenda candidate', () => {
       event: { title: 'Only this time', start: Date.parse('2026-03-29T07:00Z'), end: Date.parse('2026-03-29T07:30Z') },
     });
 
-    const scope = element.querySelector('select')!;
-    const selectScope = (value: string) => {
-      scope.value = value;
-      scope.dispatchEvent(new Event('change', { bubbles: true }));
-      fixture.detectChanges();
-    };
-    selectScope('series');
-    expect(element.querySelector<HTMLInputElement>('input[type="time"]')?.value).toBe('09:00');
+    changeScope('series');
+    expect(dateInput().value()).toBe('09:00');
     expect(button('Skip this appointment')).toBeUndefined();
     enter('time', '10:00');
     button('Save appointment').click();
@@ -186,8 +192,8 @@ describe('Scheduler agenda candidate', () => {
       kind: 'update-series', seriesId: 'standup',
       changes: { title: 'Weekly standup', start: '2026-03-22T10:00', durationMinutes: 30 },
     });
-    selectScope('occurrence');
-    expect(element.querySelector<HTMLInputElement>('input[type="datetime-local"]')?.value).toBe('2026-03-29T07:00');
+    changeScope('occurrence');
+    expect(dateInput().value()).toBe('2026-03-29T07:00');
     button('Skip this appointment').click();
     fixture.detectChanges();
     expect(changes[2]).toEqual({ kind: 'skip-occurrence', seriesId: 'standup', date: '2026-03-29' });
@@ -197,7 +203,7 @@ describe('Scheduler agenda candidate', () => {
   });
 
   it('can return to editing the original occurrence after the visible week changes', () => {
-    const { fixture, element, button, enter } = create('2026-03-29', 'UTC');
+    const { fixture, element, button, enter, dateInput, changeScope } = create('2026-03-29', 'UTC');
     fixture.componentRef.setInput('series', [{
       id: 'updates', title: 'Weekly updates', timeZone: 'Europe/Madrid',
       start: '2026-03-22T09:00', durationMinutes: 45,
@@ -208,12 +214,6 @@ describe('Scheduler agenda candidate', () => {
     button('Edit').click();
     fixture.detectChanges();
 
-    const scope = element.querySelector('select')!;
-    const changeScope = (value: string) => {
-      scope.value = value;
-      scope.dispatchEvent(new Event('change'));
-      fixture.detectChanges();
-    };
     changeScope('series');
     enter('number', '10081');
     element.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
@@ -222,15 +222,15 @@ describe('Scheduler agenda candidate', () => {
     fixture.componentRef.setInput('date', '2026-04-05');
     fixture.detectChanges();
     changeScope('invalid');
-    expect(element.querySelector('input[type="time"]')).not.toBeNull();
+    expect(dateInput().mode()).toBe('time');
     changeScope('occurrence');
-    expect(element.querySelector<HTMLInputElement>('input[type="datetime-local"]')?.value).toBe('2026-03-29T07:00');
+    expect(dateInput().value()).toBe('2026-03-29T07:00');
     button('Save appointment').click();
     expect(changes[0]).toMatchObject({ kind: 'update-occurrence', seriesId: 'updates', date: '2026-03-29' });
   });
 
   it('saves a weekly civil time even when it did not occur on the first scheduled date', () => {
-    const { fixture, element, button, enter } = create('2026-04-05', 'Europe/Madrid');
+    const { fixture, element, button, enter, dateInput, changeScope } = create('2026-04-05', 'Europe/Madrid');
     const series: NeuSchedulerSeries = {
       id: 'updates', title: 'Weekly updates', timeZone: 'Europe/Madrid',
       start: '2026-03-29T02:30', durationMinutes: 45,
@@ -242,12 +242,9 @@ describe('Scheduler agenda candidate', () => {
     button('Edit').click();
     fixture.detectChanges();
 
-    const scope = element.querySelector('select')!;
-    scope.value = 'series';
-    scope.dispatchEvent(new Event('change'));
-    fixture.detectChanges();
-    expect(element.querySelector<HTMLInputElement>('input[type="time"]')?.value).toBe('02:30');
-    expect(element.querySelector('[role="status"]')).toBeNull();
+    changeScope('series');
+    expect(dateInput().value()).toBe('02:30');
+    expect(element.querySelector('.neu-scheduler__notice')).toBeNull();
     enter('time', '');
     expect(button('Save appointment').disabled).toBe(true);
     enter('time', '02:30');
