@@ -64,4 +64,31 @@ describe('NeuFormErrorSummary', () => {
     await fixture.whenStable();
     expect(document.activeElement?.id).toBe('summary-first');
   });
+
+  it('lets modified clicks follow the link and moves focus after an asynchronous reveal', async () => {
+    const fixture = TestBed.createComponent(SummaryExample);
+    const example = fixture.componentInstance;
+    let revealCount = 0;
+    example.errors.set([{
+      controlId: 'summary-first',
+      message: 'Enter the name',
+      reveal: async () => { revealCount++; },
+    }]);
+    await fixture.whenStable();
+    const link: HTMLAnchorElement = fixture.nativeElement.querySelector('a');
+    let blockedBySummary: boolean | undefined;
+    const stopNavigation = (event: Event) => {
+      blockedBySummary = event.defaultPrevented;
+      event.preventDefault();
+    };
+    fixture.nativeElement.addEventListener('click', stopNavigation, { once: true });
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }));
+    expect(blockedBySummary).toBe(false);
+    expect(revealCount).toBe(0);
+    expect(new URL(link.href).hash).toBe('#summary-first');
+    link.click();
+    await fixture.whenStable();
+    expect(revealCount).toBe(1);
+    expect(document.activeElement?.id).toBe('summary-first');
+  });
 });

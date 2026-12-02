@@ -137,7 +137,7 @@ const DEFAULT_RICH_TEXT_EDITOR_LABELS: NeuRichTextEditorLabels = {
               [title]="mergedLabels().bold"
               [disabled]="isInteractionBlocked()"
               (click)="format('bold')"
-            ><neu-icon-outlet [icon]="iconBold" [fallbackText]="iconFallbackText(iconBold)" size="1em" /></button>
+            ><neu-icon-outlet aria-hidden="true" [icon]="iconBold" [fallbackText]="iconFallbackText(iconBold)" size="1em" /></button>
             <button
               neu-button
               type="button"
@@ -148,7 +148,7 @@ const DEFAULT_RICH_TEXT_EDITOR_LABELS: NeuRichTextEditorLabels = {
               [title]="mergedLabels().italic"
               [disabled]="isInteractionBlocked()"
               (click)="format('italic')"
-            ><neu-icon-outlet [icon]="iconItalic" [fallbackText]="iconFallbackText(iconItalic)" size="1em" /></button>
+            ><neu-icon-outlet aria-hidden="true" [icon]="iconItalic" [fallbackText]="iconFallbackText(iconItalic)" size="1em" /></button>
             <button
               neu-button
               type="button"
@@ -159,7 +159,7 @@ const DEFAULT_RICH_TEXT_EDITOR_LABELS: NeuRichTextEditorLabels = {
               [title]="mergedLabels().underline"
               [disabled]="isInteractionBlocked()"
               (click)="format('underline')"
-            ><neu-icon-outlet [icon]="iconUnderline" [fallbackText]="iconFallbackText(iconUnderline)" size="1em" /></button>
+            ><neu-icon-outlet aria-hidden="true" [icon]="iconUnderline" [fallbackText]="iconFallbackText(iconUnderline)" size="1em" /></button>
           </div>
 
           <div
@@ -177,7 +177,7 @@ const DEFAULT_RICH_TEXT_EDITOR_LABELS: NeuRichTextEditorLabels = {
               [title]="mergedLabels().unorderedList"
               [disabled]="isInteractionBlocked()"
               (click)="format('insertUnorderedList')"
-            ><neu-icon-outlet [icon]="iconList" [fallbackText]="iconFallbackText(iconList)" size="1em" /></button>
+            ><neu-icon-outlet aria-hidden="true" [icon]="iconList" [fallbackText]="iconFallbackText(iconList)" size="1em" /></button>
             <button
               neu-button
               type="button"
@@ -188,7 +188,7 @@ const DEFAULT_RICH_TEXT_EDITOR_LABELS: NeuRichTextEditorLabels = {
               [title]="mergedLabels().orderedList"
               [disabled]="isInteractionBlocked()"
               (click)="format('insertOrderedList')"
-            ><neu-icon-outlet [icon]="iconListOrdered" [fallbackText]="iconFallbackText(iconListOrdered)" size="1em" /></button>
+            ><neu-icon-outlet aria-hidden="true" [icon]="iconListOrdered" [fallbackText]="iconFallbackText(iconListOrdered)" size="1em" /></button>
           </div>
 
           <div
@@ -206,7 +206,7 @@ const DEFAULT_RICH_TEXT_EDITOR_LABELS: NeuRichTextEditorLabels = {
               [title]="mergedLabels().addLink"
               [disabled]="isInteractionBlocked()"
               (click)="addLink()"
-            ><neu-icon-outlet [icon]="iconLink" [fallbackText]="iconFallbackText(iconLink)" size="1em" /></button>
+            ><neu-icon-outlet aria-hidden="true" [icon]="iconLink" [fallbackText]="iconFallbackText(iconLink)" size="1em" /></button>
             <button
               neu-button
               type="button"
@@ -217,7 +217,7 @@ const DEFAULT_RICH_TEXT_EDITOR_LABELS: NeuRichTextEditorLabels = {
               [title]="mergedLabels().addImageUrl"
               [disabled]="isInteractionBlocked()"
               (click)="addImageUrl()"
-            ><neu-icon-outlet [icon]="iconImage" [fallbackText]="iconFallbackText(iconImage)" size="1em" /></button>
+            ><neu-icon-outlet aria-hidden="true" [icon]="iconImage" [fallbackText]="iconFallbackText(iconImage)" size="1em" /></button>
           </div>
 
           <div
@@ -235,7 +235,7 @@ const DEFAULT_RICH_TEXT_EDITOR_LABELS: NeuRichTextEditorLabels = {
               [title]="mergedLabels().clearFormat"
               [disabled]="isInteractionBlocked()"
               (click)="format('removeFormat')"
-            ><neu-icon-outlet [icon]="iconEraser" [fallbackText]="iconFallbackText(iconEraser)" size="1em" /></button>
+            ><neu-icon-outlet aria-hidden="true" [icon]="iconEraser" [fallbackText]="iconFallbackText(iconEraser)" size="1em" /></button>
           </div>
         </div>
 

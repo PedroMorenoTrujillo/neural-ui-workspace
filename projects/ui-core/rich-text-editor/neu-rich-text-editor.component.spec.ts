@@ -38,6 +38,17 @@ describe('NeuRichTextEditorComponent N2-009', () => {
     });
   });
 
+  it('keeps decorative toolbar icons out of the accessibility tree', async () => {
+    const fixture = await setup();
+    const imageButton = fixture.nativeElement.querySelector('button[title="Add image by URL"]');
+    expect(imageButton.getAttribute('aria-label')).toBe('Add image by URL');
+    const toolbarIcons = Array.from(fixture.nativeElement.querySelectorAll(
+      '.neu-rich-text-editor__toolbar button neu-icon-outlet',
+    )) as HTMLElement[];
+    expect(toolbarIcons).toContain(imageButton.querySelector('neu-icon-outlet'));
+    expect(toolbarIcons.every(icon => icon.getAttribute('aria-hidden') === 'true')).toBe(true);
+  });
+
   it('renders sanitized parent HTML without echoing the write', async () => {
     const fixture = await setup();
     const changes = vi.fn();

@@ -1,4 +1,4 @@
-import { Component, input, signal, type InputSignal, type OnChanges } from '@angular/core';
+import { Component, DestroyRef, inject, input, signal, type InputSignal, type OnChanges } from '@angular/core';
 import { FormField, form } from '@angular/forms/signals';
 import { NeuInputComponent } from '@neural-ui/core/input';
 import { NeuButtonComponent } from '@neural-ui/core/button';
@@ -13,6 +13,7 @@ import { tableMessage } from '../../semantics/neu-table-labels';
   selector: 'neu-table-active-editor',
   standalone: true,
   imports: [FormField, NeuInputComponent, NeuButtonComponent],
+  host: { '(focusout)': 'blur($event)' },
   template: `
     <label class="neu-table2__editor-label" [for]="editorId()">{{ label() }}</label>
     <neu-input
@@ -24,10 +25,9 @@ import { tableMessage } from '../../semantics/neu-table-labels';
       (valueChange)="setValue()($event)"
       (keydown.enter)="submit($event)"
       (keydown.escape)="dismiss($event)"
-      (focusout)="blur($event)"
     />
     @if (showActions()) {
-      <span class="neu-table2__editor-actions" data-neu-selection-stop>
+      <span class="neu-table2__editor-actions" data-neu-selection-stop (mousedown)="$event.preventDefault()">
         <button neu-button size="sm" type="button" [disabled]="pending()" (click)="commit()()">{{ text('save') }}</button>
         <button neu-button size="sm" variant="outline" type="button" (click)="cancel()('consumer')">{{ text('cancel') }}</button>
       </span>
@@ -64,15 +64,12 @@ export class NeuTableActiveEditorComponent implements OnChanges {
   readonly setValue: InputSignal<(value: unknown) => void> = input.required();
   readonly commit: InputSignal<() => void> = input.required();
   readonly cancel: InputSignal<(reason: 'escape' | 'consumer') => void> = input.required();
+  private readonly destroyRef = inject(DestroyRef);
   private readonly model = signal({ value: '' });
   readonly fields = form(this.model);
 
   ngOnChanges(): void {
     this.model.set({ value: this.value() == null ? '' : String(this.value()) });
-  }
-
-  protected update(event: Event): void {
-    this.setValue()((event.target as HTMLInputElement).value);
   }
 
   protected submit(event: Event): void {
@@ -89,9 +86,11 @@ export class NeuTableActiveEditorComponent implements OnChanges {
 
   protected blur(event: FocusEvent): void {
     if (!this.commitOnBlur()) return;
-    const input = event.currentTarget as HTMLInputElement | null;
+    const editor = event.currentTarget as HTMLElement;
+    if (event.relatedTarget instanceof Node && editor.contains(event.relatedTarget)) return;
     queueMicrotask(() => {
-      if (input?.isConnected === true) this.commit()();
+      if (!this.destroyRef.destroyed && editor.isConnected &&
+          !editor.contains(editor.ownerDocument.activeElement)) this.commit()();
     });
   }
 }

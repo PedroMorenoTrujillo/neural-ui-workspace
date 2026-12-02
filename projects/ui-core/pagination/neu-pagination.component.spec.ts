@@ -231,9 +231,12 @@ describe('NeuPaginationComponent', () => {
     expect(sizes).toEqual([20]);
     expect(pages).toEqual([3]);
     df.detectChanges();
-    expect(df.componentInstance['pageSizeControl'].value).toBe(10);
     expect(select.value()).toBe(10);
     df.componentInstance.changePageSize(10);
+    expect(sizes).toEqual([20]);
+    df.componentRef.setInput('pageSize', 20);
+    df.detectChanges();
+    expect(select.value()).toBe(20);
     expect(sizes).toEqual([20]);
   });
 
