@@ -10,6 +10,7 @@ import {
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { PLATFORM_ID } from '@angular/core';
 import type { NeuDensity } from '@neural-ui/core';
+import { writeClipboardText } from './neu-clipboard';
 
 /**
  * NeuralUI Code Block
@@ -199,11 +200,9 @@ export class NeuCodeBlockComponent {
   copy(): void {
     if (!this.browser || this.destroyRef.destroyed) return;
     const text = this.code();
-    const win = this.doc.defaultView;
-
-    if (win?.navigator?.clipboard) {
-      void win.navigator.clipboard
-        .writeText(text)
+    const write = writeClipboardText(this.doc, text);
+    if (write) {
+      void write
         .then(() => this._markCopied())
         .catch(() => this._copyWithTextarea(text));
     } else {

@@ -23,6 +23,7 @@ import {
   NeuDropZoneDirective,
 } from '@neural-ui/core/drag-drop';
 import { NeuCheckboxComponent } from '@neural-ui/core/checkbox';
+import { NeuInputComponent } from '@neural-ui/core/input';
 import {
   buildTreeModel,
   deriveTreeCheckboxStates,
@@ -69,7 +70,7 @@ interface TreeDropTarget<K extends NeuTreeKey> {
 @Component({
   selector: 'neu-tree',
   standalone: true,
-  imports: [NgTemplateOutlet, NeuCheckboxComponent, NeuDragDropGroupDirective, NeuDraggableDirective, NeuDropZoneDirective],
+  imports: [NgTemplateOutlet, NeuCheckboxComponent, NeuInputComponent, NeuDragDropGroupDirective, NeuDraggableDirective, NeuDropZoneDirective],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './neu-tree.component.html',
   styleUrl: './neu-tree.component.scss',
@@ -231,8 +232,8 @@ export class NeuTreeComponent<T, K extends NeuTreeKey = string> {
     return visible.slice(entry.visibleIndex + 1, end);
   }
 
-  protected onSearchInput(event: Event): void {
-    this.searchQuery.set((event.target as HTMLInputElement).value);
+  protected onSearchInput(value: string): void {
+    this.searchQuery.set(value);
     this.scrollTop.set(0);
   }
 

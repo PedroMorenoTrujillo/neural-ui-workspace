@@ -47,6 +47,10 @@ th {
   gap: var(--neu-table-space-xs, 0.25rem);
 }
 
+.neu-table2__page-jump {
+  inline-size: min(100%, 9rem);
+}
+
 .neu-table2__header-label {
   flex: 0 0 auto;
   white-space: nowrap;

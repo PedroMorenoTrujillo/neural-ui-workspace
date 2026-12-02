@@ -71,3 +71,30 @@
   justify-content: flex-end;
   gap: var(--neu-space-2);
 }
+
+@media (min-width: 280px) and (max-width: 380px) {
+  :host {
+    gap: var(--neu-space-3);
+  }
+
+  .neu-image-cropper__controls {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.625rem), 1fr));
+    gap: var(--neu-space-2);
+  }
+
+  .neu-image-cropper__controls > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .neu-image-cropper__actions > button {
+    min-inline-size: 0;
+    white-space: normal;
+  }
+}
+
+@media (max-height: 640px) {
+  .neu-image-cropper__viewport {
+    inline-size: min(100%, calc(clamp(8rem, 28vh, 19rem) * var(--neu-crop-ratio)));
+    inline-size: min(100%, calc(clamp(8rem, 28dvh, 19rem) * var(--neu-crop-ratio)));
+  }
+}

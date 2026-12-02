@@ -145,6 +145,25 @@ describe('NeuMentionComponent', () => {
     expect(options()).toHaveLength(0);
   });
 
+  it('keeps suggestions closed after Escape when the same selection arrives late', () => {
+    const { fixture, host, input, options, type, key } = setup();
+    input.focus();
+    type('@');
+    expect(options().length).toBeGreaterThan(0);
+
+    key('Escape');
+    input.dispatchEvent(new Event('select', { bubbles: true }));
+    fixture.detectChanges();
+
+    expect(host.queries).toEqual(['', null]);
+    expect(options()).toHaveLength(0);
+    expect(document.activeElement).toBe(input);
+
+    type('@al');
+    expect(host.queries).toEqual(['', null, 'al']);
+    expect(options().length).toBeGreaterThan(0);
+  });
+
   it('deduplicates and validates suggestions, and allows pointer selection', () => {
     const { fixture, host, root, options, type } = setup();
     host.suggestions.set([

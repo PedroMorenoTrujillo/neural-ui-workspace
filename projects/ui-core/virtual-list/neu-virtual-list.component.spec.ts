@@ -38,6 +38,71 @@ beforeEach(() => TestBed.configureTestingModule({
   providers: [provideZonelessChangeDetection()],
 }).compileComponents());
 
+describe('NeuVirtualListComponent measured rows', () => {
+  it('anchors on content when overscan rows resize and gives explicit navigation priority', async () => {
+    const callbacks: ResizeObserverCallback[] = [];
+    const unobserve = vi.fn();
+    const disconnect = vi.fn();
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(callback: ResizeObserverCallback) { callbacks.push(callback); }
+      observe() {}
+      unobserve = unobserve;
+      disconnect = disconnect;
+    });
+    try {
+      const fixture = mount(Array.from({ length: 100 }, (_, i) => i));
+      fixture.componentRef.setInput('itemSize', 20);
+      fixture.componentRef.setInput('variableHeight', true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const viewport = viewportOf(fixture.nativeElement);
+      const list = fixture.componentInstance;
+      const measure = (index: number, height: number, useFallback = false) => {
+        const row = rendered(fixture.nativeElement).find(row => row.getAttribute('aria-posinset') === String(index + 1))!;
+        if (useFallback) vi.spyOn(row, 'getBoundingClientRect').mockReturnValue({ height } as DOMRect);
+        const entry = { target: row, borderBoxSize: useFallback ? [] : [{ blockSize: height }] } as unknown as ResizeObserverEntry;
+        callbacks[1]([entry], {} as ResizeObserver);
+      };
+      expect(rendered(fixture.nativeElement)[0].style.blockSize).toBe('');
+      expect(list.scrollTo({ index: 2, align: 'start' })).toBe(true);
+      fixture.detectChanges();
+      expect(viewport.scrollTop).toBe(40);
+      measure(0, 45, true);
+      fixture.detectChanges();
+      expect(viewport.scrollTop).toBe(65);
+      viewport.scrollTop = 55;
+      measure(1, 5);
+      fixture.detectChanges();
+      expect(viewport.scrollTop).toBe(49);
+      measure(0, 50);
+      expect(list.scrollTo({ index: 3, align: 'start' })).toBe(true);
+      fixture.detectChanges();
+      expect(viewport.scrollTop).toBe(75);
+      fixture.componentRef.setInput('variableHeight', false);
+      fixture.detectChanges();
+      expect(unobserve).toHaveBeenCalled();
+      expect(rendered(fixture.nativeElement)[0].style.blockSize).toBe('20px');
+      fixture.destroy();
+      expect(disconnect).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('uses the fixed estimate when the measurement API is unavailable', async () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    try {
+      const fixture = mount([1, 2, 3]);
+      fixture.componentRef.setInput('variableHeight', true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(rendered(fixture.nativeElement)[0].style.blockSize).toBe('48px');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
 describe('NeuVirtualListComponent fixed-height window', () => {
   it('renders a semantic list with bounded initial rows', () => {
     const fixture = mount(Array.from({ length: 100 }, (_, i) => i));

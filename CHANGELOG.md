@@ -11,6 +11,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+## [2.3.0] - 2026-12-02
+
+### Added
+
+- Form error summary with links to invalid controls, including controls in closed steps.
+- Versioned Table view capture and restoration against the current columns.
+- Priority-based Toolbar overflow for constrained containers.
+- Copy-to-clipboard directive that reports the result of a write.
+- Section navigation for the page or a scrollable panel.
+- Optional measured row heights in VirtualList.
+- FilterBuilder and ImageCropper harnesses for consumer tests.
+- Weekly Scheduler series with time zones, omissions, and edits to a single appointment or the series.
+- Scheduler appointment templates can render different content and actions for each displayed date.
+
+### Fixed
+
+- Scheduler closes the editor after creating an appointment, keeps keyboard focus when a recurrence is skipped, and supports editing series anchored in skipped daylight-saving hours.
+- Table drops saved sort and filter settings when the current columns no longer offer those operations.
+- Form error links retain the current page URL under a custom application base.
+- Hidden Toolbar measurements stay outside the scrollable area, and section navigation refreshes when sections are reordered.
+- Mention keeps suggestions closed after Escape when the browser delivers a delayed selection event.
+- Uploader shows localized, readable file statuses.
+- ImageCropper uses available space more efficiently on narrow and short screens.
+- Scheduler, Table advanced filters and page jump, and Tree search reuse the corresponding Neural UI form controls.
+
 ## [2.2.0] - 2026-12-01
 
 ### Added

@@ -242,7 +242,9 @@
       "entrypoint": "./code-block",
       "types": "./types/neural-ui-core-code-block.d.ts",
       "exports": [
-        "./code-block#NeuCodeBlockComponent"
+        "./code-block#NeuCodeBlockComponent",
+        "./code-block#NeuCopyTextDirective",
+        "./code-block#NeuCopyTextResult"
       ]
     },
     {
@@ -447,8 +449,10 @@
       "entrypoint": "./form-field",
       "types": "./types/neural-ui-core-form-field.d.ts",
       "exports": [
+        "./form-field#NeuFormErrorSummaryComponent",
         "./form-field#NeuFormFieldComponent",
         "./form-field#NeuFormFieldSize",
+        "./form-field#NeuFormSummaryError",
         "./form-field#NeuInputGroupComponent"
       ]
     },
@@ -835,7 +839,8 @@
       "types": "./types/neural-ui-core-nav.d.ts",
       "exports": [
         "./nav#NeuNavComponent",
-        "./nav#NeuNavItem"
+        "./nav#NeuNavItem",
+        "./nav#NeuSectionNavDirective"
       ]
     },
     {
@@ -1016,6 +1021,11 @@
         "./scheduler#NeuSchedulerComponent",
         "./scheduler#NeuSchedulerEvent",
         "./scheduler#NeuSchedulerEventProposal",
+        "./scheduler#NeuSchedulerItemContext",
+        "./scheduler#NeuSchedulerItemDirective",
+        "./scheduler#NeuSchedulerOccurrenceOverride",
+        "./scheduler#NeuSchedulerSeries",
+        "./scheduler#NeuSchedulerSeriesProposal",
         "./scheduler#NeuSchedulerView"
       ]
     },
@@ -1165,6 +1175,7 @@
       "entrypoint": "./table",
       "types": "./types/neural-ui-core-table.d.ts",
       "exports": [
+        "./table#captureNeuTableView",
         "./table#NeuFilterConstraint",
         "./table#NeuFilterExpression",
         "./table#NeuFilterGroup",
@@ -1240,6 +1251,7 @@
         "./table#NeuTableRowDetailDirective",
         "./table#NeuTableRowMove",
         "./table#NeuTableRowOptions",
+        "./table#NeuTableSavedView",
         "./table#NeuTableSelection",
         "./table#NeuTableSelectionChange",
         "./table#NeuTableSelectionOptions",
@@ -1250,7 +1262,9 @@
         "./table#NeuTableSummaryDirective",
         "./table#NeuTableToolbarDirective",
         "./table#NeuTableValueAccessor",
-        "./table#NeuTableVirtualizationOptions"
+        "./table#NeuTableViewState",
+        "./table#NeuTableVirtualizationOptions",
+        "./table#restoreNeuTableView"
       ]
     },
     {
@@ -1300,8 +1314,12 @@
         "./testing#NeuCvaLike",
         "./testing#NeuDateInputHarness",
         "./testing#NeuDialogHarness",
+        "./testing#NeuFilterBuilderConditionHarness",
+        "./testing#NeuFilterBuilderGroupHarness",
+        "./testing#NeuFilterBuilderHarness",
         "./testing#NeuHydrationElementSnapshot",
         "./testing#NeuHydrationSnapshot",
+        "./testing#NeuImageCropperHarness",
         "./testing#NeuInputHarness",
         "./testing#NeuMenuHarness",
         "./testing#NeuSelectHarness",
@@ -1377,6 +1395,7 @@
       "entrypoint": "./toolbar",
       "types": "./types/neural-ui-core-toolbar.d.ts",
       "exports": [
+        "./toolbar#NeuToolbarAction",
         "./toolbar#NeuToolbarComponent",
         "./toolbar#NeuToolbarSize",
         "./toolbar#NeuToolbarTone",
@@ -7974,6 +7993,62 @@
       ]
     },
     {
+      "id": "./code-block#NeuCopyTextDirective",
+      "entrypoint": "./code-block",
+      "name": "NeuCopyTextDirective",
+      "kind": "directive",
+      "status": "SUPPORTED",
+      "selector": "button[neuCopyText]",
+      "signature": "export declare class NeuCopyTextDirective {\n}",
+      "members": [
+        {
+          "id": "./code-block#NeuCopyTextDirective.input:neuCopyText",
+          "name": "neuCopyText",
+          "kind": "input",
+          "publicName": "neuCopyText",
+          "required": true,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly neuCopyText: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./code-block#NeuCopyTextDirective.output:neuCopyTextResult",
+          "name": "neuCopyTextResult",
+          "kind": "output",
+          "publicName": "neuCopyTextResult",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly neuCopyTextResult: import(\"@angular/core\").OutputEmitterRef<NeuCopyTextResult>;"
+        },
+        {
+          "id": "./code-block#NeuCopyTextDirective.property:ɵdir",
+          "name": "ɵdir",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵdir: i0.ɵɵDirectiveDeclaration<NeuCopyTextDirective, \"button[neuCopyText]\", never, {\n    \"neuCopyText\": {\n        \"alias\": \"neuCopyText\";\n        \"required\": true;\n        \"isSignal\": true;\n    };\n}, {\n    \"neuCopyTextResult\": \"neuCopyTextResult\";\n}, never, never, true, never>;"
+        },
+        {
+          "id": "./code-block#NeuCopyTextDirective.property:ɵfac",
+          "name": "ɵfac",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵfac: i0.ɵɵFactoryDeclaration<NeuCopyTextDirective, never>;"
+        }
+      ]
+    },
+    {
+      "id": "./code-block#NeuCopyTextResult",
+      "entrypoint": "./code-block",
+      "name": "NeuCopyTextResult",
+      "kind": "type",
+      "status": "SUPPORTED",
+      "signature": "export type NeuCopyTextResult = 'copied' | 'failed';",
+      "members": []
+    },
+    {
       "id": "./color-picker#NeuColorMode",
       "entrypoint": "./color-picker",
       "name": "NeuColorMode",
@@ -13848,6 +13923,61 @@
       "members": []
     },
     {
+      "id": "./form-field#NeuFormErrorSummaryComponent",
+      "entrypoint": "./form-field",
+      "name": "NeuFormErrorSummaryComponent",
+      "kind": "component",
+      "status": "SUPPORTED",
+      "selector": "neu-form-error-summary",
+      "signature": "export declare class NeuFormErrorSummaryComponent {\n}",
+      "members": [
+        {
+          "id": "./form-field#NeuFormErrorSummaryComponent.input:errors",
+          "name": "errors",
+          "kind": "input",
+          "publicName": "errors",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly errors: import(\"@angular/core\").InputSignal<readonly NeuFormSummaryError[]>;"
+        },
+        {
+          "id": "./form-field#NeuFormErrorSummaryComponent.input:title",
+          "name": "title",
+          "kind": "input",
+          "publicName": "title",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly title: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./form-field#NeuFormErrorSummaryComponent.method:focus",
+          "name": "focus",
+          "kind": "method",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "focus(): void;"
+        },
+        {
+          "id": "./form-field#NeuFormErrorSummaryComponent.property:ɵcmp",
+          "name": "ɵcmp",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuFormErrorSummaryComponent, \"neu-form-error-summary\", never, {\n    \"errors\": {\n        \"alias\": \"errors\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"title\": {\n        \"alias\": \"title\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {}, never, never, true, never>;"
+        },
+        {
+          "id": "./form-field#NeuFormErrorSummaryComponent.property:ɵfac",
+          "name": "ɵfac",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵfac: i0.ɵɵFactoryDeclaration<NeuFormErrorSummaryComponent, never>;"
+        }
+      ]
+    },
+    {
       "id": "./form-field#NeuFormFieldComponent",
       "entrypoint": "./form-field",
       "name": "NeuFormFieldComponent",
@@ -14018,6 +14148,40 @@
       "status": "SUPPORTED",
       "signature": "export type NeuFormFieldSize = 'sm' | 'md' | 'lg';",
       "members": []
+    },
+    {
+      "id": "./form-field#NeuFormSummaryError",
+      "entrypoint": "./form-field",
+      "name": "NeuFormSummaryError",
+      "kind": "interface",
+      "status": "SUPPORTED",
+      "signature": "export interface NeuFormSummaryError {\n}",
+      "members": [
+        {
+          "id": "./form-field#NeuFormSummaryError.property:controlId",
+          "name": "controlId",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly controlId: string;"
+        },
+        {
+          "id": "./form-field#NeuFormSummaryError.property:message",
+          "name": "message",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly message: string;"
+        },
+        {
+          "id": "./form-field#NeuFormSummaryError.property:reveal",
+          "name": "reveal",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly reveal?: () => void | Promise<void>;"
+        }
+      ]
     },
     {
       "id": "./form-field#NeuInputGroupComponent",
@@ -26100,6 +26264,71 @@
       ]
     },
     {
+      "id": "./nav#NeuSectionNavDirective",
+      "entrypoint": "./nav",
+      "name": "NeuSectionNavDirective",
+      "kind": "directive",
+      "status": "SUPPORTED",
+      "selector": "nav[neuSectionNav]",
+      "signature": "export declare class NeuSectionNavDirective {\n}",
+      "members": [
+        {
+          "id": "./nav#NeuSectionNavDirective.input:neuSectionNav",
+          "name": "neuSectionNav",
+          "kind": "input",
+          "publicName": "neuSectionNav",
+          "required": true,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly neuSectionNav: import(\"@angular/core\").InputSignal<readonly string[]>;"
+        },
+        {
+          "id": "./nav#NeuSectionNavDirective.input:sectionOffset",
+          "name": "sectionOffset",
+          "kind": "input",
+          "publicName": "sectionOffset",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly sectionOffset: import(\"@angular/core\").InputSignal<number>;"
+        },
+        {
+          "id": "./nav#NeuSectionNavDirective.input:sectionScrollRoot",
+          "name": "sectionScrollRoot",
+          "kind": "input",
+          "publicName": "sectionScrollRoot",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly sectionScrollRoot: import(\"@angular/core\").InputSignal<HTMLElement | null>;"
+        },
+        {
+          "id": "./nav#NeuSectionNavDirective.property:activeSection",
+          "name": "activeSection",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly activeSection: import(\"@angular/core\").Signal<string | null>;"
+        },
+        {
+          "id": "./nav#NeuSectionNavDirective.property:ɵdir",
+          "name": "ɵdir",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵdir: i0.ɵɵDirectiveDeclaration<NeuSectionNavDirective, \"nav[neuSectionNav]\", [\n    \"neuSectionNav\"\n], {\n    \"neuSectionNav\": {\n        \"alias\": \"neuSectionNav\";\n        \"required\": true;\n        \"isSignal\": true;\n    };\n    \"sectionScrollRoot\": {\n        \"alias\": \"sectionScrollRoot\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"sectionOffset\": {\n        \"alias\": \"sectionOffset\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {}, never, never, true, never>;"
+        },
+        {
+          "id": "./nav#NeuSectionNavDirective.property:ɵfac",
+          "name": "ɵfac",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵfac: i0.ɵɵFactoryDeclaration<NeuSectionNavDirective, never>;"
+        }
+      ]
+    },
+    {
       "id": "./notification-center#NeuNotification",
       "entrypoint": "./notification-center",
       "name": "NeuNotification",
@@ -31890,6 +32119,16 @@
           "signature": "readonly readonly: import(\"@angular/core\").InputSignal<boolean>;"
         },
         {
+          "id": "./scheduler#NeuSchedulerComponent.input:series",
+          "name": "series",
+          "kind": "input",
+          "publicName": "series",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly series: import(\"@angular/core\").InputSignal<readonly NeuSchedulerSeries[]>;"
+        },
+        {
           "id": "./scheduler#NeuSchedulerComponent.input:timeZone",
           "name": "timeZone",
           "kind": "input",
@@ -31930,6 +32169,16 @@
           "signature": "readonly eventChange: import(\"@angular/core\").OutputEmitterRef<NeuSchedulerEventProposal>;"
         },
         {
+          "id": "./scheduler#NeuSchedulerComponent.output:seriesChange",
+          "name": "seriesChange",
+          "kind": "output",
+          "publicName": "seriesChange",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly seriesChange: import(\"@angular/core\").OutputEmitterRef<NeuSchedulerSeriesProposal>;"
+        },
+        {
           "id": "./scheduler#NeuSchedulerComponent.output:viewChange",
           "name": "viewChange",
           "kind": "output",
@@ -31945,7 +32194,7 @@
           "kind": "property",
           "static": true,
           "status": "INTERNAL/UNSUPPORTED",
-          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuSchedulerComponent, \"neu-scheduler\", never, {\n    \"date\": {\n        \"alias\": \"date\";\n        \"required\": true;\n        \"isSignal\": true;\n    };\n    \"timeZone\": {\n        \"alias\": \"timeZone\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"view\": {\n        \"alias\": \"view\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"events\": {\n        \"alias\": \"events\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"readonly\": {\n        \"alias\": \"readonly\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {\n    \"dateChange\": \"dateChange\";\n    \"viewChange\": \"viewChange\";\n    \"eventChange\": \"eventChange\";\n}, never, never, true, never>;"
+          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuSchedulerComponent, \"neu-scheduler\", never, {\n    \"date\": {\n        \"alias\": \"date\";\n        \"required\": true;\n        \"isSignal\": true;\n    };\n    \"timeZone\": {\n        \"alias\": \"timeZone\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"view\": {\n        \"alias\": \"view\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"events\": {\n        \"alias\": \"events\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"series\": {\n        \"alias\": \"series\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"readonly\": {\n        \"alias\": \"readonly\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {\n    \"dateChange\": \"dateChange\";\n    \"viewChange\": \"viewChange\";\n    \"eventChange\": \"eventChange\";\n    \"seriesChange\": \"seriesChange\";\n}, [\n    \"itemTemplate\"\n], never, true, never>;"
         },
         {
           "id": "./scheduler#NeuSchedulerComponent.property:ɵfac",
@@ -32006,6 +32255,224 @@
       "kind": "type",
       "status": "SUPPORTED",
       "signature": "export type NeuSchedulerEventProposal = {\n    readonly kind: 'create';\n    readonly event: Omit<NeuSchedulerEvent, 'id'>;\n} | {\n    readonly kind: 'update';\n    readonly id: string;\n    readonly event: Omit<NeuSchedulerEvent, 'id'>;\n};",
+      "members": []
+    },
+    {
+      "id": "./scheduler#NeuSchedulerItemContext",
+      "entrypoint": "./scheduler",
+      "name": "NeuSchedulerItemContext",
+      "kind": "interface",
+      "status": "SUPPORTED",
+      "signature": "export interface NeuSchedulerItemContext {\n}",
+      "members": [
+        {
+          "id": "./scheduler#NeuSchedulerItemContext.property:date",
+          "name": "date",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly date: string;"
+        },
+        {
+          "id": "./scheduler#NeuSchedulerItemContext.property:edit",
+          "name": "edit",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly edit: ((event: Event) => void) | null;"
+        },
+        {
+          "id": "./scheduler#NeuSchedulerItemContext.property:event",
+          "name": "event",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly event: NeuSchedulerEvent;"
+        },
+        {
+          "id": "./scheduler#NeuSchedulerItemContext.property:occurrenceDate",
+          "name": "occurrenceDate",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly occurrenceDate: string | null;"
+        },
+        {
+          "id": "./scheduler#NeuSchedulerItemContext.property:seriesId",
+          "name": "seriesId",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly seriesId: string | null;"
+        },
+        {
+          "id": "./scheduler#NeuSchedulerItemContext.property:timeLabel",
+          "name": "timeLabel",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly timeLabel: string;"
+        }
+      ]
+    },
+    {
+      "id": "./scheduler#NeuSchedulerItemDirective",
+      "entrypoint": "./scheduler",
+      "name": "NeuSchedulerItemDirective",
+      "kind": "directive",
+      "status": "SUPPORTED",
+      "selector": "ng-template[neuSchedulerItem]",
+      "signature": "export declare class NeuSchedulerItemDirective {\n}",
+      "members": [
+        {
+          "id": "./scheduler#NeuSchedulerItemDirective.method:ngTemplateContextGuard",
+          "name": "ngTemplateContextGuard",
+          "kind": "method",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ngTemplateContextGuard(_directive: NeuSchedulerItemDirective, context: unknown): context is {\n    readonly $implicit: NeuSchedulerItemContext;\n};"
+        },
+        {
+          "id": "./scheduler#NeuSchedulerItemDirective.property:ɵdir",
+          "name": "ɵdir",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵdir: i0.ɵɵDirectiveDeclaration<NeuSchedulerItemDirective, \"ng-template[neuSchedulerItem]\", never, {}, {}, never, never, true, never>;"
+        },
+        {
+          "id": "./scheduler#NeuSchedulerItemDirective.property:ɵfac",
+          "name": "ɵfac",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵfac: i0.ɵɵFactoryDeclaration<NeuSchedulerItemDirective, never>;"
+        },
+        {
+          "id": "./scheduler#NeuSchedulerItemDirective.property:templateRef",
+          "name": "templateRef",
+          "kind": "property",
+          "static": false,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "readonly templateRef: TemplateRef<{\n    readonly $implicit: NeuSchedulerItemContext;\n}>;"
+        }
+      ]
+    },
+    {
+      "id": "./scheduler#NeuSchedulerOccurrenceOverride",
+      "entrypoint": "./scheduler",
+      "name": "NeuSchedulerOccurrenceOverride",
+      "kind": "interface",
+      "status": "SUPPORTED",
+      "signature": "interface NeuSchedulerOccurrenceOverride {\n}",
+      "members": [
+        {
+          "id": "./scheduler#NeuSchedulerOccurrenceOverride.property:date",
+          "name": "date",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly date: string;"
+        },
+        {
+          "id": "./scheduler#NeuSchedulerOccurrenceOverride.property:event",
+          "name": "event",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly event: Omit<NeuSchedulerEvent, 'id'>;"
+        }
+      ]
+    },
+    {
+      "id": "./scheduler#NeuSchedulerSeries",
+      "entrypoint": "./scheduler",
+      "name": "NeuSchedulerSeries",
+      "kind": "interface",
+      "status": "SUPPORTED",
+      "signature": "interface NeuSchedulerSeries {\n}",
+      "members": [
+        {
+          "id": "./scheduler#NeuSchedulerSeries.property:durationMinutes",
+          "name": "durationMinutes",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly durationMinutes: number;"
+        },
+        {
+          "id": "./scheduler#NeuSchedulerSeries.property:exceptions",
+          "name": "exceptions",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly exceptions?: readonly string[];"
+        },
+        {
+          "id": "./scheduler#NeuSchedulerSeries.property:id",
+          "name": "id",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly id: string;"
+        },
+        {
+          "id": "./scheduler#NeuSchedulerSeries.property:intervalWeeks",
+          "name": "intervalWeeks",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly intervalWeeks?: number;"
+        },
+        {
+          "id": "./scheduler#NeuSchedulerSeries.property:overrides",
+          "name": "overrides",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly overrides?: readonly NeuSchedulerOccurrenceOverride[];"
+        },
+        {
+          "id": "./scheduler#NeuSchedulerSeries.property:start",
+          "name": "start",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly start: string;"
+        },
+        {
+          "id": "./scheduler#NeuSchedulerSeries.property:timeZone",
+          "name": "timeZone",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly timeZone: string;"
+        },
+        {
+          "id": "./scheduler#NeuSchedulerSeries.property:title",
+          "name": "title",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly title: string;"
+        },
+        {
+          "id": "./scheduler#NeuSchedulerSeries.property:until",
+          "name": "until",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly until?: string;"
+        }
+      ]
+    },
+    {
+      "id": "./scheduler#NeuSchedulerSeriesProposal",
+      "entrypoint": "./scheduler",
+      "name": "NeuSchedulerSeriesProposal",
+      "kind": "type",
+      "status": "SUPPORTED",
+      "signature": "type NeuSchedulerSeriesProposal = {\n    readonly kind: 'update-occurrence';\n    readonly seriesId: string;\n    readonly date: string;\n    readonly event: Omit<NeuSchedulerEvent, 'id'>;\n} | {\n    readonly kind: 'skip-occurrence';\n    readonly seriesId: string;\n    readonly date: string;\n} | {\n    readonly kind: 'update-series';\n    readonly seriesId: string;\n    readonly changes: Pick<NeuSchedulerSeries, 'title' | 'start' | 'durationMinutes'>;\n};",
       "members": []
     },
     {
@@ -37209,6 +37676,15 @@
       ]
     },
     {
+      "id": "./table#captureNeuTableView",
+      "entrypoint": "./table",
+      "name": "captureNeuTableView",
+      "kind": "function",
+      "status": "SUPPORTED",
+      "signature": "export declare function captureNeuTableView<F extends string>(query: NeuTableQuery<F>, layout: NeuTableLayoutState): NeuTableSavedView<F>;",
+      "members": []
+    },
+    {
       "id": "./table#NeuFilterConstraint",
       "entrypoint": "./table",
       "name": "NeuFilterConstraint",
@@ -40299,6 +40775,24 @@
       ]
     },
     {
+      "id": "./table#NeuTableSavedView",
+      "entrypoint": "./table",
+      "name": "NeuTableSavedView",
+      "kind": "interface",
+      "status": "SUPPORTED",
+      "signature": "export interface NeuTableSavedView<F extends string> extends NeuTableViewState<F> {\n}",
+      "members": [
+        {
+          "id": "./table#NeuTableSavedView.property:version",
+          "name": "version",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly version: 1;"
+        }
+      ]
+    },
+    {
       "id": "./table#NeuTableSelection",
       "entrypoint": "./table",
       "name": "NeuTableSelection",
@@ -40590,12 +41084,47 @@
       "members": []
     },
     {
+      "id": "./table#NeuTableViewState",
+      "entrypoint": "./table",
+      "name": "NeuTableViewState",
+      "kind": "interface",
+      "status": "SUPPORTED",
+      "signature": "export interface NeuTableViewState<F extends string> {\n}",
+      "members": [
+        {
+          "id": "./table#NeuTableViewState.property:layout",
+          "name": "layout",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly layout: NeuTableLayoutState;"
+        },
+        {
+          "id": "./table#NeuTableViewState.property:query",
+          "name": "query",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly query: NeuTableQuery<F>;"
+        }
+      ]
+    },
+    {
       "id": "./table#NeuTableVirtualizationOptions",
       "entrypoint": "./table",
       "name": "NeuTableVirtualizationOptions",
       "kind": "type",
       "status": "SUPPORTED",
       "signature": "export type NeuTableVirtualizationOptions = {\n    readonly enabled: false;\n} | {\n    readonly enabled: true;\n    readonly itemSize: number;\n    readonly overscan: number;\n    readonly requestStep?: number;\n};",
+      "members": []
+    },
+    {
+      "id": "./table#restoreNeuTableView",
+      "entrypoint": "./table",
+      "name": "restoreNeuTableView",
+      "kind": "function",
+      "status": "SUPPORTED",
+      "signature": "export declare function restoreNeuTableView<T, F extends string>(snapshot: unknown, columns: readonly NeuTableColumn<T, F>[]): NeuTableViewState<F> | null;",
       "members": []
     },
     {
@@ -41705,6 +42234,164 @@
       ]
     },
     {
+      "id": "./testing#NeuFilterBuilderConditionHarness",
+      "entrypoint": "./testing",
+      "name": "NeuFilterBuilderConditionHarness",
+      "kind": "class",
+      "status": "SUPPORTED",
+      "signature": "export declare class NeuFilterBuilderConditionHarness extends ComponentHarness {\n}",
+      "members": [
+        {
+          "id": "./testing#NeuFilterBuilderConditionHarness.method:remove",
+          "name": "remove",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "remove(): Promise<void>;"
+        },
+        {
+          "id": "./testing#NeuFilterBuilderConditionHarness.method:setField",
+          "name": "setField",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "setField(label: string | RegExp): Promise<void>;"
+        },
+        {
+          "id": "./testing#NeuFilterBuilderConditionHarness.method:setRule",
+          "name": "setRule",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "setRule(label: string | RegExp): Promise<void>;"
+        },
+        {
+          "id": "./testing#NeuFilterBuilderConditionHarness.method:setValue",
+          "name": "setValue",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "setValue(value: string): Promise<void>;"
+        },
+        {
+          "id": "./testing#NeuFilterBuilderConditionHarness.property:hostSelector",
+          "name": "hostSelector",
+          "kind": "property",
+          "static": true,
+          "status": "REVIEW",
+          "signature": "static hostSelector: string;"
+        }
+      ]
+    },
+    {
+      "id": "./testing#NeuFilterBuilderGroupHarness",
+      "entrypoint": "./testing",
+      "name": "NeuFilterBuilderGroupHarness",
+      "kind": "class",
+      "status": "SUPPORTED",
+      "signature": "export declare class NeuFilterBuilderGroupHarness extends ComponentHarness {\n}",
+      "members": [
+        {
+          "id": "./testing#NeuFilterBuilderGroupHarness.method:addCondition",
+          "name": "addCondition",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "addCondition(): Promise<void>;"
+        },
+        {
+          "id": "./testing#NeuFilterBuilderGroupHarness.method:addGroup",
+          "name": "addGroup",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "addGroup(): Promise<void>;"
+        },
+        {
+          "id": "./testing#NeuFilterBuilderGroupHarness.method:getConditions",
+          "name": "getConditions",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "getConditions(): Promise<NeuFilterBuilderConditionHarness[]>;"
+        },
+        {
+          "id": "./testing#NeuFilterBuilderGroupHarness.method:getGroups",
+          "name": "getGroups",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "getGroups(): Promise<NeuFilterBuilderGroupHarness[]>;"
+        },
+        {
+          "id": "./testing#NeuFilterBuilderGroupHarness.method:setOperator",
+          "name": "setOperator",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "setOperator(label: string | RegExp): Promise<void>;"
+        },
+        {
+          "id": "./testing#NeuFilterBuilderGroupHarness.property:hostSelector",
+          "name": "hostSelector",
+          "kind": "property",
+          "static": true,
+          "status": "REVIEW",
+          "signature": "static hostSelector: string;"
+        }
+      ]
+    },
+    {
+      "id": "./testing#NeuFilterBuilderHarness",
+      "entrypoint": "./testing",
+      "name": "NeuFilterBuilderHarness",
+      "kind": "class",
+      "status": "SUPPORTED",
+      "signature": "export declare class NeuFilterBuilderHarness extends ComponentHarness {\n}",
+      "members": [
+        {
+          "id": "./testing#NeuFilterBuilderHarness.method:apply",
+          "name": "apply",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "apply(): Promise<void>;"
+        },
+        {
+          "id": "./testing#NeuFilterBuilderHarness.method:getRootGroup",
+          "name": "getRootGroup",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "getRootGroup(): Promise<NeuFilterBuilderGroupHarness>;"
+        },
+        {
+          "id": "./testing#NeuFilterBuilderHarness.method:getValidationMessage",
+          "name": "getValidationMessage",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "getValidationMessage(): Promise<string | null>;"
+        },
+        {
+          "id": "./testing#NeuFilterBuilderHarness.method:reset",
+          "name": "reset",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "reset(): Promise<void>;"
+        },
+        {
+          "id": "./testing#NeuFilterBuilderHarness.property:hostSelector",
+          "name": "hostSelector",
+          "kind": "property",
+          "static": true,
+          "status": "REVIEW",
+          "signature": "static hostSelector: string;"
+        }
+      ]
+    },
+    {
       "id": "./testing#NeuHydrationElementSnapshot",
       "entrypoint": "./testing",
       "name": "NeuHydrationElementSnapshot",
@@ -41793,6 +42480,96 @@
           "static": false,
           "status": "SUPPORTED",
           "signature": "readonly elements: readonly NeuHydrationElementSnapshot[];"
+        }
+      ]
+    },
+    {
+      "id": "./testing#NeuImageCropperHarness",
+      "entrypoint": "./testing",
+      "name": "NeuImageCropperHarness",
+      "kind": "class",
+      "status": "SUPPORTED",
+      "signature": "export declare class NeuImageCropperHarness extends ComponentHarness {\n}",
+      "members": [
+        {
+          "id": "./testing#NeuImageCropperHarness.method:apply",
+          "name": "apply",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "apply(): Promise<void>;"
+        },
+        {
+          "id": "./testing#NeuImageCropperHarness.method:cancel",
+          "name": "cancel",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "cancel(): Promise<void>;"
+        },
+        {
+          "id": "./testing#NeuImageCropperHarness.method:getError",
+          "name": "getError",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "getError(): Promise<string | null>;"
+        },
+        {
+          "id": "./testing#NeuImageCropperHarness.method:getPosition",
+          "name": "getPosition",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "getPosition(axis: 'horizontal' | 'vertical'): Promise<number>;"
+        },
+        {
+          "id": "./testing#NeuImageCropperHarness.method:getZoom",
+          "name": "getZoom",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "getZoom(): Promise<number>;"
+        },
+        {
+          "id": "./testing#NeuImageCropperHarness.method:isApplyEnabled",
+          "name": "isApplyEnabled",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "isApplyEnabled(): Promise<boolean>;"
+        },
+        {
+          "id": "./testing#NeuImageCropperHarness.method:isReady",
+          "name": "isReady",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "isReady(): Promise<boolean>;"
+        },
+        {
+          "id": "./testing#NeuImageCropperHarness.method:setPosition",
+          "name": "setPosition",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "setPosition(axis: 'horizontal' | 'vertical', percent: number): Promise<void>;"
+        },
+        {
+          "id": "./testing#NeuImageCropperHarness.method:setZoom",
+          "name": "setZoom",
+          "kind": "method",
+          "static": false,
+          "status": "REVIEW",
+          "signature": "setZoom(percent: number): Promise<void>;"
+        },
+        {
+          "id": "./testing#NeuImageCropperHarness.property:hostSelector",
+          "name": "hostSelector",
+          "kind": "property",
+          "static": true,
+          "status": "REVIEW",
+          "signature": "static hostSelector: string;"
         }
       ]
     },
@@ -44048,6 +44825,56 @@
       ]
     },
     {
+      "id": "./toolbar#NeuToolbarAction",
+      "entrypoint": "./toolbar",
+      "name": "NeuToolbarAction",
+      "kind": "interface",
+      "status": "SUPPORTED",
+      "signature": "export interface NeuToolbarAction {\n}",
+      "members": [
+        {
+          "id": "./toolbar#NeuToolbarAction.property:disabled",
+          "name": "disabled",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly disabled?: boolean;"
+        },
+        {
+          "id": "./toolbar#NeuToolbarAction.property:id",
+          "name": "id",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly id: string;"
+        },
+        {
+          "id": "./toolbar#NeuToolbarAction.property:label",
+          "name": "label",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly label: string;"
+        },
+        {
+          "id": "./toolbar#NeuToolbarAction.property:priority",
+          "name": "priority",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly priority?: number;"
+        },
+        {
+          "id": "./toolbar#NeuToolbarAction.property:variant",
+          "name": "variant",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly variant?: NeuButtonVariant;"
+        }
+      ]
+    },
+    {
       "id": "./toolbar#NeuToolbarComponent",
       "entrypoint": "./toolbar",
       "name": "NeuToolbarComponent",
@@ -44056,6 +44883,16 @@
       "selector": "neu-toolbar",
       "signature": "export declare class NeuToolbarComponent {\n}",
       "members": [
+        {
+          "id": "./toolbar#NeuToolbarComponent.input:actions",
+          "name": "actions",
+          "kind": "input",
+          "publicName": "actions",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly actions: import(\"@angular/core\").InputSignal<readonly NeuToolbarAction[]>;"
+        },
         {
           "id": "./toolbar#NeuToolbarComponent.input:bordered",
           "name": "bordered",
@@ -44075,6 +44912,16 @@
           "static": false,
           "status": "SUPPORTED",
           "signature": "readonly density: import(\"@angular/core\").InputSignal<NeuDensity>;"
+        },
+        {
+          "id": "./toolbar#NeuToolbarComponent.input:moreActionsLabel",
+          "name": "moreActionsLabel",
+          "kind": "input",
+          "publicName": "moreActionsLabel",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly moreActionsLabel: import(\"@angular/core\").InputSignal<string>;"
         },
         {
           "id": "./toolbar#NeuToolbarComponent.input:shadow",
@@ -44127,6 +44974,16 @@
           "signature": "readonly wrap: import(\"@angular/core\").InputSignal<NeuToolbarWrap>;"
         },
         {
+          "id": "./toolbar#NeuToolbarComponent.output:actionSelected",
+          "name": "actionSelected",
+          "kind": "output",
+          "publicName": "actionSelected",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly actionSelected: import(\"@angular/core\").OutputEmitterRef<NeuToolbarAction>;"
+        },
+        {
           "id": "./toolbar#NeuToolbarComponent.property:hostClasses",
           "name": "hostClasses",
           "kind": "property",
@@ -44140,7 +44997,7 @@
           "kind": "property",
           "static": true,
           "status": "INTERNAL/UNSUPPORTED",
-          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuToolbarComponent, \"neu-toolbar\", never, {\n    \"size\": {\n        \"alias\": \"size\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"shadow\": {\n        \"alias\": \"shadow\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"bordered\": {\n        \"alias\": \"bordered\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"density\": {\n        \"alias\": \"density\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"wrap\": {\n        \"alias\": \"wrap\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"tone\": {\n        \"alias\": \"tone\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"variant\": {\n        \"alias\": \"variant\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {}, never, [\n    \"[neu-toolbar-start]\",\n    \"[neu-toolbar-center]\",\n    \"[neu-toolbar-end]\",\n    \"[neu-toolbar-secondary]\",\n    \"*\"\n], true, never>;"
+          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuToolbarComponent, \"neu-toolbar\", never, {\n    \"size\": {\n        \"alias\": \"size\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"shadow\": {\n        \"alias\": \"shadow\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"bordered\": {\n        \"alias\": \"bordered\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"density\": {\n        \"alias\": \"density\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"wrap\": {\n        \"alias\": \"wrap\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"tone\": {\n        \"alias\": \"tone\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"variant\": {\n        \"alias\": \"variant\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"actions\": {\n        \"alias\": \"actions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"moreActionsLabel\": {\n        \"alias\": \"moreActionsLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {\n    \"actionSelected\": \"actionSelected\";\n}, never, [\n    \"[neu-toolbar-start]\",\n    \"[neu-toolbar-center]\",\n    \"[neu-toolbar-end]\",\n    \"[neu-toolbar-secondary]\",\n    \"*\"\n], true, never>;"
         },
         {
           "id": "./toolbar#NeuToolbarComponent.property:ɵfac",
@@ -50332,6 +51189,16 @@
           "signature": "readonly itemSize: import(\"@angular/core\").InputSignal<number>;"
         },
         {
+          "id": "./virtual-list#NeuVirtualListComponent.input:variableHeight",
+          "name": "variableHeight",
+          "kind": "input",
+          "publicName": "variableHeight",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly variableHeight: import(\"@angular/core\").InputSignal<boolean>;"
+        },
+        {
           "id": "./virtual-list#NeuVirtualListComponent.input:visibleRows",
           "name": "visibleRows",
           "kind": "input",
@@ -50365,7 +51232,7 @@
           "kind": "property",
           "static": true,
           "status": "INTERNAL/UNSUPPORTED",
-          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuVirtualListComponent<any, any>, \"neu-virtual-list\", never, {\n    \"items\": {\n        \"alias\": \"items\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"itemSize\": {\n        \"alias\": \"itemSize\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"visibleRows\": {\n        \"alias\": \"visibleRows\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"itemKey\": {\n        \"alias\": \"itemKey\";\n        \"required\": true;\n        \"isSignal\": true;\n    };\n    \"emptyLabel\": {\n        \"alias\": \"emptyLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {\n    \"rangeChange\": \"rangeChange\";\n}, [\n    \"itemTemplate\"\n], never, true, never>;"
+          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuVirtualListComponent<any, any>, \"neu-virtual-list\", never, {\n    \"items\": {\n        \"alias\": \"items\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"itemSize\": {\n        \"alias\": \"itemSize\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"visibleRows\": {\n        \"alias\": \"visibleRows\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"itemKey\": {\n        \"alias\": \"itemKey\";\n        \"required\": true;\n        \"isSignal\": true;\n    };\n    \"emptyLabel\": {\n        \"alias\": \"emptyLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"variableHeight\": {\n        \"alias\": \"variableHeight\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {\n    \"rangeChange\": \"rangeChange\";\n}, [\n    \"itemTemplate\"\n], never, true, never>;"
         },
         {
           "id": "./virtual-list#NeuVirtualListComponent.property:ɵfac",
@@ -53543,6 +54410,30 @@
       "signature": "wrap: import(\"@angular/core\").InputSignal<boolean>;"
     },
     {
+      "id": "./code-block#NeuCopyTextDirective.input:neuCopyText",
+      "entrypoint": "./code-block",
+      "declaration": "NeuCopyTextDirective",
+      "selector": "button[neuCopyText]",
+      "propertyName": "neuCopyText",
+      "publicName": "neuCopyText",
+      "kind": "input",
+      "required": true,
+      "status": "SUPPORTED",
+      "signature": "readonly neuCopyText: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
+      "id": "./code-block#NeuCopyTextDirective.output:neuCopyTextResult",
+      "entrypoint": "./code-block",
+      "declaration": "NeuCopyTextDirective",
+      "selector": "button[neuCopyText]",
+      "propertyName": "neuCopyTextResult",
+      "publicName": "neuCopyTextResult",
+      "kind": "output",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly neuCopyTextResult: import(\"@angular/core\").OutputEmitterRef<NeuCopyTextResult>;"
+    },
+    {
       "id": "./color-picker#NeuColorPickerComponent.input:ariaDescribedBy",
       "entrypoint": "./color-picker",
       "declaration": "NeuColorPickerComponent",
@@ -55980,6 +56871,30 @@
       "required": false,
       "status": "INTERNAL/UNSUPPORTED",
       "signature": "readonly neuModalFocusEscape: import(\"@angular/core\").OutputEmitterRef<KeyboardEvent>;"
+    },
+    {
+      "id": "./form-field#NeuFormErrorSummaryComponent.input:errors",
+      "entrypoint": "./form-field",
+      "declaration": "NeuFormErrorSummaryComponent",
+      "selector": "neu-form-error-summary",
+      "propertyName": "errors",
+      "publicName": "errors",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly errors: import(\"@angular/core\").InputSignal<readonly NeuFormSummaryError[]>;"
+    },
+    {
+      "id": "./form-field#NeuFormErrorSummaryComponent.input:title",
+      "entrypoint": "./form-field",
+      "declaration": "NeuFormErrorSummaryComponent",
+      "selector": "neu-form-error-summary",
+      "propertyName": "title",
+      "publicName": "title",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly title: import(\"@angular/core\").InputSignal<string>;"
     },
     {
       "id": "./form-field#NeuFormFieldComponent.input:error",
@@ -60682,6 +61597,42 @@
       "signature": "collapsedChange: import(\"@angular/core\").OutputEmitterRef<boolean>;"
     },
     {
+      "id": "./nav#NeuSectionNavDirective.input:neuSectionNav",
+      "entrypoint": "./nav",
+      "declaration": "NeuSectionNavDirective",
+      "selector": "nav[neuSectionNav]",
+      "propertyName": "neuSectionNav",
+      "publicName": "neuSectionNav",
+      "kind": "input",
+      "required": true,
+      "status": "SUPPORTED",
+      "signature": "readonly neuSectionNav: import(\"@angular/core\").InputSignal<readonly string[]>;"
+    },
+    {
+      "id": "./nav#NeuSectionNavDirective.input:sectionOffset",
+      "entrypoint": "./nav",
+      "declaration": "NeuSectionNavDirective",
+      "selector": "nav[neuSectionNav]",
+      "propertyName": "sectionOffset",
+      "publicName": "sectionOffset",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly sectionOffset: import(\"@angular/core\").InputSignal<number>;"
+    },
+    {
+      "id": "./nav#NeuSectionNavDirective.input:sectionScrollRoot",
+      "entrypoint": "./nav",
+      "declaration": "NeuSectionNavDirective",
+      "selector": "nav[neuSectionNav]",
+      "propertyName": "sectionScrollRoot",
+      "publicName": "sectionScrollRoot",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly sectionScrollRoot: import(\"@angular/core\").InputSignal<HTMLElement | null>;"
+    },
+    {
       "id": "./number-input#NeuNumberInputComponent.input:ariaDescribedBy",
       "entrypoint": "./number-input",
       "declaration": "NeuNumberInputComponent",
@@ -63364,6 +64315,18 @@
       "signature": "readonly readonly: import(\"@angular/core\").InputSignal<boolean>;"
     },
     {
+      "id": "./scheduler#NeuSchedulerComponent.input:series",
+      "entrypoint": "./scheduler",
+      "declaration": "NeuSchedulerComponent",
+      "selector": "neu-scheduler",
+      "propertyName": "series",
+      "publicName": "series",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly series: import(\"@angular/core\").InputSignal<readonly NeuSchedulerSeries[]>;"
+    },
+    {
       "id": "./scheduler#NeuSchedulerComponent.input:timeZone",
       "entrypoint": "./scheduler",
       "declaration": "NeuSchedulerComponent",
@@ -63410,6 +64373,18 @@
       "required": false,
       "status": "SUPPORTED",
       "signature": "readonly eventChange: import(\"@angular/core\").OutputEmitterRef<NeuSchedulerEventProposal>;"
+    },
+    {
+      "id": "./scheduler#NeuSchedulerComponent.output:seriesChange",
+      "entrypoint": "./scheduler",
+      "declaration": "NeuSchedulerComponent",
+      "selector": "neu-scheduler",
+      "propertyName": "seriesChange",
+      "publicName": "seriesChange",
+      "kind": "output",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly seriesChange: import(\"@angular/core\").OutputEmitterRef<NeuSchedulerSeriesProposal>;"
     },
     {
       "id": "./scheduler#NeuSchedulerComponent.output:viewChange",
@@ -67281,6 +68256,18 @@
       "signature": "readonly touch: import(\"@angular/core\").OutputEmitterRef<void>;"
     },
     {
+      "id": "./toolbar#NeuToolbarComponent.input:actions",
+      "entrypoint": "./toolbar",
+      "declaration": "NeuToolbarComponent",
+      "selector": "neu-toolbar",
+      "propertyName": "actions",
+      "publicName": "actions",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly actions: import(\"@angular/core\").InputSignal<readonly NeuToolbarAction[]>;"
+    },
+    {
       "id": "./toolbar#NeuToolbarComponent.input:bordered",
       "entrypoint": "./toolbar",
       "declaration": "NeuToolbarComponent",
@@ -67303,6 +68290,18 @@
       "required": false,
       "status": "SUPPORTED",
       "signature": "readonly density: import(\"@angular/core\").InputSignal<NeuDensity>;"
+    },
+    {
+      "id": "./toolbar#NeuToolbarComponent.input:moreActionsLabel",
+      "entrypoint": "./toolbar",
+      "declaration": "NeuToolbarComponent",
+      "selector": "neu-toolbar",
+      "propertyName": "moreActionsLabel",
+      "publicName": "moreActionsLabel",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly moreActionsLabel: import(\"@angular/core\").InputSignal<string>;"
     },
     {
       "id": "./toolbar#NeuToolbarComponent.input:shadow",
@@ -67363,6 +68362,18 @@
       "required": false,
       "status": "SUPPORTED",
       "signature": "readonly wrap: import(\"@angular/core\").InputSignal<NeuToolbarWrap>;"
+    },
+    {
+      "id": "./toolbar#NeuToolbarComponent.output:actionSelected",
+      "entrypoint": "./toolbar",
+      "declaration": "NeuToolbarComponent",
+      "selector": "neu-toolbar",
+      "propertyName": "actionSelected",
+      "publicName": "actionSelected",
+      "kind": "output",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly actionSelected: import(\"@angular/core\").OutputEmitterRef<NeuToolbarAction>;"
     },
     {
       "id": "./tooltip#NeuTooltipDirective.input:neuTooltip",
@@ -69215,6 +70226,18 @@
       "signature": "readonly itemSize: import(\"@angular/core\").InputSignal<number>;"
     },
     {
+      "id": "./virtual-list#NeuVirtualListComponent.input:variableHeight",
+      "entrypoint": "./virtual-list",
+      "declaration": "NeuVirtualListComponent",
+      "selector": "neu-virtual-list",
+      "propertyName": "variableHeight",
+      "publicName": "variableHeight",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly variableHeight: import(\"@angular/core\").InputSignal<boolean>;"
+    },
+    {
       "id": "./virtual-list#NeuVirtualListComponent.input:visibleRows",
       "entrypoint": "./virtual-list",
       "declaration": "NeuVirtualListComponent",
@@ -69494,32 +70517,32 @@
   ],
   "summary": {
     "entrypoints": 108,
-    "exportedDeclarations": 903,
+    "exportedDeclarations": 922,
     "declarationKinds": {
-      "class": 19,
-      "component": 105,
-      "directive": 119,
-      "function": 57,
-      "interface": 289,
+      "class": 23,
+      "component": 106,
+      "directive": 122,
+      "function": 59,
+      "interface": 296,
       "reexport": 48,
       "service": 12,
       "token": 5,
-      "type": 202,
+      "type": 204,
       "variable": 47
     },
-    "publicSymbols": 5518,
+    "publicSymbols": 5616,
     "statuses": {
-      "SUPPORTED": 3496,
+      "SUPPORTED": 3558,
       "COMPATIBILITY": 0,
       "DEPRECATED": 0,
-      "INTERNAL/UNSUPPORTED": 2003,
-      "REVIEW": 19
+      "INTERNAL/UNSUPPORTED": 2013,
+      "REVIEW": 45
     },
     "bindings": {
-      "input": 1284,
-      "output": 243,
+      "input": 1294,
+      "output": 246,
       "model": 27,
-      "total": 1554
+      "total": 1567
     },
     "designTokens": 251
   }

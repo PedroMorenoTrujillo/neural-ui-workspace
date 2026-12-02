@@ -2,9 +2,9 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender, afterRenderEffect, Component, computed, contentChild, DestroyRef,
   Directive, ElementRef, inject, input, isDevMode, output, signal, TemplateRef,
-  viewChild, ViewEncapsulation,
+  viewChild, viewChildren, ViewEncapsulation,
 } from '@angular/core';
-import { duplicateVirtualListKeys, keyToken, projectVirtualWindow } from './neu-virtual-list.engine';
+import { duplicateVirtualListKeys, keyToken, projectMeasuredVirtualWindow, projectVirtualWindow } from './neu-virtual-list.engine';
 import type {
   NeuVirtualItemContext, NeuVirtualListKey, NeuVirtualListRange, NeuVirtualListScrollTarget,
 } from './neu-virtual-list.types';
@@ -38,14 +38,15 @@ interface RenderedItem<T, K extends NeuVirtualListKey> {
   host: { class: 'neu-virtual-list' },
   template: `
     <div #viewport class="neu-virtual-list__viewport" role="list" tabindex="0"
-      [style.block-size.px]="viewportBlockSize()">
+      [style.block-size.px]="viewportBlockSize()" [style.overflow-anchor]="measureRows() ? 'none' : null">
       <div class="neu-virtual-list__spacer" aria-hidden="true"
         [style.block-size.px]="window().topSpacer"></div>
       @for (row of renderedItems(); track row.track) {
-        <div class="neu-virtual-list__item" role="listitem"
+        <div #measuredRow class="neu-virtual-list__item" role="listitem"
+          [attr.data-virtual-key]="row.track"
           [attr.aria-posinset]="row.index + 1"
           [attr.aria-setsize]="items().length"
-          [style.block-size.px]="window().itemSize">
+          [style.block-size.px]="measureRows() ? null : window().itemSize">
           @if (itemTemplate(); as projected) {
             <ng-container [ngTemplateOutlet]="projected.templateRef"
               [ngTemplateOutletContext]="row.context" />
@@ -69,15 +70,24 @@ export class NeuVirtualListComponent<T, K extends NeuVirtualListKey = string> {
   readonly visibleRows = input(10);
   readonly itemKey = input.required<(item: T) => K>();
   readonly emptyLabel = input('No results');
+  /** Measure rendered rows. itemSize is used as the initial height estimate. */
+  readonly variableHeight = input(false);
   /** Intersecting viewport range; [start, end), excluding overscan. */
   readonly rangeChange = output<NeuVirtualListRange>();
 
   private readonly viewport = viewChild.required<ElementRef<HTMLElement>>('viewport');
+  private readonly rows = viewChildren<ElementRef<HTMLElement>>('measuredRow');
   protected readonly itemTemplate = contentChild(NeuVirtualItemDirective<T, K>);
   private readonly destroyRef = inject(DestroyRef);
   private readonly scrollTop = signal(0);
   private readonly measuredHeight = signal<number | null>(null);
   private readonly browserActive = signal(false);
+  protected readonly measureRows = computed(() => this.variableHeight() &&
+    (!this.browserActive() || typeof ResizeObserver !== 'undefined'));
+  private readonly heights = signal<ReadonlyMap<string, number>>(new Map());
+  private readonly rowTracks = computed(() => this.items().map((item, index) => this.rowTrack(item, index)));
+  private rowObserver: ResizeObserver | null = null;
+  private pendingAnchor: number | null = null;
   private pendingFrame: number | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private removeScrollListener: (() => void) | null = null;
@@ -91,13 +101,28 @@ export class NeuVirtualListComponent<T, K extends NeuVirtualListKey = string> {
     const rows = this.visibleRows();
     return (Number.isFinite(rows) ? Math.max(1, Math.floor(rows)) : 1) * this.normalizedItemSize();
   });
-  protected readonly window = computed(() => projectVirtualWindow({
-    scrollTop: this.scrollTop(),
-    viewportHeight: this.measuredHeight() ?? this.viewportBlockSize(),
-    itemSize: this.itemSize(),
-    itemCount: this.items().length,
-    overscan: 2,
-  }));
+  private readonly offsets = computed(() => {
+    if (!this.measureRows()) return null;
+    const sizes = this.heights();
+    const estimate = this.normalizedItemSize();
+    const prefix = [0];
+    this.rowTracks().forEach((track, index) => {
+      prefix.push(prefix[index] + (sizes.get(track) ?? estimate));
+    });
+    return prefix;
+  });
+  protected readonly window = computed(() => {
+    const offsets = this.offsets();
+    const height = this.measuredHeight() ?? this.viewportBlockSize();
+    if (offsets) return projectMeasuredVirtualWindow(offsets, this.scrollTop(), height, this.normalizedItemSize());
+    return projectVirtualWindow({
+      scrollTop: this.scrollTop(),
+      viewportHeight: height,
+      itemSize: this.itemSize(),
+      itemCount: this.items().length,
+      overscan: 2,
+    });
+  });
   private readonly duplicateKeys = computed(() =>
     duplicateVirtualListKeys(this.items(), this.itemKey()),
   );
@@ -105,15 +130,13 @@ export class NeuVirtualListComponent<T, K extends NeuVirtualListKey = string> {
     const rows: RenderedItem<T, K>[] = [];
     const items = this.items();
     const getKey = this.itemKey();
-    const duplicates = this.duplicateKeys();
     const { render } = this.window();
     for (let index = render.start; index < render.end; index++) {
       const item = items[index];
       const key = getKey(item);
-      const token = keyToken(key);
       rows.push({
         item, index,
-        track: duplicates.has(token) ? `${token}@${index}` : token,
+        track: this.rowTrack(item, index),
         context: { $implicit: item, item, index, key },
       });
     }
@@ -145,6 +168,19 @@ export class NeuVirtualListComponent<T, K extends NeuVirtualListKey = string> {
       update();
       this.browserActive.set(true);
     });
+    afterRenderEffect((onCleanup) => {
+      if (!this.browserActive() || !this.measureRows()) return;
+      const observer = this.rowObserver ??= new ResizeObserver(entries => this.recordHeights(entries));
+      const rows = this.rows().map(row => row.nativeElement);
+      for (const row of rows) observer.observe(row, { box: 'border-box' });
+      onCleanup(() => { for (const row of rows) observer.unobserve(row); });
+    });
+    afterRenderEffect({ write: () => {
+      this.offsets();
+      if (this.pendingAnchor === null) return;
+      this.viewport().nativeElement.scrollTop = this.pendingAnchor;
+      this.pendingAnchor = null;
+    } });
     afterRenderEffect(() => {
       const range = this.window().visible;
       const duplicateKeys = this.duplicateKeys();
@@ -163,9 +199,50 @@ export class NeuVirtualListComponent<T, K extends NeuVirtualListKey = string> {
     this.destroyRef.onDestroy(() => {
       this.removeScrollListener?.();
       this.resizeObserver?.disconnect();
+      this.rowObserver?.disconnect();
       if (this.pendingFrame !== null) cancelAnimationFrame(this.pendingFrame);
       this.pendingFrame = null;
     });
+  }
+
+  private rowTrack(item: T, index: number): string {
+    const key = keyToken(this.itemKey()(item));
+    return this.duplicateKeys().has(key) ? `${key}@${index}` : key;
+  }
+
+  private recordHeights(entries: readonly ResizeObserverEntry[]): void {
+    if (this.destroyRef.destroyed || !this.variableHeight()) return;
+    const before = this.offsets();
+    if (!before) return;
+    const tracks = this.rowTracks();
+    const currentTracks = new Set(tracks);
+    const previousHeights = this.heights();
+    const heights = new Map([...previousHeights].filter(([key]) => currentTracks.has(key)));
+    let changed = false;
+    for (const entry of entries) {
+      const key = (entry.target as HTMLElement).dataset['virtualKey'];
+      const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.target.getBoundingClientRect().height;
+      if (key === undefined || !currentTracks.has(key) || !Number.isFinite(height) || height <= 0 ||
+          Math.abs((heights.get(key) ?? this.normalizedItemSize()) - height) < .25) continue;
+      heights.set(key, height);
+      changed = true;
+    }
+    if (!changed && heights.size === previousHeights.size) return;
+    const viewport = this.viewport().nativeElement;
+    const scrollTop = this.pendingAnchor ?? viewport.scrollTop;
+    const height = this.measuredHeight() ?? this.viewportBlockSize();
+    const anchor = projectMeasuredVirtualWindow(before, scrollTop, height, this.normalizedItemSize()).visible.start;
+    this.heights.set(heights);
+    const after = this.offsets();
+    if (after && anchor < after.length - 1) {
+      const intraRow = Math.max(0, scrollTop - before[anchor]);
+      const extent = Math.max(0, after[anchor + 1] - after[anchor] - 1);
+      const next = after[anchor] + Math.min(intraRow, extent);
+      if (next !== scrollTop) {
+        this.pendingAnchor = next;
+        this.scrollTop.set(next);
+      }
+    }
   }
 
   /** Scrolls the applied client list; key lookup is an on-demand linear scan. */
@@ -180,10 +257,13 @@ export class NeuVirtualListComponent<T, K extends NeuVirtualListKey = string> {
       index = items.findIndex((item) => keyToken(getKey(item)) === requested);
     }
     if (!Number.isInteger(index) || index < 0 || index >= items.length) return false;
+    this.pendingAnchor = null;
     const viewport = this.viewport().nativeElement;
-    const size = this.normalizedItemSize();
+    const offsets = this.offsets();
+    const estimated = this.normalizedItemSize();
+    const size = offsets ? offsets[index + 1] - offsets[index] : estimated;
     const height = viewport.clientHeight || this.viewportBlockSize();
-    const top = index * size;
+    const top = offsets?.[index] ?? index * size;
     const align = target.align ?? 'nearest';
     let next = viewport.scrollTop;
     if (align === 'start') next = top;
@@ -191,7 +271,7 @@ export class NeuVirtualListComponent<T, K extends NeuVirtualListKey = string> {
     else if (align === 'end') next = top + size - height;
     else if (top < next) next = top;
     else if (top + size > next + height) next = top + size - height;
-    viewport.scrollTop = Math.max(0, Math.min(next, Math.max(0, items.length * size - height)));
+    viewport.scrollTop = Math.max(0, Math.min(next, Math.max(0, (offsets?.[items.length] ?? items.length * size) - height)));
     this.scrollTop.set(viewport.scrollTop);
     return true;
   }

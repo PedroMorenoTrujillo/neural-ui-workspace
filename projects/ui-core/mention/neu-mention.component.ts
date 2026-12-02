@@ -45,6 +45,7 @@ export class NeuMentionComponent implements FormValueControl<string> {
   private readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
   private readonly token = signal<ReturnType<typeof mentionToken>>(null);
   private readonly activeIndex = signal(0);
+  private dismissedToken: ReturnType<typeof mentionToken> = null;
   private composing = false;
 
   protected readonly inputId = inject(NeuIdGenerator).getId('neu-mention-');
@@ -86,12 +87,15 @@ export class NeuMentionComponent implements FormValueControl<string> {
     this.readCaret();
   }
 
-  protected readCaret(): void {
+  protected readCaret(fromSelectionChange = false): void {
     if (this.composing || this.disabled() || this.readonly()) return;
+    if (!fromSelectionChange) this.dismissedToken = null;
     const field = this.field().nativeElement;
     const next = mentionToken(field.value, field.selectionStart, field.selectionEnd);
     const previous = this.token();
-    if (next?.start === previous?.start && next?.end === previous?.end && next?.query === previous?.query) return;
+    const last = previous ?? this.dismissedToken;
+    if (next?.start === last?.start && next?.end === last?.end && next?.query === last?.query) return;
+    this.dismissedToken = null;
     this.token.set(next);
     if (previous?.query !== next?.query || previous?.start !== next?.start) {
       this.activeIndex.set(0);
@@ -116,8 +120,10 @@ export class NeuMentionComponent implements FormValueControl<string> {
     this.touch.emit();
   }
 
-  protected dismiss(): void {
-    if (!this.token()) return;
+  protected dismiss(rememberSelection = false): void {
+    const token = this.token();
+    this.dismissedToken = rememberSelection ? token : null;
+    if (!token) return;
     this.token.set(null);
     this.activeIndex.set(0);
     this.queryChange.emit(null);
@@ -128,7 +134,7 @@ export class NeuMentionComponent implements FormValueControl<string> {
     if (event.key === 'Escape' && this.token()) {
       event.preventDefault();
       event.stopPropagation();
-      this.dismiss();
+      this.dismiss(true);
       return;
     }
 
