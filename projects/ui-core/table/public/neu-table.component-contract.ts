@@ -1039,24 +1039,14 @@ export class NeuTableComponent<T extends object, K extends NeuTableKey, F extend
     };
 
     try {
-      const { projectNeuTableExport, createNeuTableExportMatrix } = await import(
-        '../internal/export/neu-table-export-projection'
-      );
-      const projection = projectNeuTableExport(options);
-      if (projection.kind === 'delegated') {
-        if (!this.#destroyed) this.exportRequest.emit(request);
-        return { kind: 'delegated' };
-      }
-      const serializer = await this.exportSerializerLoader(request.format);
-      const serialized = await serializer(createNeuTableExportMatrix(projection));
-      return {
-        kind: 'generated',
-        result: {
-          fileName: request.fileName,
-          mediaType: serialized.mediaType,
-          bytes: serialized.bytes,
+      const { executeNeuTableExport } = await import('../internal/export/neu-table-export-projection');
+      return await executeNeuTableExport(
+        options,
+        (format) => this.exportSerializerLoader(format),
+        () => {
+          if (!this.#destroyed) this.exportRequest.emit(request);
         },
-      };
+      );
     } catch (cause) {
       if (!this.#destroyed) {
         this.featureError.emit({ feature: 'export', cause, recoverable: true });

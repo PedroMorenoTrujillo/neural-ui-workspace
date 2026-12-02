@@ -2,6 +2,7 @@ import type {
   NeuRowKey,
   NeuTableColumn,
   NeuTableDataMode,
+  NeuTableExportOutcome,
   NeuTableExportRequest,
   NeuTableFilterOptions,
   NeuTableKey,
@@ -24,7 +25,10 @@ import {
 } from '../client-pipeline/neu-table-client-pipeline';
 import { neuTableIdentityToken } from '../identity/neu-table-row-identity';
 import { readNeuTableColumnValue } from '../semantics/neu-table-basic-projections';
-import type { NeuTableExportMatrix } from './neu-table-export-serializer.types';
+import type {
+  NeuTableExportMatrix,
+  NeuTableExportSerializer,
+} from './neu-table-export-serializer.types';
 export { loadNeuTableExportSerializer } from './neu-table-export-loader';
 
 export interface NeuTableExportColumnProjection<T extends object> {
@@ -202,5 +206,32 @@ export function createNeuTableExportMatrix<T extends object>(
   return {
     columns: projection.columns.map(({ key, header }) => ({ key, header })),
     rows: projection.rows.map((row) => projection.columns.map((column) => column.value(row))),
+  };
+}
+
+export async function executeNeuTableExport<
+  T extends object,
+  K extends NeuTableKey,
+  F extends string,
+>(
+  options: Parameters<typeof projectNeuTableExport<T, K, F>>[0],
+  loadSerializer: (format: NeuTableExportRequest<F>['format']) => Promise<NeuTableExportSerializer>,
+  onDelegated: () => void,
+): Promise<NeuTableExportOutcome> {
+  const projection = projectNeuTableExport(options);
+  if (projection.kind === 'delegated') {
+    onDelegated();
+    return { kind: 'delegated' };
+  }
+  const { request } = options;
+  const serialize = await loadSerializer(request.format);
+  const serialized = await serialize(createNeuTableExportMatrix(projection));
+  return {
+    kind: 'generated',
+    result: {
+      fileName: request.fileName,
+      mediaType: serialized.mediaType,
+      bytes: serialized.bytes,
+    },
   };
 }
