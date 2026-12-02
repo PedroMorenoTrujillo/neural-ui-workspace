@@ -61,6 +61,24 @@ function create(date: string, timeZone: string) {
 }
 
 describe('Scheduler agenda candidate', () => {
+  it('lets an inner control consume Escape before closing the editor on a subsequent Escape', () => {
+    const { fixture, element, button, proposals } = create('2026-03-28', 'UTC');
+    const add = button('Add appointment');
+    add.focus();
+    add.click();
+    fixture.detectChanges();
+    const field = element.querySelector<HTMLInputElement>('form neu-input input')!;
+    const consumed = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    consumed.preventDefault();
+    field.dispatchEvent(consumed);
+    fixture.detectChanges();
+    expect(element.querySelector('form')).not.toBeNull();
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    expect(element.querySelector('form')).toBeNull();
+    expect(document.activeElement).toBe(add);
+    expect(proposals).toEqual([]);
+  });
   it('lets the application render each displayed day with the occurrence date and its own edit action', () => {
     const fixture = TestBed.createComponent(SchedulerTemplateFixture);
     fixture.detectChanges();

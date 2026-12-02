@@ -85,17 +85,22 @@
   }
 
   // Semantic tones retain their existing public overrides and contrast tokens.
+  :is(&--success, &--info, &--warning) {
+    --_nb-fill: var(--neu-button-solid-bg, var(--_nb-tone-fill));
+    --_nb-fg: var(--neu-button-solid-fg, var(--_nb-tone-fg));
+    --_nb-border: var(--neu-button-solid-border, var(--_nb-tone-fill));
+    --_nb-hover: var(--neu-button-solid-hover-bg, color-mix(in srgb, var(--_nb-tone-fill) 88%, black));
+    --_nb-hover-border: var(--_nb-border);
+  }
+
   @each $tone, $fill, $foreground in (
     (success, var(--neu-success), #fff),
     (info, color-mix(in srgb, var(--neu-info) 82%, black), #fff),
     (warning, var(--neu-warning), #111827)
   ) {
     &--#{$tone} {
-      --_nb-fill: var(--neu-button-solid-bg, #{$fill});
-      --_nb-fg: var(--neu-button-solid-fg, #{$foreground});
-      --_nb-border: var(--neu-button-solid-border, #{$fill});
-      --_nb-hover: var(--neu-button-solid-hover-bg, color-mix(in srgb, #{$fill} 88%, black));
-      --_nb-hover-border: var(--_nb-border);
+      --_nb-tone-fill: #{$fill};
+      --_nb-tone-fg: #{$foreground};
       --_nb-text: var(--neu-#{$tone}-text);
       --_nb-surface: var(--neu-#{$tone}-bg);
     }

@@ -76,6 +76,44 @@ describe('NeuTreeSelectComponent N2-019', () => {
     TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }),
   );
 
+  it('filters through the search input and returns focus on a backdrop click without selecting', async () => {
+    const { fixture, component } = createTreeSelect({ searchable: true });
+    const trigger = fixture.nativeElement.querySelector('.neu-tree-select__trigger') as HTMLButtonElement;
+    const selected = vi.fn();
+    component.value.subscribe(selected);
+    expect(component.selectedNode()).toBeNull();
+    expect(component.renderedNodes()).toEqual(component.visibleNodes());
+    component.focus();
+    expect(document.activeElement).toBe(trigger);
+    trigger.click();
+    await fixture.whenStable();
+
+    const search = document.querySelector('.neu-tree-select__search') as HTMLInputElement;
+    expect(document.activeElement).toBe(search);
+    search.value = 'Platform';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(document.querySelector('.neu-tree-select__panel')?.textContent).toContain('Platform');
+    expect(document.querySelector('.neu-tree-select__panel')?.textContent).not.toContain('Lazy');
+    const node = document.querySelector<HTMLElement>('.neu-tree-select__panel [role="treeitem"]')!;
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    expect(node.dispatchEvent(tab)).toBe(true);
+
+    const backdrop = document.querySelector('.cdk-overlay-backdrop') as HTMLElement;
+    backdrop.click();
+    await fixture.whenStable();
+    expect(component.open()).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+    expect(selected).not.toHaveBeenCalled();
+
+    trigger.blur();
+    expect(document.activeElement).not.toBe(trigger);
+    fixture.componentRef.setInput('disabled', true);
+    fixture.detectChanges();
+    component.focus();
+    expect(document.activeElement).not.toBe(trigger);
+  });
+
   it('renders a labelled Signal Forms control without CVA methods', () => {
     const { fixture, component } = createTreeSelect({ label: 'Department' });
     const trigger = fixture.nativeElement.querySelector(

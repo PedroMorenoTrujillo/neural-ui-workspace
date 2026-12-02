@@ -1,5 +1,5 @@
-import { PLATFORM_ID, TransferState } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { makeStateKey, PLATFORM_ID, TransferState } from '@angular/core';
+import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { NeuTableQueryHostComponent } from './internal/features/query-controls/neu-table-query-host.component';
 
 describe('Table optional query controls', () => {
@@ -76,5 +76,58 @@ describe('Table optional query controls', () => {
     expect((server as unknown as { hydrate: boolean }).hydrate).toBe(true);
     const state = TestBed.inject(TransferState).toJson();
     expect(JSON.parse(state)['neu-table-query-controls-ssr']).toBe(true);
+  });
+
+  it('keeps restored selection controls operable with a rejected selection', async () => {
+    TestBed.configureTestingModule({
+      imports: [NeuTableQueryHostComponent],
+      deferBlockBehavior: DeferBlockBehavior.Manual,
+    });
+    const state = TestBed.inject(TransferState);
+    state.set(makeStateKey<boolean>('neu-table-query-controls-ssr'), true);
+    state.set(makeStateKey<boolean>('neu-table-checkbox-ssr'), true);
+    const fixture = TestBed.createComponent(NeuTableQueryHostComponent);
+    const activate = vi.fn();
+    const enter = vi.fn();
+    fixture.componentRef.setInput('controls', {
+      selection: { checked: false, indeterminate: true, disabled: false, ariaLabel: 'Select all loaded rows', activate, enter },
+    });
+    fixture.detectChanges();
+
+    const [hostBlock] = await fixture.getDeferBlocks();
+    await hostBlock.render(DeferBlockState.Complete);
+    const [checkboxBlock] = await hostBlock.getDeferBlocks();
+    await checkboxBlock.render(DeferBlockState.Complete);
+
+    const input = fixture.nativeElement.querySelector('input[type="checkbox"]') as HTMLInputElement;
+    expect(input.getAttribute('aria-label')).toBe('Select all loaded rows');
+    input.click();
+    expect(activate).toHaveBeenCalledTimes(1);
+    expect(input.checked).toBe(false);
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(enter).toHaveBeenCalledTimes(1);
+  });
+
+  it('restores a parent-owned search value when the server rendered query controls', async () => {
+    TestBed.configureTestingModule({
+      imports: [NeuTableQueryHostComponent],
+      deferBlockBehavior: DeferBlockBehavior.Manual,
+    });
+    TestBed.inject(TransferState).set(makeStateKey<boolean>('neu-table-query-controls-ssr'), true);
+    const fixture = TestBed.createComponent(NeuTableQueryHostComponent);
+    const begin = vi.fn();
+    fixture.componentRef.setInput('controls', {
+      search: { value: 'Design', begin, update: vi.fn(), cancel: vi.fn(), commit: vi.fn(), clear: vi.fn() },
+    });
+    fixture.detectChanges();
+
+    const [block] = await fixture.getDeferBlocks();
+    await block.render(DeferBlockState.Complete);
+
+    const input = fixture.nativeElement.querySelector('input[type="search"]') as HTMLInputElement;
+    expect(input.value).toBe('Design');
+    input.focus();
+    expect(begin).toHaveBeenCalledTimes(1);
+    expect(fixture.nativeElement.querySelector('neu-table-checkbox')).toBeNull();
   });
 });

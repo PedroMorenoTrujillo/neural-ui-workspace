@@ -35,6 +35,18 @@ describe('NeuPaginationComponent', () => {
     expect(fixture.nativeElement.querySelector('neu-pagination')).toBeTruthy();
   });
 
+  it('keeps the first page when a page-size change already contains the first item', () => {
+    const pagination = fixture.debugElement.query(By.directive(NeuPaginationComponent)).componentInstance as NeuPaginationComponent;
+    const page = vi.fn();
+    const size = vi.fn();
+    pagination.pageChange.subscribe(page);
+    pagination.pageSizeChange.subscribe(size);
+
+    pagination.changePageSize(20);
+    expect(size).toHaveBeenCalledWith(20);
+    expect(page).not.toHaveBeenCalled();
+  });
+
   it('should compute 10 pages for total=100, pageSize=10', () => {
     // Debería renderizar el botón de página 10 en algún lugar
     const btnText = fixture.nativeElement.textContent;
@@ -231,9 +243,12 @@ describe('NeuPaginationComponent', () => {
     expect(sizes).toEqual([20]);
     expect(pages).toEqual([3]);
     df.detectChanges();
-    expect(df.componentInstance['pageSizeControl'].value).toBe(10);
     expect(select.value()).toBe(10);
     df.componentInstance.changePageSize(10);
+    expect(sizes).toEqual([20]);
+    df.componentRef.setInput('pageSize', 20);
+    df.detectChanges();
+    expect(select.value()).toBe(20);
     expect(sizes).toEqual([20]);
   });
 

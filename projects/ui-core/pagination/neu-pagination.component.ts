@@ -3,7 +3,6 @@ import {
   DestroyRef,
   ViewEncapsulation,
   computed,
-  effect,
   inject,
   input,
   output,
@@ -11,7 +10,6 @@ import {
   viewChild,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NEURAL_LOCALE } from '@neural-ui/core/foundation';
 import { NeuSelectComponent, type NeuSelectOption } from '@neural-ui/core/select';
 
@@ -26,19 +24,21 @@ import { NeuSelectComponent, type NeuSelectOption } from '@neural-ui/core/select
  */
 @Component({
   selector: 'neu-pagination',
-  imports: [ReactiveFormsModule, NeuSelectComponent],
+  imports: [NeuSelectComponent],
   encapsulation: ViewEncapsulation.None,
   template: `
     <nav class="neu-pagination" [attr.aria-label]="labels().pagination">
       @if (normalizedPageSizeOptions().length) {
         <neu-select
           class="neu-pagination__size"
+          mode="single"
           size="sm"
           [floatingLabel]="false"
           [ariaLabel]="resolvedPageSizeAriaLabel()"
           [options]="pageSizeSelectOptions()"
           optionLabel="label"
-          [formControl]="pageSizeControl"
+          [value]="pageSize()"
+          (valueChange)="changePageSize($event)"
         />
       }
       <!-- Anterior -->
@@ -156,22 +156,9 @@ export class NeuPaginationComponent {
     return configured && configured !== 'Items per page' ? configured : this.labels().itemsPerPage;
   });
 
-  protected readonly pageSizeControl = new FormControl(10, { nonNullable: true });
   private readonly pageSizeSelect = viewChild(NeuSelectComponent);
 
   constructor() {
-    const pageSizeSubscription = this.pageSizeControl.valueChanges.subscribe((value) =>
-      this.changePageSize(value),
-    );
-    this.destroyRef.onDestroy(() => pageSizeSubscription.unsubscribe());
-
-    effect(() => {
-      const pageSize = this.pageSize();
-      if (this.pageSizeControl.value !== pageSize) {
-        this.pageSizeControl.setValue(pageSize, { emitEvent: false });
-      }
-    });
-
     const win = this.doc.defaultView;
     if (win?.MutationObserver) {
       const observer = new win.MutationObserver(() => {
@@ -229,7 +216,6 @@ export class NeuPaginationComponent {
     this.pageSizeChange.emit(nextSize);
     if (nextPage !== this.page()) this.pageChange.emit(nextPage);
     // The selector is a UI adapter; only the parent can apply the proposed size.
-    this.pageSizeControl.setValue(this.pageSize(), { emitEvent: false });
     this.pageSizeSelect()?.value.set(this.pageSize());
   }
 }

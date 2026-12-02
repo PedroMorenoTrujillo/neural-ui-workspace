@@ -629,7 +629,7 @@ export class NeuUploaderComponent implements FormValueControl<readonly File[]> {
 
   private interpolate(template: string, values: Record<string, string>): string {
     return Object.entries(values).reduce(
-      (result, [key, value]) => result.replaceAll(`{{${key}}}`, value),
+      (result, [key, value]) => result.replaceAll(`{{${key}}}`, () => value),
       template,
     );
   }

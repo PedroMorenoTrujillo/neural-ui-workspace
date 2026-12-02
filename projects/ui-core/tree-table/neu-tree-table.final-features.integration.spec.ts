@@ -1,5 +1,5 @@
 import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { NeuTreeTableComponent } from './public/neu-tree-table.component-contract';
 import type {
   NeuTreeTableEditCancel,
@@ -88,6 +88,7 @@ class FinalFeaturesHostComponent {
     },
   ] as const;
   readonly expandedKeys = signal<readonly number[]>([1]);
+  readonly acceptEditState = signal(true);
   readonly validate = ({ draft }: { readonly draft: Readonly<Partial<Row>> }) =>
     draft.name === '' ? 'Name is required' : true;
   readonly editState = signal<NeuTreeTableEditState<number>>({ kind: 'none' });
@@ -105,7 +106,7 @@ class FinalFeaturesHostComponent {
 
   acceptEdit(change: NeuTreeTableEditChange<number>): void {
     this.changes.update((values) => [...values, change]);
-    this.editState.set(change.next);
+    if (this.acceptEditState()) this.editState.set(change.next);
   }
 }
 
@@ -171,6 +172,100 @@ describe('NeuTreeTable 2 final feature integration', () => {
     expect(fixture.componentInstance.cancels()).toHaveLength(1);
     expect(fixture.componentInstance.cancels()[0]?.reason).toBe('hidden');
     expect(fixture.componentInstance.changes().filter((change) => change.source === 'hidden')).toHaveLength(1);
+  });
+
+  it('commits with Enter and cancels with Escape without sending either key to the row', async () => {
+    const fixture = TestBed.createComponent(FinalFeaturesHostComponent);
+    const host = fixture.componentInstance;
+    host.editingOptions.set({ mode: 'row', validate: host.validate });
+    const edit = async (): Promise<HTMLInputElement> => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const row = fixture.nativeElement.querySelector('tr[data-node-key]') as HTMLTableRowElement;
+      row.focus();
+      row.dispatchEvent(new KeyboardEvent('keydown', { key: 'F2', bubbles: true, cancelable: true }));
+      fixture.detectChanges();
+      await fixture.whenStable();
+      return fixture.nativeElement.querySelector('[data-tree-editor]') as HTMLInputElement;
+    };
+
+    let editor = await edit();
+    expect(document.activeElement).toBe(editor);
+    const rowKeydown = vi.fn();
+    fixture.nativeElement.addEventListener('keydown', rowKeydown);
+    editor.value = 'Renamed using Enter';
+    editor.dispatchEvent(new Event('input', { bubbles: true }));
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    expect(editor.dispatchEvent(enter)).toBe(false);
+    await fixture.whenStable();
+    expect(host.commits().map(({ value }) => value.name)).toEqual(['Renamed using Enter']);
+
+    fixture.nativeElement.removeEventListener('keydown', rowKeydown);
+    editor = await edit();
+    fixture.nativeElement.addEventListener('keydown', rowKeydown);
+    editor.value = 'Discarded draft';
+    editor.dispatchEvent(new Event('input', { bubbles: true }));
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    expect(editor.dispatchEvent(escape)).toBe(false);
+    await fixture.whenStable();
+    expect(host.cancels()).toHaveLength(1);
+    expect(host.editState()).toEqual({ kind: 'none' });
+    expect(host.commits()).toHaveLength(1);
+    expect(host.actions()).toEqual([]);
+    expect(rowKeydown).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { leaves: false, outcome: 'focuses the editor when the user stays in the row' },
+    { leaves: true, outcome: 'preserves external focus after the user leaves' },
+  ])('$outcome while the TreeTable editor chunk is pending', async ({ leaves }) => {
+    TestBed.configureTestingModule({ deferBlockBehavior: DeferBlockBehavior.Manual });
+    const fixture = TestBed.createComponent(FinalFeaturesHostComponent);
+    const host = fixture.componentInstance;
+    host.editingOptions.set({ mode: 'row', validate: host.validate });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const row = fixture.nativeElement.querySelector('tr[data-node-key]') as HTMLTableRowElement;
+    const external = document.createElement('button');
+    document.body.append(external);
+    try {
+      row.focus();
+      row.dispatchEvent(new KeyboardEvent('keydown', { key: 'F2', bubbles: true, cancelable: true }));
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(host.editState()).toEqual({ kind: 'row', key: 1 });
+      expect(fixture.nativeElement.querySelector('[data-tree-editor]')).toBeNull();
+      const [editorBlock] = await fixture.getDeferBlocks();
+
+      if (leaves) external.focus();
+      await editorBlock.render(DeferBlockState.Complete);
+      await fixture.whenStable();
+      const editor = fixture.nativeElement.querySelector('[data-tree-editor]') as HTMLInputElement;
+      expect(editor).not.toBeNull();
+      expect(document.activeElement).toBe(leaves ? external : editor);
+    } finally {
+      external.remove();
+    }
+  });
+
+  it('does not re-open the same cancelled edit while the parent still applies the previous state', async () => {
+    const fixture = TestBed.createComponent(FinalFeaturesHostComponent);
+    const host = fixture.componentInstance;
+    host.acceptEditState.set(false);
+    host.editState.set({ kind: 'cell', key: 1, columnId: 'name' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const cancel = fixture.nativeElement.querySelector('.neu-tree-table2__editor-actions button:last-child') as HTMLButtonElement;
+    cancel.click();
+    await fixture.whenStable();
+    host.rows.set([{ id: 1, name: 'External update' }, { id: 2, name: 'Child' }]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(host.editState()).toEqual({ kind: 'cell', key: 1, columnId: 'name' });
+    expect(fixture.nativeElement.querySelector('[data-tree-editor]')).toBeNull();
+    expect(host.cancels()).toHaveLength(1);
+    expect(host.commits()).toEqual([]);
   });
 
   it('keeps an invalid edit open until the user cancels it', async () => {

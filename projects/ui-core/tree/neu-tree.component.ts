@@ -143,7 +143,7 @@ export class NeuTreeComponent<T, K extends NeuTreeKey = string> {
   private nextRequestId = 0;
   private lastDiagnostic = '';
   private focusPath: K[] = [];
-  private hadTreeFocus = false;
+  private readonly hadTreeFocus = signal(false);
   private typeahead = '';
   private typeaheadTimer: ReturnType<typeof setTimeout> | null = null;
   private focusFrame: number | null = null;
@@ -176,7 +176,7 @@ export class NeuTreeComponent<T, K extends NeuTreeKey = string> {
       }
     });
     afterRenderEffect(() => {
-      if (!this.browser || !this.hadTreeFocus) return;
+      if (!this.browser || !this.hadTreeFocus()) return;
       const active = this.activeKey();
       const visible = this.visibleNodes();
       if (active === null || visible.some((entry) => treeToken(entry.key) === treeToken(active))) return;
@@ -279,7 +279,7 @@ export class NeuTreeComponent<T, K extends NeuTreeKey = string> {
   }
 
   protected onNodeFocus(key: K): void {
-    this.hadTreeFocus = true;
+    this.hadTreeFocus.set(true);
     this.activeKey.set(key);
     const path: K[] = [];
     let parent = this.model().byKey.get(treeToken(key))?.parentKey ?? null;
@@ -292,7 +292,18 @@ export class NeuTreeComponent<T, K extends NeuTreeKey = string> {
 
   protected onFocusOut(event: FocusEvent): void {
     const next = event.relatedTarget;
-    if (next instanceof Node && !this.host.contains(next)) this.hadTreeFocus = false;
+    if (next instanceof Node) {
+      if (!this.host.contains(next)) this.hadTreeFocus.set(false);
+      return;
+    }
+
+    // Removing the focused row can also produce a null relatedTarget. A
+    // surviving row indicates blur was independent of the model update.
+    const previous = event.target;
+    queueMicrotask(() => {
+      if (!this.destroyRef.destroyed && previous instanceof Node && previous.isConnected &&
+          !this.host.contains(this.host.ownerDocument.activeElement)) this.hadTreeFocus.set(false);
+    });
   }
 
   protected onNodeKeydown(entry: VisibleTreeEntry<T, K>, event: KeyboardEvent): void {
@@ -402,6 +413,8 @@ export class NeuTreeComponent<T, K extends NeuTreeKey = string> {
     if (this.focusFrame !== null) cancelAnimationFrame(this.focusFrame);
     this.focusFrame = requestAnimationFrame(() => {
       this.focusFrame = null;
+      const owner = this.host.ownerDocument;
+      if (owner.activeElement !== owner.body && !this.host.contains(owner.activeElement)) return;
       const index = this.visibleNodes().findIndex((entry) => treeToken(entry.key) === treeToken(key));
       if (index < 0) return;
       this.host.querySelector<HTMLElement>(`[data-neu-tree-index="${index}"]`)?.focus({ preventScroll: true });

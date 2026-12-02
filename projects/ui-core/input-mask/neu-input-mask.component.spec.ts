@@ -48,6 +48,26 @@ describe('NeuInputMaskComponent Signal Forms contract', () => {
     expect(mixed.component.value()).toBe('12-bc-3Z');
   });
 
+  it('lets the browser insert unmasked text and waits for input when beforeinput cannot be canceled', () => {
+    const emptyMask = create();
+    expect(beforeInput(emptyMask.input, 'insertText', 'x').defaultPrevented).toBe(false);
+    type(emptyMask.input, 'x');
+    expect(emptyMask.component.value()).toBe('x');
+
+    const masked = create({ mask: '99-99' });
+    const event = new InputEvent('beforeinput', { bubbles: true, inputType: 'insertText', data: '1' });
+    expect(masked.input.dispatchEvent(event)).toBe(true);
+    expect(masked.input.value).toBe('');
+    type(masked.input, '1');
+    expect(masked.component.value()).toBe('1');
+    expect(beforeInput(masked.input, 'historyUndo').defaultPrevented).toBe(false);
+    expect(masked.component.value()).toBe('1');
+    masked.fixture.componentRef.setInput('readonly', true);
+    masked.fixture.detectChanges();
+    expect(beforeInput(masked.input, 'insertText', '2').defaultPrevented).toBe(false);
+    expect(masked.component.value()).toBe('1');
+  });
+
   it('keeps raw text when no mask is configured', () => {
     const { component, input } = create();
     type(input, 'raw value!');

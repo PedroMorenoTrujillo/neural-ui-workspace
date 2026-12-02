@@ -8,13 +8,16 @@ import type { NeuVirtualListRange } from './neu-virtual-list.types';
   imports: [NeuVirtualListComponent, NeuVirtualItemDirective],
   template: `<neu-virtual-list [items]="items()" [itemKey]="key" [visibleRows]="2"
     [itemSize]="20">
-    <ng-template [neuVirtualItem]="items()" [neuVirtualItemKey]="key"
-      let-item let-index="index" let-key="key">
-      <span class="custom">{{ index }}:{{ key }}:{{ item.label }}</span>
-    </ng-template>
+    @if (custom()) {
+      <ng-template [neuVirtualItem]="items()" [neuVirtualItemKey]="key"
+        let-item let-index="index" let-key="key">
+        <span class="custom">{{ index }}:{{ key }}:{{ item.label }}</span>
+      </ng-template>
+    }
   </neu-virtual-list>`,
 })
 class Host {
+  readonly custom = signal(true);
   items = signal<readonly { key: string; label: string }[]>([
     { key: 'a', label: 'Alpha' }, { key: 'b', label: 'Beta' }, { key: 'c', label: 'Gamma' },
   ]);
@@ -39,6 +42,39 @@ beforeEach(() => TestBed.configureTestingModule({
 }).compileComponents());
 
 describe('NeuVirtualListComponent measured rows', () => {
+  it('discards obsolete, zero-height and duplicate observer measurements', async () => {
+    const callbacks: ResizeObserverCallback[] = [];
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(callback: ResizeObserverCallback) { callbacks.push(callback); }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    });
+    try {
+      const fixture = mount(Array.from({ length: 60 }, (_, i) => i));
+      fixture.componentRef.setInput('itemSize', 20);
+      fixture.componentRef.setInput('variableHeight', true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      const list = fixture.componentInstance;
+      const row = rendered(root)[0];
+      const staleRow = document.createElement('div');
+      staleRow.dataset['virtualKey'] = 'obsolete';
+      const entry = (target: HTMLElement, blockSize: number) =>
+        ({ target, borderBoxSize: [{ blockSize }] }) as unknown as ResizeObserverEntry;
+      callbacks[1]([entry(row, 0), entry(row, 20), entry(staleRow, 60), entry(row, NaN)], {} as ResizeObserver);
+      expect(list.scrollTo({ index: 3, align: 'start' })).toBe(true);
+      expect(viewportOf(root).scrollTop).toBe(60);
+      fixture.componentRef.setInput('variableHeight', false);
+      fixture.detectChanges();
+      callbacks[1]([entry(row, 60)], {} as ResizeObserver);
+      expect(viewportOf(root).scrollTop).toBe(60);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('anchors on content when overscan rows resize and gives explicit navigation priority', async () => {
     const callbacks: ResizeObserverCallback[] = [];
     const unobserve = vi.fn();
@@ -65,6 +101,9 @@ describe('NeuVirtualListComponent measured rows', () => {
       };
       expect(rendered(fixture.nativeElement)[0].style.blockSize).toBe('');
       expect(list.scrollTo({ index: 2, align: 'start' })).toBe(true);
+      fixture.detectChanges();
+      expect(viewport.scrollTop).toBe(40);
+      measure(4, 45);
       fixture.detectChanges();
       expect(viewport.scrollTop).toBe(40);
       measure(0, 45, true);
@@ -121,6 +160,23 @@ describe('NeuVirtualListComponent fixed-height window', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.custom')?.textContent?.trim()).toBe('0:a:Alpha');
     expect(fixture.nativeElement.querySelectorAll('.custom')).toHaveLength(3);
+  });
+
+  it('updates projected content without replacing the mounted row when a template is applied again', () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const first = rendered(fixture.nativeElement)[0];
+    expect(first.querySelector('.custom')?.textContent).toBe('0:a:Alpha');
+
+    fixture.componentInstance.custom.set(false);
+    fixture.detectChanges();
+    expect(first.querySelector('.custom')).toBeNull();
+    expect(rendered(fixture.nativeElement)[0]).toBe(first);
+
+    fixture.componentInstance.custom.set(true);
+    fixture.detectChanges();
+    expect(first.querySelector('.custom')?.textContent).toBe('0:a:Alpha');
+    expect(rendered(fixture.nativeElement)[0]).toBe(first);
   });
 
   it('renders an empty status and no phantom domain node', () => {
@@ -270,5 +326,19 @@ describe('NeuVirtualListComponent fixed-height window', () => {
     expect(fixture.componentInstance.scrollTo({ index: 20, align: 'end' })).toBe(true);
     fixture.destroy();
     expect(fixture.componentInstance.scrollTo({ index: 1 })).toBe(false);
+  });
+
+  it('keeps nearest alignment stable for a row taller than the viewport', async () => {
+    const fixture = mount([0, 1, 2]);
+    await fixture.whenStable();
+    const viewport = viewportOf(fixture.nativeElement);
+    Object.defineProperty(viewport, 'clientHeight', { configurable: true, value: 20 });
+    for (const [from, expected] of [[0, 48], [55, 55], [105, 76]]) {
+      viewport.scrollTop = from;
+      fixture.componentInstance.scrollTo({ index: 1 });
+      expect(viewport.scrollTop).toBe(expected);
+      fixture.componentInstance.scrollTo({ index: 1 });
+      expect(viewport.scrollTop).toBe(expected);
+    }
   });
 });

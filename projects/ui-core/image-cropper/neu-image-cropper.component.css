@@ -13,7 +13,7 @@
   inline-size: min(100%, calc(19rem * var(--neu-crop-ratio)));
   aspect-ratio: var(--neu-crop-ratio);
   overflow: hidden;
-  border-radius: var(--neu-radius-md);
+  border-radius: var(--neu-radius-md, .5rem);
   background: var(--neu-surface);
   color: var(--neu-text-muted);
   outline: 1px solid var(--neu-border);

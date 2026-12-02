@@ -296,6 +296,32 @@ describe('NeuCodeBlockComponent', () => {
     vi.useRealTimers();
   });
 
+  it('does not attempt the document fallback when clipboard permission fails after destroy', async () => {
+    const f = TestBed.createComponent(NeuCodeBlockComponent);
+    f.detectChanges();
+    let reject!: (reason: Error) => void;
+    const writeText = vi.fn(() => new Promise<void>((_, fail) => { reject = fail; }));
+    const doc = TestBed.inject(DOCUMENT);
+    const append = vi.spyOn(doc.body, 'appendChild');
+    const window = doc.defaultView!;
+    Object.defineProperty(window, 'navigator', {
+      value: { ...window.navigator, clipboard: { writeText } },
+      configurable: true,
+    });
+    try {
+      f.componentInstance.copy();
+      f.destroy();
+      f.componentInstance.copy();
+      reject(new Error('Permission denied'));
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(writeText).toHaveBeenCalledOnce();
+      expect(append).not.toHaveBeenCalled();
+    } finally {
+      append.mockRestore();
+    }
+  });
+
   it('should default copied aria-label to English after copy', async () => {
     const f = TestBed.createComponent(NeuCodeBlockComponent);
     f.componentRef.setInput('code', 'test');

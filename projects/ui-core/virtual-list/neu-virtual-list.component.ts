@@ -269,8 +269,11 @@ export class NeuVirtualListComponent<T, K extends NeuVirtualListKey = string> {
     if (align === 'start') next = top;
     else if (align === 'center') next = top - (height - size) / 2;
     else if (align === 'end') next = top + size - height;
-    else if (top < next) next = top;
-    else if (top + size > next + height) next = top + size - height;
+    else {
+      // Both edges are valid anchors when the row is taller than the viewport.
+      const endAligned = top + size - height;
+      next = Math.max(Math.min(top, endAligned), Math.min(next, Math.max(top, endAligned)));
+    }
     viewport.scrollTop = Math.max(0, Math.min(next, Math.max(0, (offsets?.[items.length] ?? items.length * size) - height)));
     this.scrollTop.set(viewport.scrollTop);
     return true;

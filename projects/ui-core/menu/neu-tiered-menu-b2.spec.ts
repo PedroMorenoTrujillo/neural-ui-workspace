@@ -47,6 +47,37 @@ describe('NeuTieredMenu B2', () => {
     expect(document.getElementById(`${file.id}-submenu`)).toBeNull();
   });
 
+  it('closes the deepest branch with Escape at the root and ignores Escape once closed', () => {
+    fixture.componentRef.setInput('expandedKeys', ['file', 'new']);
+    fixture.detectChanges();
+    const proposals = vi.fn();
+    fixture.componentInstance.expandedKeysChange.subscribe(proposals);
+    key(root('file'), 'Escape');
+    expect(proposals.mock.calls).toEqual([[['file']]]);
+    fixture.componentRef.setInput('expandedKeys', []);
+    fixture.detectChanges();
+    key(root('file'), 'Escape');
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(proposals).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps an open branch on pointer interaction inside it and activates a root leaf without a close proposal', () => {
+    const proposals = vi.fn();
+    const selected = vi.fn();
+    fixture.componentInstance.expandedKeysChange.subscribe(proposals);
+    fixture.componentInstance.itemClick.subscribe(selected);
+    key(root('help'), 'Enter');
+    expect(selected).toHaveBeenCalledWith(items[2]);
+    expect(proposals).not.toHaveBeenCalled();
+
+    root('file').click();
+    fixture.detectChanges();
+    const submenu = document.getElementById(`${root('file').id}-submenu`)!;
+    submenu.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }));
+    expect(proposals.mock.calls).toEqual([[['file']]]);
+    expect(submenu.isConnected).toBe(true);
+  });
+
   it('opens one path by hover, replaces a sibling, and closes on outside pointer', () => {
     const proposals = vi.spyOn(fixture.componentInstance.expandedKeysChange, 'emit');
     root('file').dispatchEvent(new Event('pointerenter'));

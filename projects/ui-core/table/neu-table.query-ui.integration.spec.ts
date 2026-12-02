@@ -1,10 +1,14 @@
 import { OverlayRef, type FlexibleConnectedPositionStrategy } from '@angular/cdk/overlay';
-import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
+import { Component, getDebugNode, provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { NeuSelectComponent } from '@neural-ui/core/select';
 import { By } from '@angular/platform-browser';
 import { NeuTableComponent } from './public/neu-table.component-contract';
-import type { TableFilterControls } from './internal/features/query-controls/neu-table-query-controls.component';
+import {
+  NeuTableQueryControlsComponent,
+  type TableColumnControls,
+  type TableFilterControls,
+} from './internal/features/query-controls/neu-table-query-controls.component';
 import type {
   NeuTableColumn,
   NeuTableDataMode,
@@ -166,6 +170,34 @@ function renderedKeys(native: HTMLElement): string[] {
 }
 
 describe('NeuTable 2 controlled query UI integration', () => {
+  it('does not open a dialog or move focus when filter content is missing on attachment', async () => {
+    const fixture = TestBed.createComponent(NeuTableQueryControlsComponent);
+    const external = document.createElement('button');
+    document.body.append(external);
+    const action = vi.fn();
+    const column: TableColumnControls = {
+      id: 'name', name: 'Name', options: {}, filter: true, open: true, filtered: false, action,
+    };
+    try {
+      external.focus();
+      fixture.componentRef.setInput('controls', { column });
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(document.querySelector('.cdk-overlay-pane')).not.toBeNull();
+      expect(document.querySelector('.neu-table2__filter-menu')).toBeNull();
+      expect(document.activeElement).toBe(external);
+      expect(action).not.toHaveBeenCalled();
+
+      fixture.componentRef.setInput('controls', { column: { ...column, open: false } });
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(document.querySelector('.cdk-overlay-pane')).toBeNull();
+    } finally {
+      external.remove();
+    }
+  });
+
   it('applies numeric column menus and keeps their type after zero results', async () => {
     const fixture = TestBed.createComponent(QueryUiHostComponent);
     const host = fixture.componentInstance;
@@ -553,6 +585,28 @@ describe('NeuTable 2 controlled query UI integration', () => {
     expect(host.requestEvents).toBe(0);
   });
 
+  it('restores applied filter and page size choices when a control value is cleared', async () => {
+    const fixture = TestBed.createComponent(QueryUiHostComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const pageSize = selectControl(fixture, 'Rows per page');
+    pageSize.value.set(null);
+    await fixture.whenStable();
+    expect(pageSize.value()).toBe(2);
+    expect(fixture.componentInstance.queryEvents).toEqual([]);
+
+    fixture.nativeElement.querySelector('.neu-table2__filter-trigger').click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const menu = document.querySelector<HTMLElement>('.neu-table2__filter-menu')!;
+    const menuRule = getDebugNode(menu.querySelector('neu-select')!)!.componentInstance as NeuSelectComponent<unknown, unknown>;
+    menuRule.value.set(null);
+    await fixture.whenStable();
+    expect(menuRule.value()).toBe('contains');
+    expect(fixture.componentInstance.queryEvents).toEqual([]);
+    expect(menu.isConnected).toBe(true);
+  });
+
   it('accepts a page jump while preserving selection and pinned layout', async () => {
     const fixture = TestBed.createComponent(QueryUiHostComponent);
     const host = fixture.componentInstance;
@@ -821,6 +875,8 @@ describe('NeuTable 2 controlled query UI integration', () => {
     expect(renderer.paginationReport()).toMatch(/^Page 1 of /);
     const input = (fixture.nativeElement as HTMLElement)
       .querySelector<HTMLInputElement>('.neu-table2__pagination neu-number-input input')!;
+    input.closest('neu-number-input')!.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(fixture.componentInstance.queryEvents).toHaveLength(0);
     input.value = 'unavailable';
     input.dispatchEvent(new Event('change', { bubbles: true }));
     expect(fixture.componentInstance.queryEvents).toHaveLength(0);
@@ -1105,8 +1161,18 @@ describe('NeuTable 2 controlled query UI integration', () => {
       expect((position.originX === 'end' ? 290 : 248) + position.offsetX!).toBe(8);
       expect((position.originY === 'bottom' ? 394 : 350) + position.offsetY!).toBe(8);
     }
+    const direction = vi.spyOn(overlay, 'getDirection').mockReturnValue('rtl');
+    observer.callback();
+    for (const position of positions()) {
+      expect(position.overlayX).toBe('end');
+      expect((position.originX === 'end' ? 248 : 290) + position.offsetX!).toBe(8);
+    }
     overlay.detach(); fixture.detectChanges(); await fixture.whenStable();
     expect(observer.disconnect).toHaveBeenCalled();
+    const detachedUpdates = updates.mock.calls.length;
+    observer.callback();
+    expect(updates).toHaveBeenCalledTimes(detachedUpdates);
+    direction.mockRestore();
     originMeasure.mockRestore(); menuMeasure.mockRestore(); updates.mockRestore(); vi.unstubAllGlobals();
   });
 

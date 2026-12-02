@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { NEURAL_LOCALE } from '@neural-ui/core/foundation';
 import { NeuStepperComponent, NeuStepperStep } from './neu-stepper.component';
 
 const STEPS: NeuStepperStep[] = [
@@ -18,6 +19,23 @@ function mk(inputs: Record<string, unknown> = {}) {
 }
 
 describe('NeuStepperComponent', () => {
+  it('uses the injected locale when the document does not name one', async () => {
+    TestBed.overrideProvider(NEURAL_LOCALE, { useValue: 'es-ES' });
+    const previous = document.documentElement.lang;
+    document.documentElement.lang = '';
+    try {
+      const { f, comp } = mk();
+      expect(comp.stepAriaLabel(STEPS[0])).toBe('Datos personales');
+      expect(comp.stepAriaLabel(STEPS[0], 0)).toContain('paso 1 de 3');
+      document.documentElement.lang = 'en-US';
+      await Promise.resolve();
+      f.detectChanges();
+      expect(comp.stepAriaLabel(STEPS[0], 0)).toContain('step 1 of 3');
+    } finally {
+      document.documentElement.lang = previous;
+    }
+  });
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({}).compileComponents();
   });

@@ -156,6 +156,32 @@ describe('NeuKanbanComponent controlled board', () => {
     expect(host.textContent).toContain('urgent');
   });
 
+  it('updates live move announcements when a running board switches to Spanish', async () => {
+    const { fixture, proposals } = setup();
+    const host: HTMLElement = fixture.nativeElement;
+    document.documentElement.lang = 'es-ES';
+    await Promise.resolve();
+    fixture.detectChanges();
+    expect(trigger(host, 'a').getAttribute('aria-label')).toBe('Mover: Alpha');
+    trigger(host, 'a').click();
+    fixture.detectChanges();
+    expect(host.querySelector('.neu-kanban__move-actions')?.getAttribute('aria-label')).toBe('Mover Alpha');
+    key(card(host, 'a'), 'Escape');
+    fixture.detectChanges();
+    key(card(host, 'a'), 'Enter');
+    fixture.detectChanges();
+    expect(host.textContent).toContain('Alpha seleccionada. Destino To do');
+    key(card(host, 'a'), 'Escape');
+    fixture.detectChanges();
+    expect(host.textContent).toContain('Movimiento cancelado para Alpha.');
+    key(card(host, 'a'), 'Enter');
+    key(card(host, 'a'), 'ArrowRight');
+    key(card(host, 'a'), 'Enter');
+    fixture.detectChanges();
+    expect(host.textContent).toContain('Movimiento solicitado para Alpha a Doing');
+    expect(proposals).toHaveLength(1);
+  });
+
   it('renders rich card metadata and an accessible assignee avatar without proposing a move', () => {
     const { fixture, proposals } = setup([{ id: 'todo', title: 'To do', cards: [
       {

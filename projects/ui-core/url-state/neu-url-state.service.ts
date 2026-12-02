@@ -1,4 +1,4 @@
-import { Injectable, Injector, Signal, computed, signal } from '@angular/core';
+import { ErrorHandler, Injectable, Injector, Signal, computed, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Params, Router } from '@angular/router';
 import { filter, map, startWith } from 'rxjs/operators';
@@ -17,7 +17,8 @@ import { filter, map, startWith } from 'rxjs/operators';
  */
 @Injectable({ providedIn: 'root' })
 export class NeuUrlStateService {
-  private _pendingParams: Record<string, string | null> = {};
+  private _revision = 0;
+  private readonly _replaceParams = signal(false);
   private _pendingReplaceUrl = true;
   private _batchScheduled = false;
   private readonly _pendingParamsState = signal<Record<string, string | null>>({});
@@ -46,19 +47,17 @@ export class NeuUrlStateService {
     );
 
     this.params = computed(() => {
-      const currentParams = this._routerParams();
+      const currentParams = this._replaceParams() ? {} : this._routerParams();
       const pendingParams = this._pendingParamsState();
       if (Object.keys(pendingParams).length === 0) {
         return currentParams;
       }
 
-      const mergedParams: Params = { ...currentParams };
+      const mergedParams: Params = { ...currentParams, ...pendingParams };
       for (const [key, value] of Object.entries(pendingParams)) {
         if (value === null) {
           delete mergedParams[key];
-          continue;
         }
-        mergedParams[key] = value;
       }
 
       return mergedParams;
@@ -66,14 +65,20 @@ export class NeuUrlStateService {
   }
 
   /**
-   * Devuelve un Signal reactivo con el valor del parámetro indicado.
+   * Devuelve el primer valor del parámetro o null si está ausente.
    * Memorizar el resultado: no llamar en bucle pues crea un computed nuevo c/vez.
    *
    * @example
-   *   readonly menuOpen = computed(() => this.urlState.getParam('menu')() === 'open');
+   *   readonly menu = this.urlState.getParam('menu');
+   *   readonly menuOpen = computed(() => this.menu() === 'open');
    */
   getParam(key: string): Signal<string | null> {
-    return computed(() => (this.params()[key] as string | undefined) ?? null);
+    return computed(() => {
+      const params = this.params();
+      if (!Object.hasOwn(params, key)) return null;
+      const value = params[key];
+      return (Array.isArray(value) ? value[0] : value) ?? null;
+    });
   }
 
   /**
@@ -85,8 +90,8 @@ export class NeuUrlStateService {
    *                   Pasar false para acciones que el usuario debe poder deshacer con Atrás.
    */
   setParam(key: string, value: string | null, replaceUrl = true): void {
-    this._pendingParams[key] = value;
-    this._pendingParamsState.set({ ...this._pendingParams });
+    ++this._revision;
+    this._pendingParamsState.update(params => ({ ...params, [key]: value }));
     this._pendingReplaceUrl = this._pendingReplaceUrl && replaceUrl;
     this._schedulePendingNavigation();
   }
@@ -98,68 +103,28 @@ export class NeuUrlStateService {
 
     this._batchScheduled = true;
     queueMicrotask(() => {
-      const pending = this._consumePendingNavigation();
-      if (!pending) {
-        return;
-      }
-
-      void this.router
-        .navigate([], {
-          queryParams: pending.params,
-          queryParamsHandling: 'merge',
-          replaceUrl: pending.replaceUrl,
-        })
-        .finally(() => this._finalizePendingNavigation(pending.params));
+      if (this._batchScheduled) this._navigate();
     });
   }
 
-  private _consumePendingNavigation(): {
-    params: Record<string, string | null>;
-    replaceUrl: boolean;
-  } | null {
-    const hasPendingParams = Object.keys(this._pendingParams).length > 0;
-    const replaceUrl = this._pendingReplaceUrl;
-    const params = { ...this._pendingParams };
-
-    this._pendingParams = {};
-    // Consuming the queue starts navigation; it does not finish it. Keep the
-    // optimistic values visible until that navigation settles, otherwise a
-    // slow guard/resolver can briefly restore the previous query state.
-    this._pendingReplaceUrl = true;
+  private _navigate(): void {
+    const revision = ++this._revision;
     this._batchScheduled = false;
-
-    if (!hasPendingParams) {
-      return null;
-    }
-
-    return { params, replaceUrl };
-  }
-
-  private _resetPendingNavigation(): void {
-    this._pendingParams = {};
-    this._pendingParamsState.set({});
-    this._pendingReplaceUrl = true;
-    this._batchScheduled = false;
-  }
-
-  private _finalizePendingNavigation(flushedParams: Record<string, string | null>): void {
-    const currentVisiblePending = { ...this._pendingParamsState() };
-    let changed = false;
-
-    for (const [key, value] of Object.entries(flushedParams)) {
-      if (Object.prototype.hasOwnProperty.call(this._pendingParams, key)) {
-        continue;
-      }
-
-      if (currentVisiblePending[key] === value) {
-        delete currentVisiblePending[key];
-        changed = true;
-      }
-    }
-
-    if (changed) {
-      this._pendingParamsState.set(currentVisiblePending);
-    }
+    const settle = () => {
+      if (revision !== this._revision) return;
+      this._pendingParamsState.set({});
+      this._replaceParams.set(false);
+      this._pendingReplaceUrl = true;
+    };
+    void this.router.navigate([], {
+      queryParams: this._pendingParamsState(),
+      queryParamsHandling: this._replaceParams() ? 'replace' : 'merge',
+      preserveFragment: true,
+      replaceUrl: this._pendingReplaceUrl,
+    }).then(settle, error => {
+      settle();
+      this.injector.get(ErrorHandler).handleError(error);
+    });
   }
 
   /**
@@ -169,26 +134,18 @@ export class NeuUrlStateService {
    *   urlState.patchParams({ page: '1', q: 'Angular' });
    */
   patchParams(params: Record<string, string | null>, replaceUrl = true): void {
-    const pending = this._consumePendingNavigation();
-    const mergedParams = pending ? { ...pending.params, ...params } : params;
-    this._pendingParamsState.set({ ...this._pendingParamsState(), ...mergedParams });
-    void this.router
-      .navigate([], {
-        queryParams: mergedParams,
-        queryParamsHandling: 'merge',
-        replaceUrl: pending ? pending.replaceUrl && replaceUrl : replaceUrl,
-      })
-      .finally(() => this._finalizePendingNavigation(mergedParams));
+    this._pendingParamsState.update(current => ({ ...current, ...params }));
+    this._pendingReplaceUrl &&= replaceUrl;
+    this._navigate();
   }
 
   /**
    * Elimina todos los queryParams de la URL de una vez.
    */
   clearParams(replaceUrl = true): void {
-    this._resetPendingNavigation();
-    void this.router.navigate([], {
-      queryParams: {},
-      replaceUrl,
-    });
+    this._pendingParamsState.set({});
+    this._replaceParams.set(true);
+    this._pendingReplaceUrl = replaceUrl;
+    this._navigate();
   }
 }

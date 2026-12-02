@@ -11,6 +11,11 @@ function semanticAnchor(html: string): HTMLAnchorElement {
 }
 
 describe('RichTextEditor attribute integrity', () => {
+  it('keeps attribute-like prose and quoted comparison signs intact', () => {
+    const html = '<p title="A > B style=compact" style="color:red">Write style=compact here.</p>';
+    expect(sanitizeRichTextHtml(html)).toBe('<p title="A &gt; B style=compact">Write style=compact here.</p>');
+  });
+
   it.each(['&amp;', '&#38;', '&#x26;', '&#X26;'])(
     'preserves a URL separator encoded as %s',
     (separator) => {

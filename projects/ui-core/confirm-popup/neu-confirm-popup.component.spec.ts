@@ -26,6 +26,21 @@ describe('NeuConfirmPopupComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Keep');
   });
 
+  it('accepts a declarative popup after an inside pointer gesture without creating a service session', () => {
+    fixture.componentRef.setInput('open', true);
+    fixture.detectChanges();
+    const accepted = vi.fn();
+    const rejected = vi.fn();
+    fixture.componentInstance.accepted.subscribe(accepted);
+    fixture.componentInstance.rejected.subscribe(rejected);
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('.neu-confirm-popup__accept');
+    button.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    button.click();
+    expect(accepted).toHaveBeenCalledOnce();
+    expect(rejected).not.toHaveBeenCalled();
+    expect(service.state()).toBeNull();
+  });
+
   it('keeps an anchored popup inside the viewport and clears offsets after resizing', async () => {
     fixture.componentRef.setInput('open', true);
     fixture.detectChanges();

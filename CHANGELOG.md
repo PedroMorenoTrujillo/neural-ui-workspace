@@ -11,6 +11,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+## [2.3.1] - 2026-12-02
+
+### Fixed
+
+- Table commits on blur only when focus leaves the cell editor, so the Cancel button can discard changes.
+- Rich Text Editor exposes a single accessible name per toolbar button, including when it shows a fallback glyph.
+- URL state keeps outstanding filters during overlapping navigations, preserves fragments and returns the first value of a repeated query parameter.
+- Virtual List keeps a tall row stable when scrolling to its nearest visible position.
+- Uploader preserves literal dollar signs in filenames in rejection messages.
+- Rich Text Editor preserves prose containing attribute names and comparison signs in quoted titles.
+- The theme manifest and typed presets include the existing semantic button overrides, medium radius and semibold weight. The image cropper also uses the medium radius when a theme omits the override.
+- The error summary skips a delayed focus request if the form has cleared the corresponding error.
+- Tree restores keyboard focus when collapsing a branch removes its focused child.
+- TreeTable focuses the first editable cell when it is opened with F2, even before its deferred editor has loaded.
+
+### Changed
+
+- Pagination binds its page-size selector directly to the applied value and still yields changes to the parent.
+- Button tones and Dialog placements share equivalent style declarations.
+- Select shares equivalent focus, scrollbar, and validation message styles.
+
 ## [2.3.0] - 2026-12-02
 
 ### Added

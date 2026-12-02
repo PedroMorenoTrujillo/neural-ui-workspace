@@ -10,6 +10,8 @@ const OUTPUT = `${SOURCE}/token-manifest.json`;
 // never documented as consumer theme API and intentionally stay private.
 const INTERNAL_RUNTIME_TOKENS = new Set([
   '--neu-compare-percent',
+  '--neu-crop-ratio',
+  '--neu-detail-columns',
   '--neu-cp-check-a',
   '--neu-cp-check-b',
   '--neu-cp-color',
@@ -33,6 +35,7 @@ const COMPONENT_LOCAL_TOKENS = new Set([
   '--neu-control-height',
   '--neu-control-padding-inline',
   '--neu-density-scale',
+  '--neu-detail-gap',
 ]);
 
 // Public component tokens deliberately use a semantic fallback at their point
@@ -43,6 +46,12 @@ const PUBLIC_COMPONENT_FALLBACKS = new Map([
   ['--neu-button-foreground', 'var(--neu-primary-solid-fg)'],
   ['--neu-button-border', 'var(--neu-primary-solid)'],
   ['--neu-button-background-hover', 'var(--neu-primary-solid-hover)'],
+  ['--neu-button-solid-bg', 'var(--_nb-tone-fill)'],
+  ['--neu-button-solid-fg', 'var(--_nb-tone-fg)'],
+  ['--neu-button-solid-border', 'var(--_nb-tone-fill)'],
+  ['--neu-button-solid-hover-bg', 'color-mix(in srgb, var(--_nb-tone-fill) 88%, black)'],
+  ['--neu-font-weight-semibold', '600'],
+  ['--neu-radius-md', '0.5rem'],
   ['--neu-input-background', 'var(--neu-surface)'],
   ['--neu-input-border', 'var(--neu-border)'],
   ['--neu-input-focus-border', 'var(--neu-primary)'],

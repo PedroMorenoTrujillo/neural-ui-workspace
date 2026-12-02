@@ -120,8 +120,13 @@ const emptyLayout: NeuTreeTableLayoutState = {
         <ng-template neuTreeTableHeader="name" let-column="column">
           Tree {{ column.header }}
         </ng-template>
-        <ng-template neuTreeTableNode let-row let-depth="depth">
+        <ng-template neuTreeTableNode let-row let-depth="depth"
+          let-toggleExpansion="toggleExpansion" let-toggleSelection="toggleSelection">
           {{ depth }}:{{ row.name }}
+          @if (showTemplateActions()) {
+            <button type="button" class="custom-expand" (click)="toggleExpansion()">Toggle children</button>
+            <button type="button" class="custom-select" (click)="toggleSelection()">Toggle selection</button>
+          }
         </ng-template>
         <ng-template neuTreeTableCell="value" let-row let-index="logicalIndex">
           {{ index }}={{ row.value }}
@@ -144,6 +149,7 @@ const emptyLayout: NeuTreeTableLayoutState = {
 class HostComponent {
   readonly stateTemplates = signal(true);
   readonly showChrome = signal(false);
+  readonly showTemplateActions = signal(false);
   readonly rows = signal(rows);
   readonly hierarchy = signal(initialHierarchy);
   readonly columns = signal(columns);
@@ -782,6 +788,32 @@ describe('NeuTreeTable 2 private renderer and facade', () => {
     expect(host.selectionChanges()).toHaveLength(2);
     expect(host.selection().keys).toEqual(['a', 'b']);
     expect(row(native, 'string:a').getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('lets a projected node template request expansion and selection without duplicating row gestures', async () => {
+    const fixture = TestBed.createComponent(HostComponent);
+    const host = fixture.componentInstance;
+    host.showTemplateActions.set(true);
+    host.expanded.set([]);
+    host.acceptExpansion.set(true);
+    host.selectionOptions.set({
+      mode: 'multiple', indicator: 'none', selectOnRowClick: true, modifier: 'toggle',
+      range: false, propagation: 'none', toggleAllScope: 'loaded',
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const native = fixture.nativeElement as HTMLElement;
+    const alpha = row(native, 'string:a');
+    alpha.querySelector<HTMLButtonElement>('.custom-expand')!.click();
+    await fixture.whenStable();
+    expect(host.expansionChanges()).toEqual([expect.objectContaining({ changedKey: 'a', source: 'toggle' })]);
+    expect(row(native, 'string:b')).toBeTruthy();
+    expect(host.selectionChanges()).toEqual([]);
+
+    alpha.querySelector<HTMLButtonElement>('.custom-select')!.click();
+    await fixture.whenStable();
+    expect(host.selectionChanges()).toEqual([expect.objectContaining({ source: 'checkbox', addedKeys: ['a'] })]);
+    expect(alpha.getAttribute('aria-selected')).toBe('false');
   });
 
   it('handles Space and row-click selection exactly once without duplicating native controls', async () => {

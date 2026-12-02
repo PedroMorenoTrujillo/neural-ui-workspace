@@ -232,6 +232,25 @@ describe('NeuCommandPaletteComponent — Neural 2', () => {
     expect((document.activeElement as HTMLElement).dataset['commandId']).toBe('action');
   });
 
+  it('previews a hovered result without taking focus and keeps an empty search keyboard-safe', () => {
+    const fixture = openDefault();
+    const element: HTMLElement = fixture.nativeElement;
+    const input = element.querySelector<HTMLInputElement>('input[type="search"]')!;
+    const link = element.querySelector<HTMLElement>('[data-command-id="link"]')!;
+    input.focus();
+    link.closest('li')!.dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.detectChanges();
+    expect(link.classList.contains('neu-cmd__action--active')).toBe(true);
+    expect(document.activeElement).toBe(input);
+    input.value = 'no matching command';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true }));
+    expect(element.querySelector('[data-command-id]')).toBeNull();
+    expect(document.activeElement).toBe(input);
+    expect(fixture.componentInstance.actions).toEqual([]);
+  });
+
   it('supports reverse search and result navigation while rendering command icons', () => {
     const fixture = setupDefault();
     fixture.componentInstance.commands.set([

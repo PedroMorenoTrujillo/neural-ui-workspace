@@ -163,6 +163,33 @@ describe('NeuCascadeSelectComponent', () => {
     expect(component.hasChildren(hierarchy[0])).toBe(true);
   });
 
+  it('resets navigation to the root without clearing the applied form value', () => {
+    const component = fixture.componentInstance;
+    const trigger: HTMLButtonElement = fixture.nativeElement.querySelector('.neu-cascade-select__trigger');
+    component.focus();
+    expect(document.activeElement).toBe(trigger);
+    component.openPanel();
+    component.activate(hierarchy[0]);
+    expect(component.currentNodes()).toEqual(hierarchy[0].children);
+    const applied = component.value();
+    component.reset();
+    fixture.detectChanges();
+    expect(component.currentNodes()).toEqual(hierarchy);
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(component.value()).toBe(applied);
+    fixture.componentRef.setInput('disabled', true);
+    fixture.detectChanges();
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    try {
+      outside.focus();
+      component.focus();
+      expect(document.activeElement).toBe(outside);
+    } finally {
+      outside.remove();
+    }
+  });
+
   it('resolves optionChildren by key against descendant nodes', () => {
     const component = fixture.componentInstance as unknown as NeuCascadeSelectComponent<
       DescendantDepartment,

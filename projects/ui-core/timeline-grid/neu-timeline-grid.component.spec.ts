@@ -45,6 +45,15 @@ describe('NeuTimelineGridComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('.neu-timeline-grid__row').length).toBe(2);
   });
 
+  it('falls back to a single column for a nonfinite event span', () => {
+    const fixture = TestBed.createComponent(NeuTimelineGridComponent);
+    fixture.componentRef.setInput('columns', COLUMNS);
+    fixture.componentRef.setInput('rows', ROWS);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.itemGridColumn({ id: 'bad-span', title: 'Review', start: 'tue', span: Infinity }))
+      .toBe('2 / span 1');
+  });
+
   it('renders valid items only', () => {
     const fixture = TestBed.createComponent(NeuTimelineGridComponent);
     fixture.componentRef.setInput('columns', COLUMNS);

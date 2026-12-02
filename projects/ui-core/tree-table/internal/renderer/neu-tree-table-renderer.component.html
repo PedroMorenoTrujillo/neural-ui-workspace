@@ -203,7 +203,7 @@
                     />
                   } @else {
                     @defer (when isEditing(node, column)) {
-                      <neu-tree-table-private-editor
+                      <neu-tree-table-private-editor #deferredEditor
                         [editorId]="editorId(node, column)"
                         [label]="column.header"
                         [value]="editDraftValue(column.id)"

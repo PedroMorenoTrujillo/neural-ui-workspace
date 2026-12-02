@@ -52,6 +52,14 @@ describe('NeuUploaderComponent N2-009', () => {
     expect(Array.isArray(fixture.componentInstance.value())).toBe(true);
   });
 
+  it('preserves literal filenames in rejection messages', async () => {
+    const fixture = await setup({ accept: '.pdf', invalidTypeMessage: 'Rejected {{fileName}}' });
+    const rejected = vi.fn();
+    fixture.componentInstance.filesRejected.subscribe(rejected);
+    select(fixture.componentInstance, [file('budget-$&-$$.txt')]);
+    expect(rejected).toHaveBeenCalledWith([expect.objectContaining({ message: 'Rejected budget-$&-$$.txt' })]);
+  });
+
   it.each([true, false])('focuses its visible trigger with dropzone=%s', async (dropzone) => {
     const fixture = TestBed.createComponent(UploaderFocusHost);
     fixture.componentInstance.dropzone.set(dropzone);
