@@ -144,9 +144,13 @@ export class NeuSchedulerComponent {
 
   private readonly locale = inject(NEURAL_LOCALE);
   private readonly injector = inject(Injector);
+  /* v8 ignore start -- Angular generates the viewQuery factory; editor focus is tested. */
   private readonly titleInput = viewChild(NeuInputComponent);
+  /* v8 ignore stop */
   private readonly previousButton = viewChild.required<ElementRef<HTMLButtonElement>>('previousButton');
+  /* v8 ignore start -- Angular generates the contentQueries factory; item projection is tested. */
   protected readonly itemTemplate = contentChild(NeuSchedulerItemDirective);
+  /* v8 ignore stop */
   private opener?: HTMLElement;
   protected readonly labels = /^es(?:-|$)/i.test(this.locale) ? LABELS.es : LABELS.en;
   protected readonly scopeOptions = [

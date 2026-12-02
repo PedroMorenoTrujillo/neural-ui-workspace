@@ -1,6 +1,6 @@
 import { Component, PLATFORM_ID, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { CdkDragPreview, CdkDropList, DragDropModule } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragPreview, CdkDropList, DragDropModule } from '@angular/cdk/drag-drop';
 import { By } from '@angular/platform-browser';
 import { NeuDashboardGridComponent, NeuDashboardTileConfig } from './neu-dashboard-grid.component';
 
@@ -42,6 +42,59 @@ beforeEach(() =>
 );
 
 describe('NeuDashboardGridComponent', () => {
+  it('cancels the rendered CDK drag on Escape and lets the next drag propose one reorder', async () => {
+    const fixture = setup();
+    await fixture.whenStable();
+    const grid = fixture.debugElement.query(By.directive(CdkDropList));
+    const dropList = grid.injector.get<CdkDropList<readonly NeuDashboardTileConfig[]>>(CdkDropList);
+    const item = grid.query(By.directive(CdkDrag)).injector.get<CdkDrag<NeuDashboardTileConfig>>(CdkDrag);
+    const change = vi.fn();
+    fixture.componentInstance.orderChange.subscribe(change);
+    const pointer = new MouseEvent('mouseup');
+    const point = { x: 0, y: 0 };
+    const finish = () => {
+      dropList.dropped.emit({
+        previousIndex: 0, currentIndex: 2, item, container: dropList, previousContainer: dropList,
+        isPointerOverContainer: true, distance: point, dropPoint: point, event: pointer,
+      });
+      item.ended.emit({ source: item, distance: point, dropPoint: point, event: pointer });
+    };
+
+    item.started.emit({ source: item, event: new MouseEvent('mousedown') });
+    expect(document.body.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Tab', bubbles: true, cancelable: true,
+    }))).toBe(true);
+    expect(document.body.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Escape', bubbles: true, cancelable: true,
+    }))).toBe(false);
+    finish();
+    expect(change).not.toHaveBeenCalled();
+
+    expect(document.body.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Escape', bubbles: true, cancelable: true,
+    }))).toBe(true);
+    item.started.emit({ source: item, event: new MouseEvent('mousedown') });
+    finish();
+    expect(change).toHaveBeenCalledExactlyOnceWith([TILES[1], TILES[2], TILES[0]]);
+    expect([...fixture.nativeElement.querySelectorAll('.neu-dg__tile-title')]
+      .map((tile: HTMLElement) => tile.textContent)).toEqual(['A', 'B', 'C']);
+  });
+
+  it('proposes moving a tile forward in visual order with ArrowRight in RTL', async () => {
+    const fixture = setup();
+    fixture.nativeElement.style.direction = 'rtl';
+    await fixture.whenStable();
+    const change = vi.fn();
+    fixture.componentInstance.orderChange.subscribe(change);
+    const handle = fixture.nativeElement.querySelectorAll('.neu-dg__tile-handle')[1] as HTMLButtonElement;
+    handle.focus();
+    expect(handle.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'ArrowRight', bubbles: true, cancelable: true,
+    }))).toBe(false);
+    expect(change).toHaveBeenCalledExactlyOnceWith([TILES[1], TILES[0], TILES[2]]);
+    expect(document.activeElement).toBe(handle);
+  });
+
   it('should create', async () => {
     const f = setup();
     await f.whenStable();

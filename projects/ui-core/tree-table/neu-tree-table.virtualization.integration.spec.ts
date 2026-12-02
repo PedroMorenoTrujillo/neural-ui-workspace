@@ -287,6 +287,42 @@ describe('NeuTreeTable 2 fixed-height virtualization integration', () => {
     });
   });
 
+  it('keeps the same visible anchor when a filter removes earlier rows and resets after an empty result', async () => {
+    const fixture = TestBed.createComponent(VirtualHostComponent);
+    fixture.detectChanges();
+    await nextFrame();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const table = fixture.debugElement.query(By.directive(NeuTreeTableComponent))
+      .componentInstance as NeuTreeTableComponent<Row, number, 'name'>;
+    const host = fixture.componentInstance;
+    const native = fixture.nativeElement as HTMLElement;
+    const viewport = native.querySelector<HTMLElement>('.neu-tree-table2__viewport')!;
+    const search = async (value: string) => {
+      host.query.update(query => ({ ...query, search: value }));
+      fixture.detectChanges();
+      await fixture.whenStable();
+    };
+
+    table.scrollTo({ kind: 'node', key: 5000 });
+    fixture.detectChanges();
+    expect(viewport.scrollTop).toBe(100_000);
+    await search('Row 500');
+    expect(viewport.scrollTop).toBe(20);
+    expect(native.querySelector('[data-logical-index="1"]')?.getAttribute('data-node-key'))
+      .toBe('number:5000');
+    expect(host.ranges().at(-1)?.visible.start).toBe(1);
+
+    await search('no matching row');
+    expect(native.querySelectorAll('tr[data-node-key]')).toHaveLength(0);
+    expect(host.ranges().at(-1)?.visible).toEqual({ start: 0, end: 0 });
+    await search('Row 999');
+    expect(viewport.scrollTop).toBe(0);
+    expect(host.ranges().at(-1)?.visible.start).toBe(0);
+    expect(host.selection()).toEqual({ kind: 'keys', keys: [9_999] });
+    expect(host.requests()).toBe(0);
+  }, 15_000);
+
   it('coalesces repeated resize and scroll notifications and publishes only a changed range', async () => {
     const callbacks: ResizeObserverCallback[] = [];
     vi.stubGlobal('ResizeObserver', class {
