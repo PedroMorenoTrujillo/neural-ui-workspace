@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Optional measured row heights in VirtualList.
 - FilterBuilder and ImageCropper harnesses for consumer tests.
 - Weekly Scheduler series with time zones, omissions, and edits to a single appointment or the series.
+- Scheduler appointment templates can render different content and actions for each displayed date.
 
 ### Fixed
 

@@ -55,15 +55,19 @@
       <ul>
         @for (entry of day.events; track entry.key) {
           <li>
-            <strong>{{ entry.event.title }}</strong>
-            {{ entry.label }}
-            @if (entry.slot) {
-              <span>{{ labels.repeat }}</span>
-            }
-            @if (!readonly()) {
-              <button neu-button size="sm" variant="outline" type="button" [ariaLabel]="labels.edit + ' ' + entry.event.title" (click)="open(day.date, entry.event, $event.currentTarget, entry.slot)">
-                {{ labels.edit }}
-              </button>
+            @if (itemTemplate(); as item) {
+              <ng-container [ngTemplateOutlet]="item.templateRef" [ngTemplateOutletContext]="entry.context" />
+            } @else {
+              <strong>{{ entry.event.title }}</strong>
+              {{ entry.label }}
+              @if (entry.slot) {
+                <span>{{ labels.repeat }}</span>
+              }
+              @if (!readonly()) {
+                <button neu-button size="sm" variant="outline" type="button" [ariaLabel]="labels.edit + ' ' + entry.event.title" (click)="open(day.date, entry.event, $event.currentTarget, entry.slot)">
+                  {{ labels.edit }}
+                </button>
+              }
             }
           </li>
         }

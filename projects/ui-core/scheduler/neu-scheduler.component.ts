@@ -1,13 +1,17 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  contentChild,
+  Directive,
   inject,
   Injector,
   input,
   output,
   signal,
+  TemplateRef,
   viewChild,
   type ElementRef,
 } from '@angular/core';
@@ -35,6 +39,31 @@ export interface NeuSchedulerEvent {
   readonly start: number;
   /** UTC instant in milliseconds since the Unix epoch. End is exclusive. */
   readonly end: number;
+}
+
+/** Value exposed by `let-item` in the projected appointment template. */
+export interface NeuSchedulerItemContext {
+  readonly event: NeuSchedulerEvent;
+  /** Civil date of the rendered day in the Scheduler time zone. */
+  readonly date: string;
+  /** Localized time range for display. */
+  readonly timeLabel: string;
+  readonly seriesId: string | null;
+  /** Original recurrence date in the series time zone, when this is a recurring appointment. */
+  readonly occurrenceDate: string | null;
+  /** Pass the activating event to keep focus restoration on the custom action. */
+  readonly edit: ((event: Event) => void) | null;
+}
+
+@Directive({ selector: 'ng-template[neuSchedulerItem]', standalone: true })
+export class NeuSchedulerItemDirective {
+  readonly templateRef = inject<TemplateRef<{ readonly $implicit: NeuSchedulerItemContext }>>(TemplateRef);
+
+  static ngTemplateContextGuard(
+    _directive: NeuSchedulerItemDirective, context: unknown,
+  ): context is { readonly $implicit: NeuSchedulerItemContext } {
+    return true;
+  }
 }
 
 export type NeuSchedulerEventProposal =
@@ -74,7 +103,7 @@ const LABELS = {
 
 @Component({
   selector: 'neu-scheduler',
-  imports: [NeuButtonComponent, NeuDateInputComponent, NeuInputComponent, NeuNumberInputComponent, NeuSelectComponent],
+  imports: [NgTemplateOutlet, NeuButtonComponent, NeuDateInputComponent, NeuInputComponent, NeuNumberInputComponent, NeuSelectComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './neu-scheduler.component.html',
   styles: `
@@ -117,7 +146,8 @@ export class NeuSchedulerComponent {
   private readonly injector = inject(Injector);
   private readonly titleInput = viewChild(NeuInputComponent);
   private readonly previousButton = viewChild.required<ElementRef<HTMLButtonElement>>('previousButton');
-  private opener?: HTMLButtonElement;
+  protected readonly itemTemplate = contentChild(NeuSchedulerItemDirective);
+  private opener?: HTMLElement;
   protected readonly labels = /^es(?:-|$)/i.test(this.locale) ? LABELS.es : LABELS.en;
   protected readonly scopeOptions = [
     { value: 'occurrence', label: this.labels.occurrence },
@@ -170,6 +200,7 @@ export class NeuSchedulerComponent {
     const visibleDays = Array.from({ length: this.view() === 'day' ? 1 : 7 }, (_, index) =>
       addDays(anchor, index)).filter(civilDate);
     const lastDay = visibleDays.at(-1) ?? anchor;
+    const editable = !this.readonly();
     const events: { event: NeuSchedulerEvent; slot: SchedulerSeriesSlot | null }[] =
       this.events().map(event => ({ event, slot: null }));
     for (const series of this.series()) {
@@ -190,7 +221,17 @@ export class NeuSchedulerComponent {
     return visibleDays.map(date => ({
       date,
       label: dateLabel.format(Date.parse(date)),
-      events: entries.filter(entry => entry.first <= date && entry.final >= date),
+      events: entries.filter(entry => entry.first <= date && entry.final >= date).map(entry => ({
+        ...entry,
+        context: { $implicit: {
+          event: entry.event,
+          date,
+          timeLabel: entry.label,
+          seriesId: entry.slot?.series.id ?? null,
+          occurrenceDate: entry.slot?.date ?? null,
+          edit: editable ? (event: Event) => this.open(date, entry.event, event.currentTarget, entry.slot) : null,
+        } } satisfies { readonly $implicit: NeuSchedulerItemContext },
+      })),
     }));
   });
 
@@ -208,7 +249,7 @@ export class NeuSchedulerComponent {
     occurrence: SchedulerSeriesSlot | null = null,
   ): void {
     if (this.readonly()) return;
-    this.opener = opener as HTMLButtonElement;
+    this.opener = opener instanceof HTMLElement ? opener : undefined;
     this.startTextValid.set(true);
     this.durationTextValid.set(true);
     this.draft.set({

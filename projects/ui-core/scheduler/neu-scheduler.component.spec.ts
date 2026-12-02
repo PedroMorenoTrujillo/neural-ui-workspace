@@ -1,3 +1,4 @@
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NeuDateInputComponent } from '@neural-ui/core/date-input';
@@ -5,9 +6,31 @@ import { NEURAL_LOCALE } from '@neural-ui/core/foundation';
 import { NeuSelectComponent } from '@neural-ui/core/select';
 import {
   NeuSchedulerComponent,
+  NeuSchedulerItemDirective,
   type NeuSchedulerEventProposal,
 } from './neu-scheduler.component';
 import type { NeuSchedulerSeries, NeuSchedulerSeriesProposal } from './neu-scheduler-series';
+
+@Component({
+  imports: [NeuSchedulerComponent, NeuSchedulerItemDirective],
+  template: `
+    <neu-scheduler date="2026-03-28" timeZone="UTC" [series]="series" [readonly]="readonly()">
+      <ng-template neuSchedulerItem let-item>
+        <span>{{ item.date }} | {{ item.occurrenceDate }} | {{ item.seriesId }} | {{ item.event.title }}</span>
+        @if (item.edit; as edit) {
+          <button type="button" class="custom-edit" (click)="edit($event)">Change {{ item.event.title }}</button>
+        }
+      </ng-template>
+    </neu-scheduler>
+  `,
+})
+class SchedulerTemplateFixture {
+  readonly readonly = signal(false);
+  readonly series: readonly NeuSchedulerSeries[] = [{
+    id: 'overnight', title: 'Release window', timeZone: 'Europe/Madrid',
+    start: '2026-03-29T00:15', durationMinutes: 90,
+  }];
+}
 
 function create(date: string, timeZone: string) {
   const fixture = TestBed.createComponent(NeuSchedulerComponent);
@@ -38,6 +61,34 @@ function create(date: string, timeZone: string) {
 }
 
 describe('Scheduler agenda candidate', () => {
+  it('lets the application render each displayed day with the occurrence date and its own edit action', () => {
+    const fixture = TestBed.createComponent(SchedulerTemplateFixture);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const rows = [...element.querySelectorAll('li')];
+    expect(rows).toHaveLength(2);
+    expect(rows[0].textContent).toContain('2026-03-28 | 2026-03-29 | overnight | Release window');
+    expect(rows[1].textContent).toContain('2026-03-29 | 2026-03-29 | overnight | Release window');
+
+    const action = rows[0].querySelector<HTMLButtonElement>('.custom-edit')!;
+    action.focus();
+    action.click();
+    fixture.detectChanges();
+    const title = element.querySelector<HTMLInputElement>('form neu-input input')!;
+    expect(title.value).toBe('Release window');
+    expect(document.activeElement).toBe(title);
+    const close = [...element.querySelectorAll<HTMLButtonElement>('form button')]
+      .find(button => button.textContent?.trim() === 'Close editor')!;
+    close.click();
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(action);
+
+    fixture.componentInstance.readonly.set(true);
+    fixture.detectChanges();
+    expect(element.querySelector('.custom-edit')).toBeNull();
+    expect(element.querySelectorAll('li')).toHaveLength(2);
+  });
+
   it('proposes navigation and a new appointment without changing its inputs', () => {
     const { fixture, element, button, enter, proposals } = create('2026-11-02', 'Europe/Madrid');
     const dates: string[] = [];
