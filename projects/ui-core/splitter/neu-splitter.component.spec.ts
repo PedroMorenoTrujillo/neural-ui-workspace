@@ -42,6 +42,59 @@ beforeEach(() => TestBed.configureTestingModule({
 }).compileComponents());
 
 describe('NeuSplitterComponent controlled layout', () => {
+  it('ignores stray pointers and a temporarily collapsed layout, then releases a lost capture', () => {
+    const fixture = setup();
+    const separator = handle(fixture);
+    const resize = vi.fn();
+    fixture.componentInstance.sizesChange.subscribe(resize);
+    Object.defineProperty(fixture.nativeElement, 'offsetWidth', { configurable: true, value: 0 });
+
+    pointer(separator, 'pointerdown', 100);
+    pointer(separator, 'pointermove', 120, 0, 2);
+    pointer(separator, 'pointermove', 120);
+    expect(resize).not.toHaveBeenCalled();
+    pointer(separator, 'lostpointercapture', 120);
+    Object.defineProperty(fixture.nativeElement, 'offsetWidth', { configurable: true, value: 200 });
+    pointer(separator, 'pointermove', 140);
+    expect(resize).not.toHaveBeenCalled();
+    pointer(separator, 'pointerdown', 140);
+    pointer(separator, 'pointermove', 160);
+    expect(resize).toHaveBeenCalledWith([60, 40]);
+  });
+
+  it('ignores a keyboard resize when the adjacent minimums exceed available space', () => {
+    const fixture = setup([{ size: 50, min: 130 }, { size: 50, min: 130 }]);
+    const resize = vi.fn();
+    fixture.componentInstance.sizesChange.subscribe(resize);
+    key(handle(fixture), 'ArrowRight');
+    expect(resize).not.toHaveBeenCalled();
+    expect(handle(fixture).getAttribute('aria-valuenow')).toBe('50');
+  });
+
+  it('follows changes to the document language and falls back when it is cleared', async () => {
+    const html = document.documentElement;
+    const language = html.getAttribute('lang');
+    html.lang = 'es-ES';
+    const fixture = setup();
+    try {
+      expect(handle(fixture).getAttribute('aria-label')).toBe('Separador 1');
+      html.lang = 'en-US';
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(handle(fixture).getAttribute('aria-label')).toBe('Separator 1');
+      });
+      html.removeAttribute('lang');
+      await Promise.resolve();
+      await fixture.whenStable();
+      expect(handle(fixture).getAttribute('aria-label')).toBe('Separator 1');
+      pointer(handle(fixture), 'lostpointercapture', 0, 0, 2);
+    } finally {
+      fixture.destroy();
+      if (language === null) html.removeAttribute('lang');
+      else html.lang = language;
+    }
+  });
+
   it('keeps horizontal as default and renders percentages in pane order', () => {
     const f = setup([{ size: 30 }, { size: 70 }]);
     const panes = f.nativeElement.querySelectorAll('.neu-splitter__pane');

@@ -1,6 +1,7 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { NeuSelectComponent } from '@neural-ui/core/select';
 import { NeuDateInputComponent, civilDate } from '@neural-ui/core/date-input';
 import { vi } from 'vitest';
 import { NeuInlineEditorComponent } from './neu-inline-editor.component';
@@ -19,6 +20,31 @@ describe('NeuInlineEditorComponent N2-009', () => {
       providers: [provideZonelessChangeDetection()],
     }).compileComponents(),
   );
+
+  it('keeps picker values in the draft and commits only through the edit action', async () => {
+    const options = [{ value: 'ES', label: 'Spain' }, { value: 'GB', label: 'United Kingdom' }];
+    const fixture = await setup({ type: 'select', value: 'ES', options });
+    const editor = fixture.componentInstance;
+    const saved = vi.fn();
+    editor.valueCommitted.subscribe(saved);
+    editor.beginEdit();
+    await detectStableChanges(fixture);
+    const selectHost = fixture.debugElement.query(By.directive(NeuSelectComponent));
+    const select = selectHost.componentInstance as NeuSelectComponent;
+    select.open();
+    await fixture.whenStable();
+    select.selectOption(options[1]);
+    await fixture.whenStable();
+    expect(editor.editing()).toBe(true);
+    expect(editor.draft()).toBe('GB');
+    expect(saved).not.toHaveBeenCalled();
+
+    selectHost.nativeElement.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Enter', cancelable: true, bubbles: true,
+    }));
+    await fixture.whenStable();
+    expect(saved).toHaveBeenCalledExactlyOnceWith({ previousValue: 'ES', value: 'GB' });
+  });
 
   it('discards a draft silently when its owning form resets the editor', async () => {
     const fixture = await setup({ value: 'Atlas' });
@@ -82,6 +108,27 @@ describe('NeuInlineEditorComponent N2-009', () => {
     expect(date.value()).toBeNull();
     fixture.componentInstance.cancel();
     expect(fixture.componentInstance.value()).toBeNull();
+  });
+
+  it('keeps the edit session after closing the calendar and cancels with a subsequent Escape', async () => {
+    const dateValue = civilDate('2026-12-02');
+    const fixture = await setup({ type: 'date', value: dateValue });
+    const component = fixture.componentInstance;
+    component.beginEdit();
+    await fixture.whenStable();
+    const dateHost = fixture.debugElement.query(By.directive(NeuDateInputComponent));
+    const control = dateHost.componentInstance as NeuDateInputComponent;
+    control.open();
+    await fixture.whenStable();
+    expect(control.isOpen()).toBe(true);
+    control.close(true);
+    await fixture.whenStable();
+    expect(component.editing()).toBe(true);
+    const input = dateHost.nativeElement.querySelector('input') as HTMLInputElement;
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await fixture.whenStable();
+    expect(component.editing()).toBe(false);
+    expect(component.value()).toBe(dateValue);
   });
 
   it('does not restore display focus over a deliberate move before the next render', async () => {

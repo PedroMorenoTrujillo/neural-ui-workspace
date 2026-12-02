@@ -62,6 +62,77 @@ describe('NeuRichTextEditorComponent N2-009', () => {
     expect(changes).not.toHaveBeenCalled();
   });
 
+  it('renders the sanitized preview and resets an unfinished focus visit without committing', async () => {
+    const fixture = await setup({
+      showPreview: true,
+      value: '<p onclick="ignored()">Applied text</p>',
+    });
+    const root: HTMLElement = fixture.nativeElement;
+    const component = fixture.componentInstance;
+    const committed = vi.fn();
+    component.valueCommitted.subscribe(committed);
+    const editor = root.querySelector<HTMLElement>('.neu-rich-text-editor__surface')!;
+    const preview = root.querySelector('.neu-rich-text-editor__preview-content')!;
+    expect(preview.innerHTML).toBe('<p>Applied text</p>');
+    editor.focus();
+    editor.innerHTML = '<p>Unsubmitted DOM change</p>';
+    component.reset();
+    expect(editor.innerHTML).toBe('<p>Applied text</p>');
+    editor.blur();
+    await fixture.whenStable();
+    expect(committed).not.toHaveBeenCalled();
+    expect(component.value()).toContain('Applied text');
+  });
+
+  it('ignores a paste event sent to a disabled editor', async () => {
+    const fixture = await setup({ disabled: true, value: '<p>Read only</p>' });
+    const event = clipboard({ 'text/plain': 'New text' });
+    fixture.componentInstance.handlePaste(event);
+    expect(event.preventDefault).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.value()).toBe('<p>Read only</p>');
+    expect(document.execCommand).not.toHaveBeenCalled();
+  });
+
+  it('does not report a focus visit from a disabled contenteditable surface', async () => {
+    const fixture = await setup({ disabled: true });
+    const root: HTMLElement = fixture.nativeElement;
+    const committed = vi.fn();
+    fixture.componentInstance.valueCommitted.subscribe(committed);
+    const surface = root.querySelector('.neu-rich-text-editor__surface')!;
+    surface.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    fixture.componentRef.setInput('value', '<p>Applied</p>');
+    await fixture.whenStable();
+    surface.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    await fixture.whenStable();
+    expect(committed).not.toHaveBeenCalled();
+  });
+
+  it('preserves the editing visit if focus returns to its toolbar before focusout settles', async () => {
+    const fixture = await setup({ value: '<p>Initial</p>' });
+    const committed = vi.fn();
+    fixture.componentInstance.valueCommitted.subscribe(committed);
+    const root: HTMLElement = fixture.nativeElement;
+    const surface = root.querySelector<HTMLElement>('.neu-rich-text-editor__surface')!;
+    const toolbarButton = root.querySelector<HTMLButtonElement>('[role="toolbar"] button')!;
+    surface.focus();
+    surface.innerHTML = '<p>Edited</p>';
+    surface.dispatchEvent(new Event('input', { bubbles: true }));
+    surface.blur();
+    toolbarButton.focus();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(toolbarButton);
+    expect(committed).not.toHaveBeenCalled();
+  });
+
+  it('safely resets before the editor view is mounted', async () => {
+    const fixture = TestBed.createComponent(NeuRichTextEditorComponent);
+    fixture.componentRef.setInput('value', '<p>New presentation</p>');
+    expect(() => fixture.componentInstance.reset()).not.toThrow();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('.neu-rich-text-editor__surface').innerHTML)
+      .toBe('<p>New presentation</p>');
+  });
+
   it('preserves safe attribute semantics across sanitization', () => {
     const input = '<a href="https://example.test/?a=1&amp;b=2"\n   title="A &amp; B">link</a>';
     const once = sanitizeRichTextHtml(input);
@@ -319,6 +390,44 @@ describe('NeuRichTextEditorComponent N2-009', () => {
     fixture.destroy();
     expect(abort).toHaveBeenCalledTimes(1);
     expect(fixture.componentInstance['activeReaders'].size).toBe(0);
+  });
+
+  it('aborts a pending pasted image when a new owner value is rendered', async () => {
+    const fixture = await setup({ value: '<p>Initial</p>' });
+    const started: FileReader[] = [];
+    const pending = vi.spyOn(window.FileReader.prototype, 'readAsDataURL').mockImplementation(function (this: FileReader) {
+      started.push(this);
+      Object.defineProperty(this, 'readyState', { value: FileReader.LOADING });
+    });
+    const abort = vi.spyOn(window.FileReader.prototype, 'abort').mockImplementation(() => {});
+    try {
+      fixture.componentInstance.handlePaste(clipboard({}, [new File(['image'], 'photo.png', { type: 'image/png' })]));
+      expect(started).toHaveLength(1);
+      fixture.componentRef.setInput('value', '<p>Updated outside the editor</p>');
+      await fixture.whenStable();
+      expect(abort).toHaveBeenCalledOnce();
+      expect(started[0].onload).toBeNull();
+      expect(fixture.nativeElement.querySelector('.neu-rich-text-editor__surface').innerHTML)
+        .toBe('<p>Updated outside the editor</p>');
+    } finally { pending.mockRestore(); abort.mockRestore(); }
+  });
+
+  it('ignores a file completion without a result after the owner has written a new value', async () => {
+    const fixture = await setup({ value: '<p>Initial</p>' });
+    const readers: FileReader[] = [];
+    const pending = vi.spyOn(window.FileReader.prototype, 'readAsDataURL').mockImplementation(function (this: FileReader) {
+      readers.push(this);
+    });
+    try {
+      fixture.componentInstance.handlePaste(clipboard({}, [new File(['image'], 'photo.png', { type: 'image/png' })]));
+      expect(readers).toHaveLength(1);
+      fixture.componentRef.setInput('value', '<p>New text</p>');
+      const reader = readers[0];
+      reader.onload?.call(reader, new ProgressEvent('load') as ProgressEvent<FileReader>);
+      await fixture.whenStable();
+      expect(fixture.componentInstance.value()).toBe('<p>New text</p>');
+      expect(document.execCommand).not.toHaveBeenCalled();
+    } finally { pending.mockRestore(); }
   });
 
   it('uses the URL as link text when no separate label is entered', async () => {

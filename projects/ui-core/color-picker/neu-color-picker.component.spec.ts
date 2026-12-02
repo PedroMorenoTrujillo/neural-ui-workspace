@@ -1,5 +1,6 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { NEURAL_LOCALE, NEU_OVERLAY_DISMISS_GUARD } from '@neural-ui/core/foundation';
 import { vi } from 'vitest';
 import { NeuColorPickerComponent } from './neu-color-picker.component';
 
@@ -67,6 +68,165 @@ describe('NeuColorPickerComponent N2-009', () => {
     disabledFixture.componentInstance['_toggle']();
     expect(disabledFixture.componentInstance['_isOpen']()).toBe(false);
   });
+
+  it('renders the OKLCH channels and resets an unfinished text edit', async () => {
+    const fixture = await openPanel(setup({ mode: 'oklch', value: '#4488cc', showAlpha: false, showChannels: true }));
+    const component = fixture.componentInstance;
+    const panel = document.querySelector<HTMLElement>('.neu-cp__panel')!;
+    const channels = [...panel.querySelectorAll<HTMLInputElement>('.neu-cp__channel input')];
+    expect(channels.map(channel => channel.getAttribute('aria-label')))
+      .toEqual(['Perceptual lightness', 'Chroma', 'Hue']);
+    expect(Number(channels[0].value)).toBeGreaterThan(0);
+    expect(Number(channels[0].value)).toBeLessThan(1);
+    const committed = vi.fn();
+    component.valueCommitted.subscribe(committed);
+    const text = panel.querySelector<HTMLInputElement>('.neu-cp__text-input')!;
+    text.focus();
+    text.value = 'oklch(';
+    text.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    text.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(text.getAttribute('aria-invalid')).toBe('true');
+    component.reset();
+    await fixture.whenStable();
+    expect(component['_isOpen']()).toBe(false);
+    expect(component.value()).toBe('#4488cc');
+    expect(committed).not.toHaveBeenCalled();
+    await openPanel(fixture);
+    expect(document.querySelector('.neu-cp__panel .neu-cp__text-input')
+      ?.getAttribute('aria-invalid')).toBeNull();
+  });
+
+  it('routes a click on the real backdrop through the outside-dismissal policy', async () => {
+    const guard = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);
+    TestBed.overrideProvider(NEU_OVERLAY_DISMISS_GUARD, { useValue: guard });
+    const fixture = await openPanel();
+    const closed = vi.fn();
+    fixture.componentInstance.closed.subscribe(closed);
+    const backdrop = document.querySelector<HTMLElement>('.cdk-overlay-backdrop')!;
+    backdrop.click();
+    await fixture.whenStable();
+    expect(guard).toHaveBeenLastCalledWith(expect.objectContaining({
+      source: 'color-picker', reason: 'outside-pointer',
+    }));
+    expect(closed).not.toHaveBeenCalled();
+    expect(document.querySelector('.neu-cp__panel')).not.toBeNull();
+    backdrop.click();
+    await fixture.whenStable();
+    expect(closed).toHaveBeenCalledOnce();
+    expect(fixture.componentInstance['_isOpen']()).toBe(false);
+  });
+
+  it('treats the trigger and panel as one focus boundary in the Spanish picker', async () => {
+    TestBed.overrideProvider(NEURAL_LOCALE, { useValue: 'es-ES' });
+    const fixture = setup({ value: '' });
+    const component = fixture.componentInstance;
+    const touch = vi.fn();
+    const committed = vi.fn();
+    component.touch.subscribe(touch);
+    component.valueCommitted.subscribe(committed);
+    const trigger = (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('.neu-cp__trigger')!;
+    expect(trigger.getAttribute('aria-label')).toBe('Color: sin seleccionar');
+    expect(trigger.querySelector('.neu-cp__hex-label')?.textContent?.trim()).toBe('');
+    trigger.focus();
+    trigger.click();
+    await fixture.whenStable();
+    const panel = document.getElementById(trigger.getAttribute('aria-controls')!)!;
+    expect(panel.getAttribute('aria-label')).toBe('Selector de color');
+    const area = panel.querySelector<HTMLElement>('.neu-cp__canvas-wrap')!;
+    const hue = panel.querySelector<HTMLInputElement>('.neu-cp__hue-slider')!;
+    expect(document.activeElement).toBe(area);
+    expect(hue.getAttribute('aria-label')).toBe('Tono');
+    hue.focus();
+    await fixture.whenStable();
+    expect(touch).not.toHaveBeenCalled();
+    hue.value = '120';
+    hue.dispatchEvent(new Event('input', { bubbles: true }));
+    hue.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(committed).toHaveBeenCalledExactlyOnceWith(component.value());
+    const text = panel.querySelector<HTMLInputElement>('.neu-cp__text-input')!;
+    text.focus();
+    text.value = 'invalid-color';
+    text.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(panel.querySelector('[role="status"]')?.textContent)
+      .toContain('Color inválido');
+    trigger.click();
+    await fixture.whenStable();
+    expect(document.getElementById(panel.id)).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    trigger.blur();
+    await fixture.whenStable();
+    expect(touch).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    { channel: 'hue', first: '10', stale: '20' },
+    { channel: 'alpha', first: '0.5', stale: '0.75' },
+  ])('discards an old $channel event when a parent replaces the color mid-gesture', async ({
+    channel, first, stale,
+  }) => {
+    const fixture = await openPanel(setup({ value: '#336699', showAlpha: true }));
+    const component = fixture.componentInstance;
+    const control = document.querySelector<HTMLInputElement>(`.neu-cp__${channel}-slider`)!;
+    const committed = vi.fn();
+    component.valueCommitted.subscribe(committed);
+
+    control.value = first;
+    control.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(component.value()).not.toBe('#336699');
+    expect(committed).not.toHaveBeenCalled();
+
+    fixture.componentRef.setInput('value', '#447744');
+    await fixture.whenStable();
+    control.value = stale;
+    control.dispatchEvent(new Event('input', { bubbles: true }));
+    control.dispatchEvent(new Event('change', { bubbles: true }));
+    await fixture.whenStable();
+    expect(component.value()).toBe('#447744');
+    expect(committed).not.toHaveBeenCalled();
+  });
+
+  it('preserves a parent color over a stale text draft and accepts the next native edit', async () => {
+    const fixture = await openPanel(setup({ value: '#336699' }));
+    const component = fixture.componentInstance;
+    const text = document.querySelector<HTMLInputElement>('.neu-cp__text-input')!;
+    const committed = vi.fn();
+    component.valueCommitted.subscribe(committed);
+
+    text.focus();
+    fixture.componentRef.setInput('value', '#447744');
+    await fixture.whenStable();
+    text.value = '#ee0000';
+    text.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(component.value()).toBe('#447744');
+    expect(committed).not.toHaveBeenCalled();
+
+    text.value = '#0000ee';
+    text.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(component.value()).toBe('#0000ee');
+  });
+
+  it.each(['before', 'after'] as const)(
+    'keeps focus on an external control when it is focused %s the backdrop dismisses',
+    async (timing) => {
+      const fixture = await openPanel();
+      const outside = document.createElement('button');
+      document.body.append(outside);
+      try {
+        expect(document.activeElement).toBe(document.querySelector('.neu-cp__canvas-wrap'));
+        if (timing === 'before') outside.focus();
+        document.querySelector<HTMLElement>('.cdk-overlay-backdrop')!.click();
+        if (timing === 'after') outside.focus();
+        await fixture.whenStable();
+        expect(document.querySelector('.neu-cp__panel')).toBeNull();
+        expect(document.activeElement).toBe(outside);
+      } finally {
+        outside.remove();
+      }
+    },
+  );
 
   it('emits overlay lifecycle exactly once per attach and detach', () => {
     const fixture = setup();
@@ -606,6 +766,6 @@ describe('NeuColorPickerComponent N2-009', () => {
     await component._sampleScreenColor();
     fixture.detectChanges();
     expect(component._sampleError()).toBe(true);
-    expect(fixture.nativeElement.textContent + document.body.textContent).toContain('Screen sampling is unavailable');
+    expect(fixture.nativeElement.textContent + document.body.textContent).toContain('Sampling unavailable');
   });
 });

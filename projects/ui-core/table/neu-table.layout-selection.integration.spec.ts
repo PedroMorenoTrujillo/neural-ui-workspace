@@ -307,6 +307,35 @@ describe('NeuTable 2 controlled layout and selection integration', () => {
     expect(host.requestEvents).toBe(0);
   });
 
+  it('derives pinned offsets from missing widths and commits one LTR pointer resize', async () => {
+    const fixture = TestBed.createComponent(LayoutSelectionHostComponent);
+    const host = fixture.componentInstance;
+    host.acceptLayout = true;
+    host.layout.set({ ...emptyLayout, pinnedStart: ['id', 'name', 'score'] });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const native = fixture.nativeElement as HTMLElement;
+    const score = native.querySelector<HTMLElement>('th[data-column-id="score"]')!;
+    expect(score.style.insetInlineStart).toBe('calc(40px)');
+
+    score.dispatchEvent(new Event('drop', { bubbles: true, cancelable: true }));
+    expect(host.layoutEvents).toBe(0);
+    const resize = native.querySelector<HTMLButtonElement>('button[aria-label="Resize ID"]')!;
+    const header = resize.closest('th')!;
+    vi.spyOn(header, 'getBoundingClientRect').mockReturnValue({ width: 80 } as DOMRect);
+    resize.setPointerCapture = vi.fn();
+    const pointerDown = new MouseEvent('pointerdown', { bubbles: true, clientX: 0 });
+    Object.defineProperty(pointerDown, 'pointerId', { value: 1 });
+    resize.dispatchEvent(pointerDown);
+    resize.dispatchEvent(new MouseEvent('pointermove', { bubbles: true, clientX: 20 }));
+    resize.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, clientX: 20 }));
+    await fixture.whenStable();
+    expect(host.layoutEvents).toBe(1);
+    expect(host.layout().widths['id']).toBe('100px');
+    expect(score.style.insetInlineStart).toBe('calc(100px)');
+    expect(host.queryEvents).toBe(0);
+  });
+
   it('preserves selection across reconstructed data/columns and layout/query replacements', async () => {
     const fixture = TestBed.createComponent(LayoutSelectionHostComponent);
     const host = fixture.componentInstance;

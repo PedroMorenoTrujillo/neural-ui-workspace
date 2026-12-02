@@ -55,7 +55,6 @@
     --_nb-fg: var(--neu-button-foreground, var(--neu-primary-solid-fg, var(--neu-primary-fg)));
     --_nb-border: var(--neu-button-border, var(--neu-primary-solid, var(--neu-primary-dark, var(--neu-primary))));
     --_nb-hover: var(--neu-button-background-hover, var(--neu-primary-solid-hover, var(--neu-primary-dark)));
-    --_nb-hover-border: var(--_nb-hover);
     --_nb-text: var(--neu-primary-dark, var(--neu-primary));
     --_nb-surface: var(--neu-primary-50);
 
@@ -69,7 +68,6 @@
     --_nb-fg: var(--neu-surface);
     --_nb-border: var(--neu-text);
     --_nb-hover: color-mix(in srgb, var(--neu-text) 84%, black 16%);
-    --_nb-hover-border: var(--_nb-hover);
     --_nb-text: var(--neu-text);
     --_nb-surface: var(--neu-surface-2);
   }
@@ -79,7 +77,6 @@
     --_nb-fg: var(--neu-primary-fg);
     --_nb-border: var(--neu-error);
     --_nb-hover: color-mix(in srgb, var(--neu-error) 82%, #000000 18%);
-    --_nb-hover-border: var(--_nb-hover);
     --_nb-text: var(--neu-error-text, var(--neu-error));
     --_nb-surface: var(--neu-error-bg);
   }
@@ -113,7 +110,7 @@
 
     &:hover:not(:disabled):not(.neu-button--disabled) {
       background: var(--_nb-hover);
-      border-color: var(--_nb-hover-border);
+      border-color: var(--_nb-hover-border, var(--_nb-hover));
     }
   }
 
@@ -167,25 +164,18 @@
   // ---- Solo icono (cuadrado) / Icon only (square) ----
   &--icon-only {
     gap: 0;
-    align-items: center;
-    justify-content: center;
-    aspect-ratio: 1 / 1;
-    line-height: 1;
+    inline-size: var(--_nb-icon-box);
+    block-size: var(--_nb-icon-box);
+    padding: 0;
 
     &.neu-button--sm {
-      width: 30px;
-      height: 30px;
-      padding: 0;
+      --_nb-icon-box: 30px;
     }
     &.neu-button--md {
-      width: 38px;
-      height: 38px;
-      padding: 0;
+      --_nb-icon-box: 38px;
     }
     &.neu-button--lg {
-      width: 46px;
-      height: 46px;
-      padding: 0;
+      --_nb-icon-box: 46px;
     }
 
     neural-icon {

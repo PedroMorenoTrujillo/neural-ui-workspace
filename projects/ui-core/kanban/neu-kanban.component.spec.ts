@@ -403,6 +403,21 @@ describe('NeuKanbanComponent controlled board', () => {
     expect(board.canMove('b', 'right')).toBe(false);
   });
 
+  it('keeps disabled cards inert when their surface receives a click and blocks invalid drops', () => {
+    const { fixture, proposals } = setup();
+    const root: HTMLElement = fixture.nativeElement;
+    card(root, 'b').click();
+    fixture.detectChanges();
+    expect(card(root, 'b').getAttribute('aria-expanded')).toBe('false');
+    card(root, 'a').click();
+    fixture.detectChanges();
+    expect(card(root, 'a').getAttribute('aria-expanded')).toBe('true');
+    const board = fixture.componentInstance;
+    expect(board['canMove']('a', 'left')).toBe(false);
+    board['moveByAction']('a', 'left');
+    expect(proposals).toEqual([]);
+  });
+
   it('toggles the same move menu closed and ignores unrelated menu keys', () => {
     const { fixture } = setup();
     const board = fixture.componentInstance as any;

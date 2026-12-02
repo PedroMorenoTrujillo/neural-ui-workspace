@@ -154,6 +154,21 @@ describe('NeuTable public filter and paginator templates', () => {
     return { fixture, host, element, renderer, click };
   }
 
+  it('announces applied ascending and descending sort changes without emitting a proposal', async () => {
+    const { fixture, host, element } = await setup();
+    host.columns = [{ ...host.columns[0], sort: { field: 'name' } }];
+    const status = element.querySelector<HTMLElement>('[role="status"][aria-live="polite"]')!;
+    expect(status.textContent).toContain('none');
+    for (const [direction, wording] of [['asc', 'ascending'], ['desc', 'descending']] as const) {
+      host.query.update(query => ({ ...query, sort: [{ field: 'name', direction }] }));
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(status.textContent).toContain(`name ${wording}`);
+      expect(element.querySelector('th[data-column-id="name"]')?.getAttribute('aria-sort')).toBe(wording);
+    }
+    expect(host.proposals).toEqual([]);
+  });
+
   it('replaces default controls, exposes typed state and never applies rejected proposals', async () => {
     const { host, element, renderer, click } = await setup();
     expect(element.querySelector('[aria-label="Next page"]')).toBeNull();

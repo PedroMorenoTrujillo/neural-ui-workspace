@@ -1,11 +1,29 @@
 import { vi } from 'vitest';
 import { DOCUMENT } from '@angular/common';
+import { PLATFORM_ID } from '@angular/core';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { TestBed } from '@angular/core/testing';
 import { NEURAL_LOCALE } from '@neural-ui/core/foundation';
 import { NeuTourComponent } from './neu-tour.component';
 
 describe('NeuTourComponent', () => {
+  it('does not open a client-only tour during server rendering', async () => {
+    TestBed.overrideProvider(PLATFORM_ID, { useValue: 'server' });
+    const target = document.createElement('button');
+    target.id = 'tour-server-target';
+    const scroll = vi.fn();
+    target.scrollIntoView = scroll;
+    document.body.append(target);
+    try {
+      const fixture = TestBed.createComponent(NeuTourComponent);
+      fixture.componentRef.setInput('open', true);
+      fixture.componentRef.setInput('steps', [{ title: 'Target', description: 'Test', targetId: target.id }]);
+      await fixture.whenStable();
+      expect(document.querySelector('.neu-tour__marker')).toBeNull();
+      expect(scroll).not.toHaveBeenCalled();
+    } finally { target.remove(); }
+  });
+
   it('lets a keyboard-activated Skip propose dismissal without changing the owner state', async () => {
     const fixture = TestBed.createComponent(NeuTourComponent);
     const overlay = TestBed.inject(OverlayContainer).getContainerElement();
@@ -62,6 +80,8 @@ describe('NeuTourComponent', () => {
       expect(indexes).toEqual([1]);
       expect(fixture.componentInstance.index()).toBe(0);
 
+      dialog?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+      expect(dismissed).toEqual([]);
       dialog?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       expect(dismissed).toEqual([true]);
       expect(fixture.componentInstance.open()).toBe(true);
@@ -196,6 +216,7 @@ describe('NeuTourComponent target resizing', () => {
       expect(disconnect.mock.calls.length).toBeGreaterThan(beforeClose);
     } finally {
       fixture.destroy();
+      expect(() => resized?.()).not.toThrow();
       target.remove();
       document.defaultView!.ResizeObserver = original;
     }

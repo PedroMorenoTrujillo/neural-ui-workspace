@@ -26,7 +26,7 @@ const ITEMS = [
 @Component({
   standalone: true,
   imports: [NeuGalleryComponent, NeuGalleryItemDirective, NeuGalleryCaptionDirective],
-  template: `<neu-gallery [items]="items"
+  template: `<neu-gallery [items]="items" [previewEnabled]="previewEnabled"
     ><ng-template neuGalleryItem let-item let-index="index"
       ><span class="custom-item">{{ index }} {{ item.alt }}</span></ng-template
     ><ng-template neuGalleryCaption let-item
@@ -36,6 +36,7 @@ const ITEMS = [
 })
 class GalleryTemplateHost {
   readonly items = ITEMS;
+  previewEnabled = true;
 }
 
 describe('NeuGalleryComponent', () => {
@@ -47,6 +48,29 @@ describe('NeuGalleryComponent', () => {
       ],
     }).compileComponents(),
   );
+
+  it('keeps projected content when preview is disabled and reports a static image failure', () => {
+    const projected = TestBed.createComponent(GalleryTemplateHost);
+    projected.componentInstance.previewEnabled = false;
+    projected.detectChanges();
+    const host: HTMLElement = projected.nativeElement;
+    expect(host.querySelector('.neu-gallery__preview--static .custom-item')?.textContent).toContain('A');
+    expect(host.querySelector('button.neu-gallery__preview')).toBeNull();
+    projected.destroy();
+
+    const fixture = TestBed.createComponent(NeuGalleryComponent);
+    fixture.componentRef.setInput('items', ITEMS);
+    fixture.componentRef.setInput('previewEnabled', false);
+    fixture.componentRef.setInput('activeIndex', Number.NaN);
+    const errors = vi.fn();
+    fixture.componentInstance.imageError.subscribe(errors);
+    fixture.detectChanges();
+    const html: HTMLElement = fixture.nativeElement;
+    html.querySelector('.neu-gallery__preview--static img')!.dispatchEvent(new Event('error'));
+    expect(errors).toHaveBeenCalledExactlyOnceWith({ item: ITEMS[0], index: 0 });
+    expect(fixture.componentInstance.zoomLevel()).toBe(1);
+    expect(fixture.componentInstance.transform()).toBe('');
+  });
 
   it('ignores cancelled and short swipes, then navigates in both directions', () => {
     const fixture = TestBed.createComponent(NeuGalleryComponent);

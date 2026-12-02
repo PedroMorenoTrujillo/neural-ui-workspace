@@ -550,6 +550,19 @@ describe('NeuTable H editing, expansion and grouping integration', () => {
     expect(native.querySelectorAll('.neu-table2__group-row')).toHaveLength(2);
   });
 
+  it('keeps group headers spanning the full table when row edit controls add a column', async () => {
+    const fixture = TestBed.createComponent(InteractionHostComponent);
+    const host = fixture.componentInstance;
+    host.editingOptions.set({ mode: 'row', activation: 'click', commitOnBlur: false });
+    host.grouping.set({ by: ['team'], expandedGroupIds: [] });
+    await render(fixture);
+    const native = fixture.nativeElement as HTMLElement;
+    const group = native.querySelector<HTMLTableCellElement>('th[scope="rowgroup"]')!;
+    const columns = native.querySelectorAll('thead th').length;
+    expect(columns).toBe(host.columns().length + 2);
+    expect(group.colSpan).toBe(columns);
+  });
+
   it('renders projected header, column footer and summary slots together', async () => {
     await TestBed.configureTestingModule({ imports: [TableSlotsHostComponent] }).compileComponents();
     const fixture = TestBed.createComponent(TableSlotsHostComponent);

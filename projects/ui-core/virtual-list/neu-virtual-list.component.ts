@@ -75,9 +75,13 @@ export class NeuVirtualListComponent<T, K extends NeuVirtualListKey = string> {
   /** Intersecting viewport range; [start, end), excluding overscan. */
   readonly rangeChange = output<NeuVirtualListRange>();
 
+  /* v8 ignore start -- Angular generates the viewQuery factory; viewport measurement is tested. */
   private readonly viewport = viewChild.required<ElementRef<HTMLElement>>('viewport');
+  /* v8 ignore stop */
   private readonly rows = viewChildren<ElementRef<HTMLElement>>('measuredRow');
+  /* v8 ignore start -- Angular generates the contentQueries factory; item projection is tested. */
   protected readonly itemTemplate = contentChild(NeuVirtualItemDirective<T, K>);
+  /* v8 ignore stop */
   private readonly destroyRef = inject(DestroyRef);
   private readonly scrollTop = signal(0);
   private readonly measuredHeight = signal<number | null>(null);

@@ -176,6 +176,30 @@ describe('NeuFilterBuilderComponent', () => {
     expect(host.querySelector('input')).toBeNull();
   });
 
+  it('keeps sibling conditions when editing a nested group and ignores a stale readonly edit', () => {
+    const leaf = { kind: 'condition', field: 'priority', rule: 'equals', value: 3 } as const;
+    const { fixture, host, click } = create({
+      kind: 'group', operator: 'and',
+      children: [leaf, { kind: 'group', operator: 'or', children: [leaf] }],
+    });
+    const proposals = vi.fn();
+    fixture.componentInstance.valueChange.subscribe(proposals);
+    const nested = host.querySelector('fieldset fieldset') as HTMLElement;
+    const input = nested.querySelector('input')!;
+    input.value = '7';
+    input.dispatchEvent(new Event('input'));
+    click('Apply filters');
+    expect(proposals).toHaveBeenCalledExactlyOnceWith({
+      kind: 'group', operator: 'and',
+      children: [leaf, { kind: 'group', operator: 'or', children: [{ ...leaf, value: 7 }] }],
+    });
+    fixture.componentRef.setInput('readonly', true);
+    fixture.componentInstance['editorContext']([1], 0, leaf).setValue(99);
+    fixture.detectChanges();
+    expect(proposals).toHaveBeenCalledOnce();
+    expect(nested.querySelector('input')?.disabled).toBe(true);
+  });
+
   it('localizes Spanish controls and prunes empty nested groups without dropping conditions', () => {
     TestBed.configureTestingModule({ providers: [{ provide: NEURAL_LOCALE, useValue: 'es-ES' }] });
     const { fixture, host, click } = create({
@@ -193,6 +217,25 @@ describe('NeuFilterBuilderComponent', () => {
         { kind: 'condition', field: 'priority', rule: 'equals', value: 5 },
       ],
     }]);
+  });
+
+  it('shows the Spanish range hint and rejects an edit retained from a removed group', async () => {
+    TestBed.configureTestingModule({ providers: [{ provide: NEURAL_LOCALE, useValue: 'es-ES' }] });
+    const leaf = { kind: 'condition', field: 'priority', rule: 'between', value: [2, 5] } as const;
+    const { fixture, host, click } = create({
+      kind: 'group', operator: 'and',
+      children: [{ kind: 'group', operator: 'or', children: [leaf] }],
+    });
+    expect(host.textContent).toContain('Dos límites separados por coma');
+    const storedEditor = fixture.componentInstance['editorContext']([0], 0, leaf);
+    fixture.componentRef.setInput('value', null);
+    await fixture.whenStable();
+    storedEditor.setValue([7, 9]);
+    const proposals = vi.fn();
+    fixture.componentInstance.valueChange.subscribe(proposals);
+    click('Aplicar filtros');
+    expect(proposals).toHaveBeenCalledExactlyOnceWith(null);
+    expect(host.querySelector('fieldset fieldset')).toBeNull();
   });
 
   it('lets a saved filter recover after its field is removed from the schema', async () => {

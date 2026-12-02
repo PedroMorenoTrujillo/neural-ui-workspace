@@ -42,7 +42,9 @@ export class NeuMentionComponent implements FormValueControl<string> {
   readonly suggestionSelected = output<NeuMentionSuggestion>();
   readonly touch = output<void>();
 
+  /* v8 ignore start -- Angular maps its generated view query to this declaration. */
   private readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
+  /* v8 ignore stop */
   private readonly token = signal<ReturnType<typeof mentionToken>>(null);
   private readonly activeIndex = signal(0);
   private dismissedToken: ReturnType<typeof mentionToken> = null;

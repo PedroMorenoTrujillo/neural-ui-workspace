@@ -1,10 +1,23 @@
-import { provideZonelessChangeDetection } from '@angular/core';
+import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NeuTieredLevelComponent, type NeuTieredOwner } from './neu-tiered-level.component';
-import type { NeuMenuItem } from '@neural-ui/core/menu-shared';
+import { NeuMenuItemDirective, type NeuMenuItem } from '@neural-ui/core/menu-shared';
+import { NeuTieredMenuComponent } from './neu-tiered-menu.component';
 
 const leaf: NeuMenuItem = { key: 'leaf', label: 'Leaf', shortcut: '⌘L' };
 const branch: NeuMenuItem = { key: 'branch', label: 'Branch', children: [leaf] };
+
+@Component({
+  imports: [NeuTieredMenuComponent, NeuMenuItemDirective],
+  template: `
+    <neu-tiered-menu [items]="items">
+      <ng-template neuMenuItem let-item><span class="custom-menu-label">{{ item.label }}</span></ng-template>
+    </neu-tiered-menu>
+  `,
+})
+class CustomMenu {
+  readonly items = [branch, leaf];
+}
 
 function create(items: readonly NeuMenuItem[] = [branch, leaf]) {
   let direction: 'ltr' | 'rtl' = 'ltr';
@@ -29,6 +42,70 @@ function create(items: readonly NeuMenuItem[] = [branch, leaf]) {
 
 describe('tiered menu level branch behavior', () => {
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }));
+
+  it('projects labels through the public template and retains arrow-key focus', async () => {
+    const fixture = TestBed.createComponent(CustomMenu);
+    await fixture.whenStable();
+    const items: NodeListOf<HTMLButtonElement> = fixture.nativeElement.querySelectorAll('[role="menuitem"]');
+    expect(items[0].querySelector('.custom-menu-label')?.textContent).toBe('Branch');
+    expect(items[1].querySelector('.custom-menu-label')?.textContent).toBe('Leaf');
+    items[0].focus();
+    items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(items[1]);
+  });
+
+  it('opens the nested menu with pointer input and focuses its first action with ArrowRight', async () => {
+    const fixture = TestBed.createComponent(NeuTieredMenuComponent);
+    fixture.componentRef.setInput('items', [branch]);
+    await fixture.whenStable();
+    const root: HTMLElement = fixture.nativeElement;
+    const trigger = root.querySelector<HTMLButtonElement>('[role="menuitem"]')!;
+    const changes = vi.fn();
+    const selected = vi.fn();
+    fixture.componentInstance.expandedKeysChange.subscribe(changes);
+    fixture.componentInstance.itemClick.subscribe(selected);
+    trigger.dispatchEvent(new Event('pointerenter'));
+    await fixture.whenStable();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    const submenu = document.getElementById(trigger.getAttribute('aria-controls')!)!;
+    const action = submenu.querySelector<HTMLButtonElement>('[role="menuitem"]')!;
+    trigger.focus();
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(document.activeElement).toBe(action);
+    action.click();
+    await fixture.whenStable();
+    expect(selected).toHaveBeenCalledExactlyOnceWith(leaf);
+    expect(changes.mock.calls.map(([keys]) => keys)).toEqual([['branch'], []]);
+    expect(submenu.isConnected).toBe(false);
+  });
+
+  it('does not propose a duplicate close if the owner already closed the focused submenu', async () => {
+    const fixture = TestBed.createComponent(NeuTieredMenuComponent);
+    fixture.componentRef.setInput('items', [branch]);
+    fixture.componentRef.setInput('expandedKeys', ['branch']);
+    await fixture.whenStable();
+    const root: HTMLElement = fixture.nativeElement;
+    const trigger = root.querySelector<HTMLButtonElement>('[role="menuitem"]')!;
+    const submenu = document.getElementById(trigger.getAttribute('aria-controls')!)!;
+    const action = submenu.querySelector<HTMLButtonElement>('[role="menuitem"]')!;
+    const proposals = vi.fn();
+    fixture.componentInstance.expandedKeysChange.subscribe(proposals);
+
+    action.focus();
+    fixture.componentRef.setInput('expandedKeys', []);
+    action.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await fixture.whenStable();
+    expect(proposals).not.toHaveBeenCalled();
+    expect(submenu.isConnected).toBe(false);
+  });
+
+  it('renders the default icon and badge slots when an item provides them', () => {
+    const { fixture } = create([{ ...leaf, icon: 'add', badge: 3 }]);
+    const item: HTMLElement = fixture.nativeElement.querySelector('[role="menuitem"]');
+    expect(item.querySelector('neu-icon-outlet')?.getAttribute('aria-hidden')).toBe('true');
+    expect(item.querySelector('neu-badge')?.textContent?.trim()).toBe('3');
+  });
 
   it('renders visible shortcuts and branch controls while hiding invisible items', () => {
     const { fixture } = create([

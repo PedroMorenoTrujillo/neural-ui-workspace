@@ -33,20 +33,12 @@ export type NeuTableGroupingNode<T extends object, TRow> =
   | NeuTableGroupedRowNode<TRow>;
 
 function canonicalGroupValue(value: unknown): string {
-  if (value === null) return 'null';
-  if (value === undefined) return 'undefined';
-  switch (typeof value) {
-    case 'string':
-      return `string:${value}`;
-    case 'number':
-      return `number:${Object.is(value, -0) ? '-0' : String(value)}`;
-    case 'boolean':
-      return `boolean:${String(value)}`;
-    case 'bigint':
-      return `bigint:${String(value)}`;
-    default:
-      return `object:${String(value)}`;
-  }
+  if (value === null || value === undefined) return String(value);
+  const type = typeof value;
+  const prefix = type === 'function' || type === 'symbol' || type === 'undefined'
+    ? 'object'
+    : type;
+  return `${prefix}:${Object.is(value, -0) ? '-0' : String(value)}`;
 }
 
 function readGroupValue<T extends object, F extends string>(
@@ -73,13 +65,21 @@ export function projectNeuTableGrouping<
   readonly options: NeuTableGroupingOptions<T, F>;
   readonly columns: readonly NeuTableColumn<T, F>[];
 }): readonly NeuTableGroupingNode<T, TRow>[] {
+  const createRowNode = (row: TRow) => ({
+    kind: 'row' as const,
+    row,
+    track: row.track,
+    rowspan: new Map<string, number>(),
+  });
   if (args.grouping === null || args.grouping.by.length === 0) {
-    return args.rows.map((row) => ({ kind: 'row', row, track: row.track, rowspan: new Map() }));
+    return args.rows.map(createRowNode);
   }
 
   const grouping = args.grouping;
   const expanded = new Set(grouping.expandedGroupIds);
   const nodes: NeuTableGroupingNode<T, TRow>[] = [];
+  const rowspanRows: ReturnType<typeof createRowNode>[] = [];
+  const useRowspan = args.options.mode === 'rowspan';
   const contexts = new Map<
     string,
     {
@@ -98,19 +98,18 @@ export function projectNeuTableGrouping<
     }
     return groups;
   };
-  const createAggregateProjection = (rows: readonly T[], fields: readonly F[]) =>
+  const createAggregateProjection = (rows: readonly T[]) =>
     args.options.aggregate === undefined
       ? []
-      : fields.map((aggregateField) => {
+      : grouping.by.map((field) => {
+          let value: unknown;
+          let error: unknown = null;
           try {
-            return {
-              field: String(aggregateField),
-              value: args.options.aggregate?.(rows, aggregateField),
-              error: null,
-            };
-          } catch (error) {
-            return { field: String(aggregateField), value: undefined, error };
+            value = args.options.aggregate?.(rows, field);
+          } catch (cause) {
+            error = cause;
           }
+          return { field: String(field), value, error };
         });
   const indexLevel = (rows: readonly TRow[], level: number, parentPath: string): void => {
     const field = grouping.by[level];
@@ -126,7 +125,7 @@ export function projectNeuTableGrouping<
       };
       contexts.set(id, {
         context,
-        aggregates: createAggregateProjection(context.rows, grouping.by),
+        aggregates: createAggregateProjection(context.rows),
       });
       indexLevel(group.rows, level + 1, `${id}/`);
     }
@@ -135,7 +134,11 @@ export function projectNeuTableGrouping<
   const projectLevel = (rows: readonly TRow[], level: number, parentPath: string): void => {
     const field = grouping.by[level];
     if (field === undefined) {
-      for (const row of rows) nodes.push({ kind: 'row', row, track: row.track, rowspan: new Map() });
+      for (const row of rows) {
+        const node = createRowNode(row);
+        nodes.push(node);
+        if (useRowspan) rowspanRows.push(node);
+      }
       return;
     }
     for (const [valueToken, group] of groupRows(rows, field)) {
@@ -152,7 +155,7 @@ export function projectNeuTableGrouping<
           expanded: isExpanded,
         } satisfies NeuTableGroupContext<T>);
       const aggregates =
-        indexed?.aggregates ?? createAggregateProjection(context.rows, grouping.by);
+        indexed?.aggregates ?? createAggregateProjection(context.rows);
       nodes.push({
         kind: 'group-header',
         id,
@@ -174,31 +177,22 @@ export function projectNeuTableGrouping<
   };
   projectLevel(args.rows, 0, 'group:');
 
-  if (args.options.mode !== 'rowspan') return nodes;
-  const domainRows = nodes.filter(
-    (node): node is NeuTableGroupedRowNode<TRow> => node.kind === 'row',
-  );
   for (const field of grouping.by) {
     let start = 0;
-    while (start < domainRows.length) {
-      const value = readGroupValue(domainRows[start].row.row, field, args.columns, args.options);
+    while (start < rowspanRows.length) {
+      const first = rowspanRows[start];
+      const value = readGroupValue(first.row.row, field, args.columns, args.options);
       let end = start + 1;
       while (
-        end < domainRows.length &&
+        end < rowspanRows.length &&
         Object.is(
-          readGroupValue(domainRows[end].row.row, field, args.columns, args.options),
+          readGroupValue(rowspanRows[end].row.row, field, args.columns, args.options),
           value,
         )
       ) {
         end += 1;
       }
-      const first = domainRows[start];
-      const replacement: NeuTableGroupedRowNode<TRow> = {
-        ...first,
-        rowspan: new Map(first.rowspan).set(String(field), end - start),
-      };
-      const nodeIndex = nodes.indexOf(first);
-      if (nodeIndex >= 0) nodes[nodeIndex] = replacement;
+      first.rowspan.set(String(field), end - start);
       start = end;
     }
   }

@@ -56,9 +56,17 @@ class MegaHost {
   items = items;
 }
 
+@Component({ template: '' })
+class NavigationDestination {}
+
 describe('NeuMegaMenuComponent — C3 navigation-first contract', () => {
   const fixtures: ComponentFixture<unknown>[] = [];
-  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }).compileComponents());
+  beforeEach(() => TestBed.configureTestingModule({
+    providers: [provideRouter([
+      { path: 'pricing', component: NavigationDestination },
+      { path: 'api', component: NavigationDestination },
+    ])],
+  }).compileComponents());
   afterEach(() => {
     for (const fixture of fixtures) fixture.destroy();
     fixtures.length = 0;
@@ -163,6 +171,20 @@ describe('NeuMegaMenuComponent — C3 navigation-first contract', () => {
     panel.dispatchEvent(ordinaryKey);
     expect(ordinaryKey.defaultPrevented).toBe(false);
     expect(document.querySelector('.cdk-overlay-container .neu-mega-menu__panel')).toBeTruthy();
+  });
+
+  it('lets Escape close a desktop overlay while focus is still on its root trigger', async () => {
+    const fixture = create();
+    const trigger = rootButtons(fixture)[0];
+    trigger.focus();
+    await open(fixture);
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    trigger.dispatchEvent(escape);
+    await fixture.whenStable();
+    expect(escape.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(trigger);
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(document.querySelector('.cdk-overlay-container .neu-mega-menu__panel')).toBeNull();
   });
 
   it('mounts only the active grouped panel in a CDK overlay', async () => {
@@ -302,6 +324,26 @@ describe('NeuMegaMenuComponent — C3 navigation-first contract', () => {
     expect(document.querySelector('.cdk-overlay-container .neu-mega-menu__panel')).toBeNull();
   });
 
+  it('emits router-link activations from both navigation levels and cleans up the detached panel', async () => {
+    const fixture = create();
+    const emitted = vi.fn();
+    fixture.componentInstance.itemClick.subscribe(emitted);
+    const root: HTMLElement = fixture.nativeElement;
+    root.querySelector<HTMLAnchorElement>('a[href="/pricing"]')!.click();
+    expect(emitted).toHaveBeenLastCalledWith(expect.objectContaining({ key: 'pricing' }));
+    const panel = await open(fixture);
+    panel.querySelector<HTMLAnchorElement>('a[href="/api"]')!.click();
+    await fixture.whenStable();
+    expect(emitted).toHaveBeenCalledTimes(2);
+    expect(emitted).toHaveBeenLastCalledWith(expect.objectContaining({ key: 'api' }));
+    expect(document.querySelector('.cdk-overlay-container .neu-mega-menu__panel')).toBeNull();
+    const reopened = await open(fixture);
+    expect(reopened).toBeTruthy();
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    await fixture.whenStable();
+    expect(document.querySelector('.cdk-overlay-container .neu-mega-menu__panel')).toBeNull();
+  });
+
   it('opens and closes the mobile root list through its rendered toggle and Escape key', async () => {
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: query.includes('max-width'), media: query, onchange: null,
@@ -320,6 +362,11 @@ describe('NeuMegaMenuComponent — C3 navigation-first contract', () => {
     rootButtons(fixture)[0].click();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.neu-mega-menu__panel')).toBeTruthy();
+    const panel = fixture.nativeElement.querySelector('.neu-mega-menu__panel') as HTMLElement;
+    panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.neu-mega-menu__panel')).toBeNull();
+    expect(list.hidden).toBe(false);
     toggle.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     fixture.detectChanges();
     expect(list.hidden).toBe(true);

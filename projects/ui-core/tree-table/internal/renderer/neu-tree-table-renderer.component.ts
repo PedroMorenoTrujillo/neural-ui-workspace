@@ -413,12 +413,9 @@ export class NeuTreeTableRendererComponent<
 
   protected onSearchCommit(event: Event): void {
     if (this.filterOptions().commit !== 'explicit') return;
+    const target = event.target as HTMLInputElement;
     const draft = this.searchDraft();
-    this.commitSearch(
-      this.searchValue(),
-      event.target as HTMLInputElement,
-      draft?.base ?? this.query().search,
-    );
+    this.commitSearch(target.value, target, draft?.base ?? this.query().search);
   }
 
   protected onFilterInput(column: NeuTreeTableColumn<T, F>, event: Event): void {
@@ -439,11 +436,12 @@ export class NeuTreeTableRendererComponent<
 
   protected onFilterCommit(column: NeuTreeTableColumn<T, F>, event: Event): void {
     if (this.filterOptions().commit !== 'explicit' || !column.filter) return;
+    const target = event.target as HTMLInputElement;
     const draft = this.filterDrafts().get(column.filter.field);
     this.commitFilter(
       column,
-      this.filterValue(column),
-      event.target as HTMLInputElement,
+      target.value,
+      target,
       draft?.base ?? readNeuTreeTableFilterValue(this.query().filters, column.filter.field),
     );
   }
@@ -710,25 +708,18 @@ export class NeuTreeTableRendererComponent<
       if (column) this.onSort(column);
       return;
     }
-    const headerIndicator = target?.closest<HTMLInputElement>('input[data-selection-toggle-all]');
-    if (headerIndicator) {
-      this.selectionIntent.emit({ kind: 'toggle-all', source: 'toggle-all' });
-      headerIndicator.checked = this.selectionModel().header.checked;
-      headerIndicator.indeterminate = this.selectionModel().header.indeterminate;
-      return;
-    }
     const node = this.nodeFromEvent(event);
     if (!node) return;
     if (target?.closest('button.neu-tree-table2__expander')) {
       this.proposeExpansion(node, 'toggle');
       return;
     }
-    const indicator = target?.closest<HTMLInputElement>('input[data-selection-indicator]');
+    // Neural checkboxes emit through their dedicated adapter. Only radios use
+    // native input delegation here.
+    const indicator = target?.closest<HTMLInputElement>('input[type="radio"][data-selection-indicator]');
     if (indicator) {
-      this.proposeSelection(node, indicator.type === 'radio' ? 'radio' : 'checkbox', event);
-      const state = this.selectionState(node);
-      indicator.checked = state.selected;
-      indicator.indeterminate = indicator.type === 'checkbox' && state.indeterminate;
+      this.proposeSelection(node, 'radio', event);
+      indicator.checked = this.selectionState(node).selected;
       return;
     }
     if (this.isInteractiveTarget(target)) return;

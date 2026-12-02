@@ -607,6 +607,29 @@ describe('NeuTable 2 controlled query UI integration', () => {
     expect(menu.isConnected).toBe(true);
   });
 
+  it('applies a newly chosen rule from the rendered column filter menu', async () => {
+    const fixture = TestBed.createComponent(QueryUiHostComponent);
+    const host = fixture.componentInstance;
+    host.accept = true;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const native = fixture.nativeElement as HTMLElement;
+    native.querySelector<HTMLButtonElement>('th[data-column-id="score"] .neu-table2__filter-trigger')!.click();
+    await fixture.whenStable();
+    const form = document.querySelector<HTMLFormElement>('.neu-table2__filter-menu')!;
+    const select = getDebugNode(form.querySelector('neu-select')!)!.componentInstance as NeuSelectComponent<unknown, unknown>;
+    select.value.set('greaterThan');
+    await fixture.whenStable();
+    const input = form.querySelector<HTMLInputElement>('neu-input input')!;
+    input.value = '35';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await fixture.whenStable();
+    expect(host.queryEvents).toHaveLength(1);
+    expect(host.query().filters).toMatchObject({ field: 'score', rule: 'greaterThan', value: 35 });
+    expect(renderedKeys(native)).toEqual(['99', '4', '5']);
+  });
+
   it('accepts a page jump while preserving selection and pinned layout', async () => {
     const fixture = TestBed.createComponent(QueryUiHostComponent);
     const host = fixture.componentInstance;

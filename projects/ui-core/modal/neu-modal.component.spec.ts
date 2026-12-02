@@ -154,6 +154,26 @@ describe('NeuDialogComponent', () => {
     expect(requestReason).toBe('action');
   });
 
+  it('only lets the top dialog close and ignores commands on a destroyed dialog', async () => {
+    const { f: lower, comp } = await mkDialog({ title: 'Lower dialog' });
+    const upper = TestBed.createComponent(NeuDialogComponent);
+    upper.componentRef.setInput('open', true);
+    upper.componentRef.setInput('title', 'Upper dialog');
+    await upper.whenStable();
+    const lowerRequests = vi.fn();
+    const upperRequests = vi.fn();
+    comp.closeRequested.subscribe(lowerRequests);
+    upper.componentInstance.closeRequested.subscribe(upperRequests);
+    lower.nativeElement.querySelector('.neu-dialog__close').click();
+    upper.nativeElement.querySelector('.neu-dialog__close').click();
+    expect(lowerRequests).not.toHaveBeenCalled();
+    expect(upperRequests).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ reason: 'action' }));
+    upper.destroy();
+    lower.destroy();
+    expect(() => comp.close()).not.toThrow();
+    expect(lowerRequests).not.toHaveBeenCalled();
+  });
+
   it('should show close button when disableClose=false', async () => {
     const { f } = await mkDialog({ title: 'Test' });
     expect(f.nativeElement.querySelector('.neu-dialog__close')).toBeTruthy();
@@ -679,12 +699,12 @@ describe('NeuDialogComponent', () => {
     expect(event.preventDefault).not.toHaveBeenCalled();
   });
 
-  it('handles RTL pointer resize and both rendered pointer completion events', async () => {
+  it.each(['ltr', 'rtl'])('handles %s pointer resize and both rendered pointer completion events', async (direction) => {
     const { f } = await mkDialog({ draggable: true, resizable: true });
     const panel = f.nativeElement.querySelector('.neu-dialog__panel') as HTMLElement;
     const header = f.nativeElement.querySelector('.neu-dialog__header') as HTMLElement;
     const handle = f.nativeElement.querySelector('.neu-dialog__resize-handle') as HTMLButtonElement;
-    panel.style.direction = 'rtl';
+    panel.style.direction = direction;
     panel.setPointerCapture = vi.fn();
     panel.hasPointerCapture = vi.fn(() => true);
     panel.releasePointerCapture = vi.fn();
@@ -713,11 +733,12 @@ describe('NeuDialogComponent', () => {
     header.dispatchEvent(pointer('pointerdown', 51, 400, 240));
     panel.dispatchEvent(pointer('pointerup', 51, 400, 240));
     handle.dispatchEvent(pointer('pointerdown', 52, 700, 500));
-    panel.dispatchEvent(pointer('pointermove', 52, 660, 530));
+    const clientX = direction === 'rtl' ? 660 : 740;
+    panel.dispatchEvent(pointer('pointermove', 52, clientX, 530));
     expect(panel.style.width).toBe('440px');
     expect(panel.style.height).toBe('330px');
-    expect(panel.style.transform).toContain('-20px, 15px');
-    panel.dispatchEvent(pointer('pointercancel', 52, 660, 530));
+    expect(panel.style.transform).toContain(direction === 'rtl' ? '-20px, 15px' : '20px, 15px');
+    panel.dispatchEvent(pointer('pointercancel', 52, clientX, 530));
 
     expect(panel.releasePointerCapture).toHaveBeenCalledWith(51);
     expect(panel.releasePointerCapture).toHaveBeenCalledWith(52);

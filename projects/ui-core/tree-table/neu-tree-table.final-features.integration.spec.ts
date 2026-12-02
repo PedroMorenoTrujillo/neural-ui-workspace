@@ -1,6 +1,7 @@
 import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { NeuTreeTableComponent } from './public/neu-tree-table.component-contract';
+import { NeuTreeTableCellDirective } from './public/neu-tree-table-template-contracts';
 import type {
   NeuTreeTableEditCancel,
   NeuTreeTableEditChange,
@@ -19,7 +20,7 @@ interface Row {
 
 @Component({
   standalone: true,
-  imports: [NeuTreeTableComponent],
+  imports: [NeuTreeTableComponent, NeuTreeTableCellDirective],
   template: `
     <neu-tree-table
       [data]="rows()"
@@ -41,7 +42,15 @@ interface Row {
       (editCommit)="commits.update((values) => [...values, $event])"
       (editCancel)="cancels.update((values) => [...values, $event])"
       (rowAction)="actions.update((values) => [...values, $event])"
-    />
+    >
+      @if (showCellEditButton()) {
+        <ng-template neuTreeTableCell="name" let-row>
+          <button type="button" class="open-cell-editor" (click)="openCellEdit(row, $event)">
+            {{ row.name }}
+          </button>
+        </ng-template>
+      }
+    </neu-tree-table>
   `,
 })
 class FinalFeaturesHostComponent {
@@ -88,6 +97,7 @@ class FinalFeaturesHostComponent {
     },
   ] as const;
   readonly expandedKeys = signal<readonly number[]>([1]);
+  readonly showCellEditButton = signal(false);
   readonly acceptEditState = signal(true);
   readonly validate = ({ draft }: { readonly draft: Readonly<Partial<Row>> }) =>
     draft.name === '' ? 'Name is required' : true;
@@ -100,6 +110,10 @@ class FinalFeaturesHostComponent {
   readonly cancels = signal<readonly NeuTreeTableEditCancel<Row, number>[]>([]);
   readonly actions = signal<readonly NeuTreeTableRowAction<Row, number>[]>([]);
   readonly rowKey = (row: Row) => row.id;
+  openCellEdit(row: Row, event: Event): void {
+    event.stopPropagation();
+    this.editState.set({ kind: 'cell', key: row.id, columnId: 'name' });
+  }
   acceptExpansion(change: NeuTreeTableExpandedKeysChange<number>): void {
     this.expandedKeys.set(change.next);
   }
@@ -248,6 +262,30 @@ describe('NeuTreeTable 2 final feature integration', () => {
     }
   });
 
+  it('moves focus into the deferred editor when its opening control was replaced', async () => {
+    TestBed.configureTestingModule({ deferBlockBehavior: DeferBlockBehavior.Manual });
+    const fixture = TestBed.createComponent(FinalFeaturesHostComponent);
+    fixture.componentInstance.showCellEditButton.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const native = fixture.nativeElement as HTMLElement;
+    const trigger = native.querySelector<HTMLButtonElement>('.open-cell-editor')!;
+
+    trigger.focus();
+    expect(document.activeElement).toBe(trigger);
+    trigger.click();
+    await fixture.whenStable();
+    expect(trigger.isConnected).toBe(false);
+    expect(document.activeElement).toBe(document.body);
+
+    const [editorBlock] = await fixture.getDeferBlocks();
+    await editorBlock.render(DeferBlockState.Complete);
+    await fixture.whenStable();
+    const editor = native.querySelector<HTMLInputElement>('[data-tree-editor]')!;
+    expect(editor.value).toBe('Root');
+    expect(document.activeElement).toBe(editor);
+  });
+
   it('does not re-open the same cancelled edit while the parent still applies the previous state', async () => {
     const fixture = TestBed.createComponent(FinalFeaturesHostComponent);
     const host = fixture.componentInstance;
@@ -317,6 +355,36 @@ describe('NeuTreeTable 2 final feature integration', () => {
     expect((fixture.nativeElement.querySelector('[data-tree-editor]') as HTMLInputElement).value)
       .toBe('Server update');
     expect(fixture.componentInstance.commits()).toHaveLength(0);
+  });
+
+  it('retains a typed draft when applied expansion changes without replacing its source row', async () => {
+    const fixture = TestBed.createComponent(FinalFeaturesHostComponent);
+    const host = fixture.componentInstance;
+    host.editState.set({ kind: 'cell', key: 1, columnId: 'name' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const editor = fixture.nativeElement.querySelector('[data-tree-editor]') as HTMLInputElement;
+    editor.value = 'Draft';
+    editor.dispatchEvent(new Event('input', { bubbles: true }));
+    host.expandedKeys.set([]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('[data-tree-editor]')).toBe(editor);
+    expect(editor.value).toBe('Draft');
+    expect(host.commits()).toEqual([]);
+    expect(host.cancels()).toEqual([]);
+  });
+
+  it('does not open an editor when applied state points to a missing column', async () => {
+    const fixture = TestBed.createComponent(FinalFeaturesHostComponent);
+    const host = fixture.componentInstance;
+    host.editState.set({ kind: 'cell', key: 1, columnId: 'unavailable' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('[data-tree-editor]')).toBeNull();
+    expect(host.commits()).toEqual([]);
+    expect(host.cancels()).toEqual([]);
+    expect(host.rows()[0]?.name).toBe('Root');
   });
 
   it('opens a row editor only when an editable column is present', async () => {

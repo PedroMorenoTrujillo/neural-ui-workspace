@@ -55,6 +55,65 @@ describe('N2-C2 ordered DnD contract', () => {
     return fixture;
   }
 
+  it('proposes only a destination change when its item is moved with a button', async () => {
+    const source = [row('A'), row('B')];
+    const target = [row('C'), row('D'), row('E')];
+    const fixture = pick(source, target);
+    fixture.componentRef.setInput('dragDrop', true);
+    fixture.componentRef.setInput('targetSelectionKeys', ['D']);
+    await fixture.whenStable();
+    const root: HTMLElement = fixture.nativeElement;
+    const targetColumn = root.querySelectorAll('.neu-pick-list__column')[1];
+    const item = targetColumn.querySelectorAll('.neu-pick-list__item')[1];
+    const moveDown = item.querySelectorAll<HTMLButtonElement>('.neu-pick-list__item-move')[1];
+    expect(moveDown.disabled).toBe(false);
+    const proposals = vi.fn();
+    fixture.componentInstance.targetChange.subscribe(proposals);
+    moveDown.click();
+    expect(proposals).toHaveBeenCalledExactlyOnceWith([target[0], target[2], target[1]]);
+    expect(fixture.componentInstance.target()).toEqual(target);
+  });
+
+  it('moves a controlled target selection and focuses the visible source when the item is filtered out', async () => {
+    const available = row('A', 'Visible available item');
+    const selected = row('B', 'Selected item');
+    const other = row('C', 'Other selected item');
+    const fixture = pick([available], [selected, other]);
+    const component = fixture.componentInstance;
+    fixture.componentRef.setInput('filter', true);
+    fixture.componentRef.setInput('sourceFilterValue', 'Visible');
+    fixture.componentRef.setInput('targetSelectionKeys', ['B']);
+    await fixture.whenStable();
+    const root: HTMLElement = fixture.nativeElement;
+    const [sourceColumn, targetColumn] = root.querySelectorAll('.neu-pick-list__column');
+    const otherOption = targetColumn.querySelectorAll<HTMLButtonElement>('.neu-pick-list__option')[1];
+    const selection = vi.fn();
+    component.targetSelectionChange.subscribe(selection);
+    otherOption.click();
+    expect(selection).toHaveBeenCalledExactlyOnceWith([selected, other]);
+    expect(otherOption.getAttribute('aria-pressed')).toBe('false');
+    expect(component.hasTargetSelection()).toBe(true);
+
+    component.itemsChange.subscribe(({ source, target }) => {
+      fixture.componentRef.setInput('source', source);
+      fixture.componentRef.setInput('target', target);
+    });
+    const move = root.querySelector<HTMLButtonElement>(
+      'button[aria-label="Move selected items to source"]',
+    )!;
+    move.focus();
+    move.click();
+    await fixture.whenStable();
+    expect(component.source()).toEqual([available, selected]);
+    expect(component.target()).toEqual([other]);
+    expect(component.targetSelectionKeys()).toEqual(['B']);
+    expect(component.hasTargetSelection()).toBe(false);
+    const visibleOptions = sourceColumn.querySelectorAll('.neu-pick-list__option');
+    expect(visibleOptions).toHaveLength(1);
+    expect(visibleOptions[0].textContent).toContain(available.label);
+    expect(document.activeElement).toBe(sourceColumn.querySelector('input[type="search"]'));
+  });
+
   it('PickList reorders visible slots but leaves hidden applied slots untouched', () => {
     const applied = [row('A'), row('B', 'match B'), row('C'), row('D', 'match D')];
     const fixture = pick(applied);

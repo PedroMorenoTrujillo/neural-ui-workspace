@@ -53,6 +53,40 @@ function setup() {
 }
 
 describe('NeuMentionComponent', () => {
+  it('lets the browser extend the selection with Shift and tracks vertical caret navigation', () => {
+    const { fixture, host, input, options, type } = setup();
+    input.focus();
+    type('@al\n@missing');
+    expect(options()).toHaveLength(0);
+
+    input.setSelectionRange(3, 3);
+    input.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowUp', bubbles: true }));
+    fixture.detectChanges();
+    expect(options()).toHaveLength(2);
+
+    input.setSelectionRange(0, 3);
+    input.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowDown', shiftKey: true, bubbles: true }));
+    fixture.detectChanges();
+    expect(options()).toHaveLength(0);
+    expect(host.queries).toEqual(['missing', 'al', null]);
+    expect(host.value).toBe('@al\n@missing');
+  });
+
+  it('ignores keys owned by an input method and a redundant composition end', () => {
+    const { fixture, host, input, options, type } = setup();
+    type('@al');
+    const event = new KeyboardEvent('keydown', {
+      key: 'Enter', isComposing: true, cancelable: true, bubbles: true,
+    });
+    input.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+    expect(host.selected).toEqual([]);
+    input.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
+    fixture.detectChanges();
+    expect(options()).toHaveLength(2);
+    expect(host.queries).toEqual(['al']);
+  });
+
   it('closes suggestions and reports touch when focus leaves without applying a choice', () => {
     const { fixture, host, root, input, type, options } = setup();
     const mention = fixture.debugElement.children[0].componentInstance as NeuMentionComponent;

@@ -23,7 +23,6 @@ import {
   Overlay,
   OverlayModule,
 } from '@angular/cdk/overlay';
-import { CdkVirtualScrollViewport, ScrollingModule } from '@angular/cdk/scrolling';
 import type { FormValueControl, ValidationError } from '@angular/forms/signals';
 import {
   NeuOptionDisabledAccessor,
@@ -110,7 +109,7 @@ export type { NeuSelectOption } from './neu-select.types';
  */
 @Component({
   selector: 'neu-select',
-  imports: [NgTemplateOutlet, OverlayModule, ScrollingModule],
+  imports: [NgTemplateOutlet, OverlayModule],
   encapsulation: ViewEncapsulation.None,
   host: {
     '(keydown.escape)': 'requestClose($event)',
@@ -383,18 +382,11 @@ export type { NeuSelectOption } from './neu-select.types';
                     class="neu-select__option-checkbox-mark"
                     [class.neu-select__option-checkbox-mark--visible]="allScopedSelected()"
                     d="M1 5L4.5 8.5L11 1"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
                   />
                   <path
                     class="neu-select__option-checkbox-mark"
                     [class.neu-select__option-checkbox-mark--visible]="partiallyScopedSelected()"
                     d="M2 5H10"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
                   />
                 </svg>
               </span>
@@ -453,14 +445,15 @@ export type { NeuSelectOption } from './neu-select.types';
                   }
                 </div>
               } @else {
+                @let selected = isOptionSelected(entry.row.option);
                 <div
                   class="neu-select__option"
-                  [class.neu-select__option--selected]="isOptionSelected(entry.row.option)"
+                  [class.neu-select__option--selected]="selected"
                   [class.neu-select__option--disabled]="entry.row.disabled"
                   [class.neu-select__option--active]="activeIndex() === entry.rowIndex"
                   role="option"
                   [id]="rowId(entry.row)"
-                  [attr.aria-selected]="isOptionSelected(entry.row.option)"
+                  [attr.aria-selected]="selected"
                   [attr.aria-disabled]="entry.row.disabled ? 'true' : null"
                   [attr.aria-posinset]="optionPosition(entry.row, entry.rowIndex)"
                   [attr.aria-setsize]="logicalOptionCount()"
@@ -474,9 +467,7 @@ export type { NeuSelectOption } from './neu-select.types';
                   @if (mode() === 'multiple') {
                     <span
                       class="neu-select__option-checkbox"
-                      [class.neu-select__option-checkbox--checked]="
-                        isOptionSelected(entry.row.option)
-                      "
+                      [class.neu-select__option-checkbox--checked]="selected"
                       aria-hidden="true"
                     >
                       <svg
@@ -486,21 +477,15 @@ export type { NeuSelectOption } from './neu-select.types';
                       >
                         <path
                           class="neu-select__option-checkbox-mark"
-                          [class.neu-select__option-checkbox-mark--visible]="
-                            isOptionSelected(entry.row.option)
-                          "
+                          [class.neu-select__option-checkbox-mark--visible]="selected"
                           d="M1 5L4.5 8.5L11 1"
-                          stroke="currentColor"
-                          stroke-width="1.8"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
                         />
                       </svg>
                     </span>
                   } @else {
                     <svg
                       class="neu-select__check"
-                      [style.visibility]="isOptionSelected(entry.row.option) ? 'visible' : 'hidden'"
+                      [style.visibility]="selected ? 'visible' : 'hidden'"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -554,7 +539,7 @@ export type { NeuSelectOption } from './neu-select.types';
       </div>
     </div>
 
-    @if (name() && !false) {
+    @if (name()) {
       <input
         class="neu-select__native"
         type="hidden"
@@ -593,20 +578,6 @@ export class NeuSelectComponent<
     : 'Selected options';
   protected readonly _viewportMargin = 0;
   private readonly _panelMaxHeight = 240;
-  private _viewport: () =>
-    Pick<CdkVirtualScrollViewport, 'checkViewportSize' | 'scrollToIndex'> | undefined = () => {
-    const element =
-      this.elementRef.nativeElement.querySelector<HTMLElement>('.neu-select__viewport') ??
-      this._document.querySelector<HTMLElement>('.neu-select__viewport');
-    if (!element) return undefined;
-    return {
-      checkViewportSize: () => undefined,
-      scrollToIndex: (index: number) => {
-        element.scrollTop = index * this.effectiveVirtualScrollItemSize();
-      },
-    } as Pick<CdkVirtualScrollViewport, 'checkViewportSize' | 'scrollToIndex'>;
-  };
-
   constructor() {
     effect(() => {
       const rows = this.visibleRows();
@@ -1194,8 +1165,8 @@ export class NeuSelectComponent<
     if (this.lazy()) this.emitLazyRequest('initial', this.virtualFirst());
     this.requestOverlayFrame(() => {
       if (this.autofocusFilter() && this.filterEnabled()) {
-        this.elementRef.nativeElement
-          .querySelector<HTMLInputElement>('.neu-select__search-input')
+        this._document.getElementById(this._panelId)
+          ?.querySelector<HTMLInputElement>('.neu-select__search-input')
           ?.focus();
       }
       this.scrollActiveIntoView();
@@ -1745,7 +1716,7 @@ export class NeuSelectComponent<
     this.requestClose(event);
   }
 
-  private syncPanelPosition(scheduleViewportCheck = true): void {
+  private syncPanelPosition(): void {
     if (!isPlatformBrowser(this._platformId)) return;
     const view = this._document.defaultView;
     if (!view) return;
@@ -1756,7 +1727,6 @@ export class NeuSelectComponent<
     const visualViewport = view.visualViewport;
     const viewportWidth = visualViewport?.width ?? view.innerWidth;
     const viewportHeight = visualViewport?.height ?? view.innerHeight;
-    const gap = 0;
     const viewportTop = visualViewport?.offsetTop ?? 0;
     const width = Math.min(triggerRect.width, Math.max(0, viewportWidth - 16));
     const availableAbove = Math.max(0, triggerRect.top - viewportTop - 8);
@@ -1769,15 +1739,12 @@ export class NeuSelectComponent<
 
     this.panelPosition.set({
       position: 'fixed',
-      top: openAbove ? 'auto' : `${triggerRect.bottom + gap}px`,
-      bottom: openAbove ? `${viewportHeight - triggerRect.top + gap}px` : 'auto',
+      top: openAbove ? 'auto' : `${triggerRect.bottom}px`,
+      bottom: openAbove ? `${viewportHeight - triggerRect.top}px` : 'auto',
       left: `${left}px`,
       width: `${width}px`,
       maxHeight: `${maxHeight}px`,
     });
-    if (scheduleViewportCheck && this.virtualScroll()) {
-      this.requestOverlayFrame(() => this._viewport()?.checkViewportSize());
-    }
   }
 
   onOverlayPositionChange(event: ConnectedOverlayPositionChange): void {
@@ -1790,26 +1757,22 @@ export class NeuSelectComponent<
         candidate === optionOrValue ||
         this.valuesEqual(this.optionValueOf(candidate), optionOrValue as V),
     );
-    const optionId = option ? this.optionDomId(option) : `${this._panelId}-option-missing`;
+    if (option === undefined) return;
+    const optionId = this.optionDomId(option);
+    const focus = () => this._document.getElementById(optionId)?.focus();
     if (this.virtualScroll()) {
-      const optionIndex = option === undefined ? -1 : this.filteredOptions().indexOf(option);
+      const optionIndex = this.visibleRows().findIndex(
+        (row) => row.kind === 'option' && row.option === option,
+      );
       if (optionIndex >= 0) {
-        this._viewport()?.scrollToIndex(optionIndex, 'auto');
-        this._viewport()?.checkViewportSize();
+        const viewport = this._document.getElementById(this._panelId)
+          ?.querySelector<HTMLElement>('.neu-select__viewport');
+        if (viewport) viewport.scrollTop = optionIndex * this.effectiveVirtualScrollItemSize();
       }
-      this.requestOverlayFrame(() => {
-        const optionElement =
-          this.elementRef.nativeElement.querySelector<HTMLElement>(`#${optionId}`) ??
-          this._document.getElementById(optionId);
-        optionElement?.focus();
-      });
+      this.requestOverlayFrame(focus);
       return;
     }
-
-    const optionElement =
-      this.elementRef.nativeElement.querySelector<HTMLElement>(`#${optionId}`) ??
-      this._document.getElementById(optionId);
-    optionElement?.focus();
+    focus();
   }
 
   private resetPanelPosition(): void {
@@ -2083,14 +2046,10 @@ export class NeuSelectComponent<
       this.pendingOverlayFrameActions = [];
       return;
     }
-    this.syncPanelPositionWithoutFrame();
+    this.syncPanelPosition();
     const actions = this.pendingOverlayFrameActions;
     this.pendingOverlayFrameActions = [];
     for (const action of actions) action();
-  }
-
-  private syncPanelPositionWithoutFrame(): void {
-    this.syncPanelPosition(false);
   }
 
   private effectiveTriggerElement(): HTMLElement | null {
