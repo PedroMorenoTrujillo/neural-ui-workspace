@@ -151,7 +151,7 @@ describe('NeuColorPickerComponent N2-009', () => {
     text.dispatchEvent(new Event('input', { bubbles: true }));
     await fixture.whenStable();
     expect(panel.querySelector('[role="status"]')?.textContent)
-      .toContain('Introduce un color válido');
+      .toContain('Color inválido');
     trigger.click();
     await fixture.whenStable();
     expect(document.getElementById(panel.id)).toBeNull();
@@ -766,6 +766,6 @@ describe('NeuColorPickerComponent N2-009', () => {
     await component._sampleScreenColor();
     fixture.detectChanges();
     expect(component._sampleError()).toBe(true);
-    expect(fixture.nativeElement.textContent + document.body.textContent).toContain('Screen sampling is unavailable');
+    expect(fixture.nativeElement.textContent + document.body.textContent).toContain('Sampling unavailable');
   });
 });

@@ -445,7 +445,9 @@
   .neu-cp__canvas-wrap,
   .neu-cp__sw,
   .neu-cp__text-input,
-  .neu-cp__channel > input {
+  .neu-cp__channel > input,
+  .neu-cp__hue-slider,
+  .neu-cp__alpha-slider {
     border: 1px solid CanvasText;
   }
 
@@ -453,11 +455,6 @@
     border: 3px solid Highlight;
     outline: 2px solid Canvas;
     forced-color-adjust: none;
-  }
-
-  .neu-cp__hue-slider,
-  .neu-cp__alpha-slider {
-    border: 1px solid CanvasText;
   }
 
   .neu-cp__panel,

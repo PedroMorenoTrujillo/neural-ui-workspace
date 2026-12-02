@@ -122,6 +122,7 @@ const DEFAULT_COLOR_VALUE = serializeColor(DEFAULT_COLOR, 'hex', false, 210);
       (detach)="onPanelDetached()"
       (attach)="onPanelAttached()"
     >
+      @let locked = _isDisabled() || readonly();
       <div
         class="neu-cp__panel"
         [id]="panelId"
@@ -166,7 +167,7 @@ const DEFAULT_COLOR_VALUE = serializeColor(DEFAULT_COLOR, 'hex', false, 210);
             max="359"
             step="1"
             [value]="_roundedHsv().hue"
-            [disabled]="_isDisabled() || readonly()"
+            [disabled]="locked"
             (input)="_onHueChange(+$any($event.target).value)"
             (change)="finishColorChange()"
             (pointercancel)="cancelColorChange()"
@@ -188,7 +189,7 @@ const DEFAULT_COLOR_VALUE = serializeColor(DEFAULT_COLOR, 'hex', false, 210);
                 max="1"
                 step="0.01"
                 [value]="_color().alpha"
-                [disabled]="_isDisabled() || readonly()"
+                [disabled]="locked"
                 (input)="_onAlphaChange(+$any($event.target).value)"
                 (change)="finishColorChange()"
                 (pointercancel)="cancelColorChange()"
@@ -208,7 +209,7 @@ const DEFAULT_COLOR_VALUE = serializeColor(DEFAULT_COLOR, 'hex', false, 210);
               class="neu-cp__sw"
               [style.--neu-cp-color]="swatch"
               [attr.aria-label]="'Color ' + swatch"
-              [disabled]="_isDisabled() || readonly()"
+              [disabled]="locked"
               (click)="_pickSwatch(swatch)"
             ></button>
           }
@@ -280,7 +281,7 @@ const DEFAULT_COLOR_VALUE = serializeColor(DEFAULT_COLOR, 'hex', false, 210);
           <button
             type="button"
             class="neu-cp__sample-button"
-            [disabled]="_isDisabled() || readonly() || _sampling()"
+            [disabled]="locked || _sampling()"
             [attr.aria-busy]="_sampling() ? 'true' : null"
             (click)="_sampleScreenColor()"
           >
@@ -289,14 +290,12 @@ const DEFAULT_COLOR_VALUE = serializeColor(DEFAULT_COLOR, 'hex', false, 210);
         }
         @if (_sampleError()) {
           <span class="neu-cp__error" role="status">
-            {{ text('Screen sampling is unavailable. Use the color controls instead.',
-              'No se puede tomar una muestra de la pantalla. Usa los controles de color.') }}
+            {{ text('Sampling unavailable.', 'Muestreo no disponible.') }}
           </span>
         }
         @if (_textInvalid()) {
           <span class="neu-cp__error" role="status">
-            {{ text('Enter a valid HEX, RGB, HSL, or OKLCH color.',
-              'Introduce un color válido en formato HEX, RGB, HSL u OKLCH.') }}
+            {{ text('Invalid color.', 'Color inválido.') }}
           </span>
         }
       </div>
@@ -305,8 +304,8 @@ const DEFAULT_COLOR_VALUE = serializeColor(DEFAULT_COLOR, 'hex', false, 210);
   styleUrl: './neu-color-picker.component.scss',
 })
 export class NeuColorPickerComponent implements FormValueControl<string> {
-  private readonly locale = inject(NEURAL_LOCALE);
-  protected text(en: string, es: string): string { return this.locale.toLowerCase().startsWith('es') ? es : en; }
+  readonly #spanish = inject(NEURAL_LOCALE).toLowerCase().startsWith('es');
+  protected text(en: string, es: string): string { return this.#spanish ? es : en; }
   protected channelLabel(label: string): string {
     const labels: Record<string, string> = { Alpha: 'Opacidad', Hue: 'Tono', Saturation: 'Saturación', Lightness: 'Luminosidad', 'Perceptual lightness': 'Luminosidad perceptiva', Chroma: 'Croma', Red: 'Rojo', Green: 'Verde', Blue: 'Azul' };
     return this.text(label, labels[label] ?? label);
@@ -336,7 +335,8 @@ export class NeuColorPickerComponent implements FormValueControl<string> {
 
   private readonly eventDestroyRef = inject(DestroyRef);
   private readonly dismissGuard = inject(NEU_OVERLAY_DISMISS_GUARD, { optional: true });
-  private readonly _el = inject(ElementRef<HTMLElement>);
+  readonly #host: HTMLElement = inject(ElementRef<HTMLElement>).nativeElement;
+  readonly #document: Document = this.#host.ownerDocument;
   private readonly _overlay = inject(Overlay);
   private readonly _id = inject(NeuIdGenerator).getId('neu-cp-');
   protected readonly panelId = `${this._id}-panel`;
@@ -358,10 +358,9 @@ export class NeuColorPickerComponent implements FormValueControl<string> {
   protected readonly _eyeDropperAvailable = signal(false);
   protected readonly _sampling = signal(false);
   protected readonly _sampleError = signal(false);
-  private readonly _hasValue = computed(() => !!parseColor((this.value() ?? '').trim()));
-  protected readonly _color = computed(
-    () => parseColor((this.value() ?? '').trim())?.color ?? DEFAULT_COLOR,
-  );
+  readonly #parsedColor = computed(() => parseColor(this.value() ?? ''));
+  private readonly _hasValue = computed(() => !!this.#parsedColor());
+  protected readonly _color = computed(() => this.#parsedColor()?.color ?? DEFAULT_COLOR);
   private readonly _hueHint = signal(210);
   protected readonly _activeMode = linkedSignal<NeuColorMode>(() => this.mode());
   protected readonly _draft = linkedSignal<string | null>(() => {
@@ -545,7 +544,7 @@ export class NeuColorPickerComponent implements FormValueControl<string> {
 
   constructor() {
     afterNextRender(() => {
-      const view = this._el.nativeElement.ownerDocument.defaultView as NeuEyeDropperWindow | null;
+      const view = this.#document.defaultView as NeuEyeDropperWindow | null;
       this._eyeDropperAvailable.set(typeof view?.EyeDropper === 'function');
     });
     this.eventDestroyRef.onDestroy(() => {
@@ -561,10 +560,7 @@ export class NeuColorPickerComponent implements FormValueControl<string> {
     this.opened.emit();
     queueMicrotask(() => {
       if (!this.eventDestroyRef.destroyed && this._isOpen()) {
-        const area = this._el.nativeElement.ownerDocument
-          .getElementById(this.panelId)
-          ?.querySelector('.neu-cp__canvas-wrap') as HTMLElement | null;
-        area?.focus();
+        this.#panel()?.querySelector<HTMLElement>('.neu-cp__canvas-wrap')?.focus();
       }
     });
   }
@@ -573,11 +569,7 @@ export class NeuColorPickerComponent implements FormValueControl<string> {
     const wasAttached = this.panelAttached;
     this.panelAttached = false;
     if (this.eventDestroyRef.destroyed) return;
-    this._isOpen.set(false);
-    this.resetDraft();
-    this.cancelColorChange();
-    this.cancelSampling();
-    this._sampleError.set(false);
+    this.resetPanel();
     if (wasAttached) this.closed.emit();
   }
 
@@ -827,28 +819,19 @@ export class NeuColorPickerComponent implements FormValueControl<string> {
   onBlur(): void {
     queueMicrotask(() => {
       if (this.eventDestroyRef.destroyed) return;
-      const active = this._el.nativeElement.ownerDocument.activeElement;
-      const panel = this._el.nativeElement.ownerDocument.getElementById(this.panelId);
-      if (this._el.nativeElement.contains(active) || panel?.contains(active)) return;
+      const active = this.#document.activeElement;
+      if (this.#host.contains(active) || this.#panel()?.contains(active)) return;
       this.markTouched();
     });
   }
 
   focus(options?: FocusOptions): void {
     if (this._isDisabled()) return;
-    (
-      (this._el.nativeElement as HTMLElement).querySelector(
-        '.neu-cp__trigger',
-      ) as HTMLButtonElement | null
-    )?.focus(options);
+    this.#host.querySelector<HTMLButtonElement>('.neu-cp__trigger')?.focus(options);
   }
 
   reset(): void {
-    this._isOpen.set(false);
-    this.resetDraft();
-    this.cancelColorChange();
-    this.cancelSampling();
-    this._sampleError.set(false);
+    this.resetPanel();
     this.touchSent = false;
   }
 
@@ -862,26 +845,33 @@ export class NeuColorPickerComponent implements FormValueControl<string> {
   }
 
   private closePanel(): void {
-    const document = this._el.nativeElement.ownerDocument;
-    const panel = document.getElementById(this.panelId);
-    const restoreFocus = !!panel?.contains(document.activeElement);
-    this._isOpen.set(false);
-    this.resetDraft();
-    this.cancelColorChange();
-    this.cancelSampling();
-    this._sampleError.set(false);
+    const document = this.#document;
+    const panel = this.#panel();
+    const restoreFocus = panel !== null && panel.contains(document.activeElement);
+    this.resetPanel();
     if (restoreFocus) {
       queueMicrotask(() => {
         const active = document.activeElement;
         if (
           !this.eventDestroyRef.destroyed &&
-          !this._isDisabled() &&
-          (active === document.body || panel?.contains(active))
+          (active === document.body || panel.contains(active))
         ) {
           this.focus();
         }
       });
     }
+  }
+
+  #panel(): HTMLElement | null {
+    return this.#document.getElementById(this.panelId);
+  }
+
+  private resetPanel(): void {
+    this._isOpen.set(false);
+    this.resetDraft();
+    this.cancelColorChange();
+    this.cancelSampling();
+    this._sampleError.set(false);
   }
 
   private resetDraft(): void {
@@ -939,7 +929,7 @@ export class NeuColorPickerComponent implements FormValueControl<string> {
 
   protected async _sampleScreenColor(): Promise<void> {
     if (!this.canMutate() || !this._isOpen() || this.activeSample) return;
-    const view = this._el.nativeElement.ownerDocument.defaultView as NeuEyeDropperWindow | null;
+    const view = this.#document.defaultView as NeuEyeDropperWindow | null;
     const EyeDropper = view?.EyeDropper;
     if (typeof EyeDropper !== 'function') return;
     const controller = new AbortController();
@@ -951,7 +941,6 @@ export class NeuColorPickerComponent implements FormValueControl<string> {
       // open() must be called synchronously from the activation gesture.
       const sample = await new EyeDropper().open({ signal: controller.signal });
       if (
-        this.eventDestroyRef.destroyed ||
         this.activeSample !== controller ||
         !this._isOpen() ||
         !this.canMutate() ||

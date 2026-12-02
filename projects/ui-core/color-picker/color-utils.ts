@@ -55,11 +55,11 @@ function parseFinite(text: string): number | null {
   return text.trim() && Number.isFinite(value) ? value : null;
 }
 
-function parsePercentageOrNumber(text: string, percentageScale = 1): number | null {
+function parsePercentageOrNumber(text: string, percentageScale = 1, numberScale = 1): number | null {
   const trimmed = text.trim();
   const isPercentage = trimmed.endsWith('%');
   const value = parseFinite(isPercentage ? trimmed.slice(0, -1) : trimmed);
-  return value === null ? null : isPercentage ? (value / 100) * percentageScale : value;
+  return value === null ? null : isPercentage ? (value / 100) * percentageScale : value / numberScale;
 }
 
 function parseAlpha(text: string | undefined): number | null {
@@ -69,11 +69,8 @@ function parseAlpha(text: string | undefined): number | null {
 }
 
 function parseRgbChannel(text: string): number | null {
-  const trimmed = text.trim();
-  const isPercentage = trimmed.endsWith('%');
-  const value = parseFinite(isPercentage ? trimmed.slice(0, -1) : trimmed);
-  if (value === null) return null;
-  return clamp(isPercentage ? value / 100 : value / 255, 0, 1);
+  const value = parsePercentageOrNumber(text, 1, 255);
+  return value === null ? null : clamp(value, 0, 1);
 }
 
 function splitFunctionBody(body: string): { channels: string[]; alpha?: string } | null {
@@ -193,12 +190,15 @@ export function srgbToHsv(color: NeuSrgbColor, hueHint = 0): NeuHsvColor {
 }
 
 export function hsvToSrgb(hue: number, saturation: number, value: number, alpha = 1): NeuSrgbColor {
-  const h = wrapHue(hue);
   const s = clamp(saturation, 0, 100) / 100;
   const v = clamp(value, 0, 100) / 100;
   const chroma = v * s;
+  return srgbFromHue(hue, chroma, v - chroma, alpha);
+}
+
+function srgbFromHue(hue: number, chroma: number, offset: number, alpha: number): NeuSrgbColor {
+  const h = wrapHue(hue);
   const x = chroma * (1 - Math.abs(((h / 60) % 2) - 1));
-  const offset = v - chroma;
   const sector = Math.floor(h / 60);
   const channels = [
     [chroma, x, 0],
@@ -239,27 +239,10 @@ export function hslToSrgb(
   lightness: number,
   alpha = 1,
 ): NeuSrgbColor {
-  const h = wrapHue(hue);
   const s = clamp(saturation, 0, 100) / 100;
   const l = clamp(lightness, 0, 100) / 100;
   const chroma = (1 - Math.abs(2 * l - 1)) * s;
-  const x = chroma * (1 - Math.abs(((h / 60) % 2) - 1));
-  const offset = l - chroma / 2;
-  const sector = Math.floor(h / 60);
-  const channels = [
-    [chroma, x, 0],
-    [x, chroma, 0],
-    [0, chroma, x],
-    [0, x, chroma],
-    [x, 0, chroma],
-    [chroma, 0, x],
-  ][sector] ?? [chroma, 0, x];
-  return {
-    red: channels[0] + offset,
-    green: channels[1] + offset,
-    blue: channels[2] + offset,
-    alpha: clamp(alpha, 0, 1),
-  };
+  return srgbFromHue(hue, chroma, l - chroma / 2, alpha);
 }
 
 function encodedToLinear(channel: number): number {
@@ -359,19 +342,25 @@ export function serializeColor(
     return showAlpha ? `${rgb}${hexByte(color.alpha)}` : rgb;
   }
   if (mode === 'rgb') {
-    const channels = `${byte(color.red)}, ${byte(color.green)}, ${byte(color.blue)}`;
-    return showAlpha
-      ? `rgb(${byte(color.red)} ${byte(color.green)} ${byte(color.blue)} / ${alpha})`
-      : `rgb(${channels})`;
+    const channels = [byte(color.red), byte(color.green), byte(color.blue)];
+    return serializeChannels(mode, channels, showAlpha ? alpha : null);
   }
   if (mode === 'hsl') {
     const hsl = srgbToHsl(color, hueHint);
-    const channels = `${cleanNumber(hsl.hue, 2)}, ${cleanNumber(hsl.saturation, 2)}%, ${cleanNumber(hsl.lightness, 2)}%`;
-    return showAlpha
-      ? `hsl(${cleanNumber(hsl.hue, 2)} ${cleanNumber(hsl.saturation, 2)}% ${cleanNumber(hsl.lightness, 2)}% / ${alpha})`
-      : `hsl(${channels})`;
+    const channels = [cleanNumber(hsl.hue, 2), `${cleanNumber(hsl.saturation, 2)}%`, `${cleanNumber(hsl.lightness, 2)}%`];
+    return serializeChannels(mode, channels, showAlpha ? alpha : null);
   }
   const oklch = srgbToOklch(color, hueHint);
   const channels = `${cleanNumber(oklch.lightness, 6)} ${cleanNumber(oklch.chroma, 6)} ${cleanNumber(oklch.hue, 3)}`;
   return showAlpha && color.alpha < 1 ? `oklch(${channels} / ${alpha})` : `oklch(${channels})`;
+}
+
+function serializeChannels(
+  mode: 'rgb' | 'hsl',
+  channels: readonly (string | number)[],
+  alpha: string | null,
+): string {
+  return alpha === null
+    ? `${mode}(${channels.join(', ')})`
+    : `${mode}(${channels.join(' ')} / ${alpha})`;
 }
