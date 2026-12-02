@@ -12,7 +12,9 @@ const duplicateOwnership = publicTokens.filter((token, index, all) => all.findIn
 
 let source = '';
 try {
-  source = execFileSync('rg', ['-n', '--glob', '!node_modules/**', '--glob', '!dist/**', '(::ng-deep|/deep/)', 'projects'], { encoding: 'utf8' });
+  source = execFileSync('git', [
+    'grep', '-n', '-I', '-E', '--untracked', '--exclude-standard', '(::ng-deep|/deep/)', '--', 'projects',
+  ], { encoding: 'utf8' });
 } catch (error) {
   if (error.status !== 1) throw error;
 }
