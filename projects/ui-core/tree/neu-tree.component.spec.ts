@@ -49,6 +49,53 @@ describe('NeuTreeComponent controlled C6', () => {
     });
   }
 
+  it('restores keyboard focus to the parent when an applied update collapses the focused child', async () => {
+    const fixture = create({ expandedKeys: ['root'] });
+    await fixture.whenStable();
+    const root = rows(fixture)[0];
+    const child = rows(fixture)[1];
+    child.focus();
+    expect(document.activeElement).toBe(child);
+
+    fixture.componentRef.setInput('expandedKeys', []);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+
+    expect(rows(fixture)).not.toContain(child);
+    expect(document.activeElement).toBe(root);
+    expect(root.tabIndex).toBe(0);
+  });
+
+  it('moves focus to the first surviving root when its focused branch is removed', async () => {
+    const fixture = create({ expandedKeys: ['root'] });
+    await fixture.whenStable();
+    rows(fixture)[1].focus();
+    fixture.componentRef.setInput('nodes', [nodes[3]]);
+    fixture.componentRef.setInput('hierarchy', { revision: 2, roots: ['disabled'], children: [] });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+
+    expect(rows(fixture)).toHaveLength(1);
+    expect(document.activeElement).toBe(rows(fixture)[0]);
+    expect(rows(fixture)[0].tabIndex).toBe(0);
+  });
+
+  it('does not refocus after an explicit blur without a related target', async () => {
+    const fixture = create({ expandedKeys: ['root'] });
+    await fixture.whenStable();
+    const child = rows(fixture)[1];
+    child.focus();
+    child.blur();
+    await Promise.resolve();
+    fixture.componentRef.setInput('expandedKeys', []);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+    expect(document.activeElement).toBe(document.body);
+  });
+
   async function pressFocused(fixture: ReturnType<typeof create>, key: string, options: KeyboardEventInit = {}) {
     const active = fixture.nativeElement.ownerDocument.activeElement as HTMLElement;
     active.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...options }));
@@ -722,14 +769,23 @@ describe('NeuTreeComponent controlled C6', () => {
     expect(tree.isInteractiveDescendant(row, row)).toBe(false);
   });
 
-  it('drops the remembered focus visit when focus leaves the tree', () => {
-    const fixture = create();
-    const tree = fixture.componentInstance as any;
-    tree.onNodeFocus('root');
-    expect(tree.hadTreeFocus).toBe(true);
+  it.each([false, true])('leaves outside focus in place on a collapse after a tree focus visit of %s', async hadVisit => {
+    const fixture = create({ expandedKeys: ['root'] });
+    await fixture.whenStable();
     const external = document.createElement('button');
-    tree.onFocusOut(new FocusEvent('focusout', { relatedTarget: external }));
-    expect(tree.hadTreeFocus).toBe(false);
+    document.body.append(external);
+    try {
+      if (hadVisit) rows(fixture)[1].focus();
+      external.focus();
+      fixture.componentRef.setInput('expandedKeys', []);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+      expect(document.activeElement).toBe(external);
+      expect(rows(fixture)[0].tabIndex).toBe(0);
+    } finally {
+      external.remove();
+    }
   });
 
   it('refuses expansion for unknown and known leaf nodes', () => {

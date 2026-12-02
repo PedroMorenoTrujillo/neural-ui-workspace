@@ -30,6 +30,18 @@ describe('NeuInputOTPComponent Signal Forms contract', () => {
     TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }),
   );
 
+  it('leaves an empty code alone on Backspace and paste without clipboard data', () => {
+    const { component, cells } = create();
+    const change = vi.fn();
+    component.value.subscribe(change);
+    const backspace = new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true, cancelable: true });
+    expect(cells[0].dispatchEvent(backspace)).toBe(true);
+    const emptyPaste = new Event('paste', { bubbles: true, cancelable: true });
+    cells[0].dispatchEvent(emptyPaste);
+    expect(change).not.toHaveBeenCalled();
+    expect(cells.every(cell => cell.value === '')).toBe(true);
+  });
+
   it('renders a labelled semantic group and one accessible cell per configured digit', () => {
     const { fixture, cells } = create({
       length: 4,

@@ -82,7 +82,7 @@ describe('NeuGalleryComponent', () => {
     expect(errors).toEqual([]);
     fixture.componentRef.setInput('items', ITEMS);
     fixture.detectChanges();
-    gallery.onImageError();
+    fixture.nativeElement.querySelector('img[alt="A"]').dispatchEvent(new Event('error'));
     expect(errors).toEqual([0]);
   });
 

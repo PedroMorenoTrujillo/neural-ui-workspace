@@ -1,6 +1,7 @@
 import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
+  afterRenderEffect,
   Component,
   computed,
   DestroyRef,
@@ -14,6 +15,7 @@ import {
   signal,
   untracked,
   viewChild,
+  viewChildren,
   type AfterRenderRef,
   type InputSignal,
   type OutputEmitterRef,
@@ -127,10 +129,16 @@ export class NeuTreeTableRendererComponent<
   private readonly destroyRef = inject(DestroyRef);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly viewport = viewChild<ElementRef<HTMLElement>>('viewport');
+  private readonly deferredEditors = viewChildren('deferredEditor', { read: ElementRef });
   private readonly focusedKey = signal<K | null>(null);
   private readonly selectionAnchor = signal<K | null>(null);
   private focusedSnapshot: TreeFocusSnapshot<K> | null = null;
   private pendingFocus: AfterRenderRef | null = null;
+  private readonly pendingEditorFocus = signal<{
+    readonly token: string;
+    readonly columnId: string;
+    readonly origin: Element;
+  } | null>(null);
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
   private rowActionTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly filterTimers = new Map<F, ReturnType<typeof setTimeout>>();
@@ -248,6 +256,28 @@ export class NeuTreeTableRendererComponent<
       this.reconcileEditing();
       this.reconcileFocus();
     });
+  });
+  private readonly editorFocusEffect = afterRenderEffect(() => {
+    const target = this.pendingEditorFocus();
+    if (target === null) return;
+    // The first built-in editor mounts after its deferred chunk resolves.
+    this.deferredEditors();
+    const document = this.host.nativeElement.ownerDocument;
+    if (document.activeElement !== target.origin &&
+        (target.origin.isConnected || document.activeElement !== document.body)) {
+      this.pendingEditorFocus.set(null);
+      return;
+    }
+
+    const node = this.projection().nodesByToken.get(target.token);
+    const row = node ? this.rowElement(node) : null;
+    const cells = row?.querySelectorAll<HTMLElement>('td[data-column-id]') ?? [];
+    const cell = [...cells].find(candidate => candidate.dataset['columnId'] === target.columnId);
+    const editor = cell?.querySelector<HTMLElement>('[data-tree-editor]');
+    if (editor) {
+      this.pendingEditorFocus.set(null);
+      editor.focus({ preventScroll: true });
+    }
   });
   private readonly viewportLifecycleEffect = effect((onCleanup) => {
     const virtualization = this.virtualizationOptions();
@@ -900,6 +930,7 @@ export class NeuTreeTableRendererComponent<
     if (state.kind === 'none' || token === null || this.editingOptions().mode === 'none') {
       this.closedEditToken = null;
       this.editSession.set(null);
+      this.pendingEditorFocus.set(null);
       return;
     }
     if (this.closedEditToken === token) return;
@@ -912,6 +943,7 @@ export class NeuTreeTableRendererComponent<
       this.editStateProposal.emit({ next: { kind: 'none' }, source: 'hidden' });
       this.closedEditToken = token;
       this.editSession.set(null);
+      this.pendingEditorFocus.set(null);
       return;
     }
     const current = this.editSession();
@@ -922,10 +954,13 @@ export class NeuTreeTableRendererComponent<
     }
     const created = createNeuTreeTableEditSession(state, node.value, this.columns());
     this.editSession.set(created);
-    if (created !== null) {
+    this.pendingEditorFocus.set(null);
+    if (this.browser && created !== null) {
       const columnId = state.kind === 'cell' ? state.columnId : created.entries.keys().next().value;
-      if (typeof columnId === 'string') {
-        this.scheduleFocus({ kind: 'editor', token: node.token, columnId });
+      const host = this.host.nativeElement;
+      const origin = host.ownerDocument.activeElement;
+      if (typeof columnId === 'string' && origin !== null && host.contains(origin)) {
+        this.pendingEditorFocus.set({ token: node.token, columnId, origin });
       }
     }
   }
@@ -935,6 +970,7 @@ export class NeuTreeTableRendererComponent<
     if (session === null) return;
     this.closedEditToken = session.token;
     this.editSession.set(null);
+    this.pendingEditorFocus.set(null);
     this.editStateProposal.emit({ next: { kind: 'none' }, source });
     this.scheduleFocus({ kind: 'row', token: neuExactKeyToken(session.state.key) });
   }
@@ -1104,25 +1140,16 @@ export class NeuTreeTableRendererComponent<
   private scheduleFocus(
     target:
       | { readonly kind: 'container' }
-      | { readonly kind: 'row'; readonly token: string }
-      | { readonly kind: 'editor'; readonly token: string; readonly columnId: string },
+      | { readonly kind: 'row'; readonly token: string },
   ): void {
     if (!this.browser) return;
     this.pendingFocus = afterNextRender(
       () => {
         this.pendingFocus = null;
         if (target.kind === 'container') this.tableElement()?.focus({ preventScroll: true });
-        else if (target.kind === 'row') {
+        else {
           const node = this.projection().nodesByToken.get(target.token);
           if (node) this.rowElement(node)?.focus({ preventScroll: true });
-        } else {
-          const node = this.projection().nodesByToken.get(target.token);
-          const row = node ? this.rowElement(node) : null;
-          const cells = row?.querySelectorAll<HTMLElement>('td[data-column-id]') ?? [];
-          const cell = [...cells].find(
-            (candidate) => candidate.dataset['columnId'] === target.columnId,
-          );
-          cell?.querySelector<HTMLElement>('[data-tree-editor]')?.focus({ preventScroll: true });
         }
       },
       { injector: this.injector },

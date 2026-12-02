@@ -39,6 +39,39 @@ beforeEach(() => TestBed.configureTestingModule({
 }).compileComponents());
 
 describe('NeuVirtualListComponent measured rows', () => {
+  it('discards obsolete, zero-height and duplicate observer measurements', async () => {
+    const callbacks: ResizeObserverCallback[] = [];
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(callback: ResizeObserverCallback) { callbacks.push(callback); }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    });
+    try {
+      const fixture = mount(Array.from({ length: 60 }, (_, i) => i));
+      fixture.componentRef.setInput('itemSize', 20);
+      fixture.componentRef.setInput('variableHeight', true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const root: HTMLElement = fixture.nativeElement;
+      const list = fixture.componentInstance;
+      const row = rendered(root)[0];
+      const staleRow = document.createElement('div');
+      staleRow.dataset['virtualKey'] = 'obsolete';
+      const entry = (target: HTMLElement, blockSize: number) =>
+        ({ target, borderBoxSize: [{ blockSize }] }) as unknown as ResizeObserverEntry;
+      callbacks[1]([entry(row, 0), entry(row, 20), entry(staleRow, 60), entry(row, NaN)], {} as ResizeObserver);
+      expect(list.scrollTo({ index: 3, align: 'start' })).toBe(true);
+      expect(viewportOf(root).scrollTop).toBe(60);
+      fixture.componentRef.setInput('variableHeight', false);
+      fixture.detectChanges();
+      callbacks[1]([entry(row, 60)], {} as ResizeObserver);
+      expect(viewportOf(root).scrollTop).toBe(60);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('anchors on content when overscan rows resize and gives explicit navigation priority', async () => {
     const callbacks: ResizeObserverCallback[] = [];
     const unobserve = vi.fn();

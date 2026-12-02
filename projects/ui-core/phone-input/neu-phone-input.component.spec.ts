@@ -29,6 +29,18 @@ describe('NeuPhoneInputComponent', () => {
     return fixture.debugElement.query(By.directive(NeuSelectComponent)).componentInstance;
   }
 
+  it('shows the country code when the locale data has no display name', () => {
+    const display = vi.spyOn(Intl.DisplayNames.prototype, 'of').mockReturnValue(undefined);
+    try {
+      const fixture = TestBed.createComponent(NeuPhoneInputComponent);
+      fixture.componentRef.setInput('defaultRegion', 'ES');
+      fixture.detectChanges();
+      expect(countryControl(fixture).options().find(option => option.value === 'ES')?.label).toBe('ES (+34)');
+    } finally {
+      display.mockRestore();
+    }
+  });
+
   it('uses strict metadata and preserves the raw text of incomplete and invalid values', () => {
     expect(createNeuPhoneInputValue('  ', 'ES')).toBeNull();
     expect(createNeuPhoneInputValue('612 34', 'ES')).toEqual({ region: 'ES', raw: '612 34', e164: null });

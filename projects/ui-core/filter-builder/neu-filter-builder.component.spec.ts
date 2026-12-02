@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { NeuSelectHarness } from '@neural-ui/core/testing';
@@ -6,6 +7,37 @@ import type { NeuFilterExpression } from '@neural-ui/core/table';
 import { NeuFilterBuilderComponent } from './neu-filter-builder.component';
 
 describe('NeuFilterBuilderComponent', () => {
+  it('lets a custom editor update precisely one condition through its template context', () => {
+    @Component({
+      imports: [NeuFilterBuilderComponent],
+      template: `
+        <neu-filter-builder [fields]="fields" [value]="filter" [editor]="custom" (valueChange)="proposals.push($event)" />
+        <ng-template #custom let-setValue="setValue">
+          <button type="button" class="custom-value" (click)="setValue(3)">Priority 3</button>
+        </ng-template>
+      `,
+    })
+    class CustomEditorHost {
+      readonly fields = [{ field: 'priority', label: 'Priority', type: 'number' }] as const;
+      readonly filter: NeuFilterExpression<'priority'> = {
+        kind: 'group', operator: 'and',
+        children: [{ kind: 'condition', field: 'priority', rule: 'equals', value: 1 }],
+      };
+      readonly proposals: Array<NeuFilterExpression<'priority'> | null> = [];
+    }
+
+    const fixture = TestBed.createComponent(CustomEditorHost);
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    host.querySelector<HTMLButtonElement>('.custom-value')!.click();
+    fixture.detectChanges();
+    [...host.querySelectorAll('button')].find(button => button.textContent?.trim() === 'Apply filters')!.click();
+    expect(fixture.componentInstance.proposals).toEqual([{
+      kind: 'group', operator: 'and',
+      children: [{ kind: 'condition', field: 'priority', rule: 'equals', value: 3 }],
+    }]);
+  });
+
   function create(value: NeuFilterExpression<'priority'> | null = null) {
     const fixture = TestBed.createComponent(NeuFilterBuilderComponent<'priority'>);
     fixture.componentRef.setInput('fields', [

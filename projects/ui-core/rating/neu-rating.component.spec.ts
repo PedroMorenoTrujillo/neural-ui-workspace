@@ -35,6 +35,23 @@ describe('NeuRatingComponent', () => {
     expect(buttons()[0].tabIndex).toBe(0);
   });
 
+  it('previews stars with the pointer and clears the preview when it leaves', () => {
+    const { fixture, component, buttons } = mount();
+    const valueChange = vi.fn();
+    component.value.subscribe(valueChange);
+    buttons()[2].dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.detectChanges();
+    expect(component.getFill(3)).toBe('currentColor');
+    expect(component.getFill(4)).toBe('transparent');
+    buttons()[2].dispatchEvent(new MouseEvent('mouseleave'));
+    fixture.detectChanges();
+    expect(component.getFill(3)).toBe('transparent');
+    expect(valueChange).not.toHaveBeenCalled();
+    fixture.componentRef.setInput('step', .5);
+    fixture.detectChanges();
+    expect(component.ratingOptions()).toEqual([.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]);
+  });
+
   it('selects an integer and clears to null when the selected star is activated again', () => {
     const { component, buttons } = mount();
     const changes = vi.fn();

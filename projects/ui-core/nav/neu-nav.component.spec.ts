@@ -1481,6 +1481,27 @@ describe('NeuNavComponent', () => {
     vi.useRealTimers();
   });
 
+  it('keeps the collapsed flyout open when keyboard focus enters it and restores focus on Escape', async () => {
+    const f = TestBed.createComponent(NeuNavComponent);
+    f.componentRef.setInput('items', GROUP_ITEMS);
+    f.componentRef.setInput('collapsed', true);
+    f.detectChanges();
+    const trigger: HTMLButtonElement = f.nativeElement.querySelector('.neu-nav__group button');
+    trigger.focus();
+    f.detectChanges();
+    await f.whenStable();
+    const group: HTMLElement = f.nativeElement.querySelector('.neu-nav__group');
+    const flyout: HTMLElement = f.nativeElement.querySelector('.neu-nav__flyout');
+    const action = flyout.querySelector<HTMLElement>('a, button')!;
+    group.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
+    action.focus();
+    expect(f.componentInstance.flyoutState()).not.toBeNull();
+    action.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    f.detectChanges();
+    expect(f.componentInstance.flyoutState()).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it('controlled collapse emits a proposal without changing applied state', () => {
     const f = TestBed.createComponent(NeuNavComponent);
     f.componentRef.setInput('collapsed', false);

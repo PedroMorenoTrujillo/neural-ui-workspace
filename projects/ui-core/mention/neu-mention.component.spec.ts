@@ -53,6 +53,22 @@ function setup() {
 }
 
 describe('NeuMentionComponent', () => {
+  it('closes suggestions and reports touch when focus leaves without applying a choice', () => {
+    const { fixture, host, root, input, type, options } = setup();
+    const mention = fixture.debugElement.children[0].componentInstance as NeuMentionComponent;
+    const touch = vi.fn();
+    mention.touch.subscribe(touch);
+    input.focus();
+    type('@al');
+    expect(options()).toHaveLength(2);
+    input.blur();
+    fixture.detectChanges();
+    expect(options()).toHaveLength(0);
+    expect(root.querySelector('textarea')?.value).toBe('@al');
+    expect(host.queries).toEqual(['al', null]);
+    expect(touch).toHaveBeenCalledOnce();
+  });
+
   it('keeps focus and replaces only the complete token around the caret', () => {
     const { host, input, options, type, key } = setup();
     input.focus();

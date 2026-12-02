@@ -152,6 +152,19 @@ describe('NeuBlockUIComponent interaction blocking', () => {
     expect(button.hasAttribute('inert')).toBe(false);
     expect(button.hasAttribute('data-neu-block-ui-inert')).toBe(false);
   });
+
+  it('preserves inert set by the application when an interaction blocker is destroyed', async () => {
+    const f = TestBed.createComponent(BlockUIComponentHostComponent);
+    f.detectChanges();
+    const button: HTMLButtonElement = f.nativeElement.querySelector('button');
+    button.inert = true;
+    button.setAttribute('inert', '');
+    f.componentInstance.blocked.set(true);
+    f.detectChanges();
+    await f.whenStable();
+    f.destroy();
+    expect(button.hasAttribute('inert')).toBe(true);
+  });
 });
 
 // Host component para probar la directiva / Host component to test the directive

@@ -22,6 +22,23 @@ function edit(field: HTMLInputElement, value: string): void {
 describe('NeuDateTimeRangeInputComponent', () => {
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }));
 
+  it('forwards touch from both endpoints and displays a supplied validation message', async () => {
+    const fixture = TestBed.createComponent(NeuDateTimeRangeInputComponent);
+    fixture.componentRef.setInput('invalid', true);
+    fixture.componentRef.setInput('errors', [{ kind: 'availability', message: 'Unavailable period' }]);
+    fixture.detectChanges();
+    const touch = vi.fn();
+    fixture.componentInstance.touch.subscribe(touch);
+    const host: HTMLElement = fixture.nativeElement;
+    for (const endpoint of host.querySelectorAll('input')) {
+      endpoint.focus();
+      endpoint.blur();
+      await Promise.resolve();
+    }
+    expect(touch).toHaveBeenCalledTimes(2);
+    expect(host.textContent).toContain('Unavailable period');
+  });
+
   it('rejects reversed ranges, then publishes a corrected civil range through Signal Forms', () => {
     const fixture = TestBed.createComponent(FormExample);
     fixture.detectChanges();

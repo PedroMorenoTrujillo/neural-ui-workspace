@@ -22,11 +22,11 @@ import { NEU_ICON_RESOLVER, type NeuIconKey } from '@neural-ui/core/foundation';
   template: `
     @if (rendered(); as render) {
       <ng-container *ngComponentOutlet="render.component; inputs: render.inputs" />
-    } @else if (path(); as shape) {
+    } @else if (fallbackPath(); as shape) {
       <svg viewBox="0 0 24 24" aria-hidden="true" [attr.stroke-width]="strokeWidth()">
         <path [attr.d]="shape" />
       </svg>
-    } @else if (text(); as glyph) {
+    } @else if (fallbackText(); as glyph) {
       <span aria-hidden="true">{{ glyph }}</span>
     }
   `,
@@ -53,16 +53,7 @@ export class InternalNeuIconOutletComponent {
     }) ?? null,
   );
 
-  // The calling component owns only the affordances it actually uses.
-  protected path(): string | null {
-    return this.rendered() ? null : this.fallbackPath();
-  }
-
-  protected text(): string | null {
-    return this.rendered() || this.path() ? null : this.fallbackText();
-  }
-
   protected visible(): boolean {
-    return !!(this.rendered() || this.path() || this.text());
+    return !!(this.rendered() || this.fallbackPath() || this.fallbackText());
   }
 }

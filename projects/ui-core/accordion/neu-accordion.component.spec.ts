@@ -217,6 +217,18 @@ describe('NeuAccordionComponent N2-020', () => {
     expect(changes).not.toHaveBeenCalled();
   });
 
+  it('collapses only the selected entry when several panels are expanded', () => {
+    const { fixture, component } = createAccordion({ multiple: true, initialExpandedKeys: ['billing', 'security'] });
+    const next = vi.fn();
+    component.expandedKeysChange.subscribe(next);
+    const buttons: NodeListOf<HTMLButtonElement> = fixture.nativeElement.querySelectorAll('button');
+    buttons[0].click();
+    fixture.detectChanges();
+    expect(next).toHaveBeenCalledWith(['security']);
+    expect(buttons[0].getAttribute('aria-expanded')).toBe('false');
+    expect(buttons[1].getAttribute('aria-expanded')).toBe('true');
+  });
+
   it('supports Arrow/Home/End navigation and skips disabled headers', () => {
     const { fixture } = createAccordion();
     const headers = [...fixture.nativeElement.querySelectorAll('.neu-accordion__header')] as HTMLButtonElement[];

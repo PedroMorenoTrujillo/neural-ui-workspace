@@ -20,6 +20,27 @@ describe('NeuInlineEditorComponent N2-009', () => {
     }).compileComponents(),
   );
 
+  it('discards a draft silently when its owning form resets the editor', async () => {
+    const fixture = await setup({ value: 'Atlas' });
+    const component = fixture.componentInstance;
+    const root: HTMLElement = fixture.nativeElement;
+    const committed = vi.fn();
+    const cancelled = vi.fn();
+    component.valueCommitted.subscribe(committed);
+    component.editCancel.subscribe(cancelled);
+    root.querySelector<HTMLButtonElement>('.neu-inline-editor__display')!.click();
+    await fixture.whenStable();
+    const input = root.querySelector<HTMLInputElement>('.neu-inline-editor__edit input')!;
+    input.value = 'Draft';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    component.reset();
+    await fixture.whenStable();
+    expect(root.querySelector('.neu-inline-editor__edit')).toBeNull();
+    expect(root.querySelector('.neu-inline-editor__display')?.textContent).toContain('Atlas');
+    expect(committed).not.toHaveBeenCalled();
+    expect(cancelled).not.toHaveBeenCalled();
+  });
+
   it('names the Neural edit trigger independently of its displayed value', async () => {
     const fixture = await setup({ value: 'Atlas', editLabel: 'Edit customer' });
     const trigger = fixture.nativeElement.querySelector('.neu-inline-editor__display') as HTMLButtonElement;

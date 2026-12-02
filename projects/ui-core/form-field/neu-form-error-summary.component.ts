@@ -69,7 +69,7 @@ export class NeuFormErrorSummaryComponent {
     } catch {
       return;
     }
-    if (this.destroyRef.destroyed || navigation !== this.navigation) return;
+    if (this.destroyRef.destroyed || !this.isActiveError(navigation, error.controlId)) return;
     const target = this.document.getElementById(error.controlId);
     if (target) {
       target.focus();
@@ -78,8 +78,12 @@ export class NeuFormErrorSummaryComponent {
     }
     afterNextRender({
       write: () => {
-        if (navigation === this.navigation) this.document.getElementById(error.controlId)?.focus();
+        if (this.isActiveError(navigation, error.controlId)) this.document.getElementById(error.controlId)?.focus();
       },
     }, { injector: this.injector });
+  }
+
+  private isActiveError(navigation: number, controlId: string): boolean {
+    return navigation === this.navigation && this.errors().some(error => error.controlId === controlId);
   }
 }

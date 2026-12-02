@@ -230,7 +230,7 @@ export class NeuAccordionComponent<
 
     if (willExpand) {
       current.push(id);
-    } else if (currentIndex >= 0) {
+    } else {
       current.splice(currentIndex, 1);
     }
 

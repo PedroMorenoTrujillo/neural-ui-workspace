@@ -286,4 +286,42 @@ describe('NeuTreeTable 2 fixed-height virtualization integration', () => {
       value: originalResizeObserver,
     });
   });
+
+  it('coalesces repeated resize and scroll notifications and publishes only a changed range', async () => {
+    const callbacks: ResizeObserverCallback[] = [];
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(callback: ResizeObserverCallback) { callbacks.push(callback); }
+      observe() {}
+      disconnect() {}
+    });
+    const fixture = TestBed.createComponent(VirtualHostComponent);
+    try {
+      fixture.detectChanges();
+      await nextFrame();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const viewport = fixture.nativeElement.querySelector('.neu-tree-table2__viewport') as HTMLElement;
+      const notifyResize = () => callbacks.at(-1)!([], {} as ResizeObserver);
+      const initialRanges = fixture.componentInstance.ranges().length;
+
+      notifyResize();
+      viewport.dispatchEvent(new Event('scroll'));
+      await nextFrame();
+      fixture.detectChanges();
+      expect(fixture.componentInstance.ranges()).toHaveLength(initialRanges);
+
+      vi.spyOn(viewport, 'clientHeight', 'get').mockReturnValue(120);
+      notifyResize();
+      notifyResize();
+      await nextFrame();
+      fixture.detectChanges();
+      expect(fixture.componentInstance.ranges()).toHaveLength(initialRanges + 1);
+      expect(fixture.componentInstance.ranges().at(-1)).toMatchObject({
+        visible: { start: 0, end: 6 }, reason: 'resize',
+      });
+    } finally {
+      fixture.destroy();
+      vi.unstubAllGlobals();
+    }
+  }, 15_000);
 });

@@ -16,6 +16,15 @@ function mk(inputs: Record<string, unknown> = {}) {
   return { f, comp: f.componentInstance as any };
 }
 
+describe('NeuInput compatibility signals', () => {
+  it('keeps projected start-content aliases consistent with the named icon API', () => {
+    const { f } = mk({ icon: 'search', iconPosition: 'left' });
+    expect(f.componentInstance.startIconPath()).toBe('');
+    expect(f.componentInstance.hasStartContent()).toBe(false);
+    expect(f.nativeElement.querySelector('neu-icon-outlet')).not.toBeNull();
+  });
+});
+
 function composeText(element: HTMLInputElement, intermediate: string, final: string): void {
   element.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
   element.value = intermediate;

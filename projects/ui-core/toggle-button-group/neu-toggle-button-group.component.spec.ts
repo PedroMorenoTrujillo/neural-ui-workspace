@@ -47,6 +47,26 @@ describe('NeuToggleButtonGroupComponent', () => {
     expect(text).toContain('Mes');
   });
 
+  it('can reset the form without changing or re-emitting a value supplied by the owner', () => {
+    const { comp } = mk();
+    comp.value.set('week');
+    const change = vi.fn();
+    comp.value.subscribe(change);
+    comp.reset();
+    expect(comp.value()).toBe('week');
+    expect(change).not.toHaveBeenCalled();
+  });
+
+  it('moves focus by keyboard through the rendered option buttons', () => {
+    const { f, comp } = mk();
+    const buttons = [...(f.nativeElement as HTMLElement).querySelectorAll('button')];
+    buttons[0].focus();
+    buttons[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    f.detectChanges();
+    expect(document.activeElement).toBe(buttons[1]);
+    expect(comp.value()).toBeNull();
+  });
+
   it('should apply size class', () => {
     const { f } = mk({ size: 'lg' });
     expect(f.nativeElement.querySelector('.neu-toggle-group--lg')).toBeTruthy();

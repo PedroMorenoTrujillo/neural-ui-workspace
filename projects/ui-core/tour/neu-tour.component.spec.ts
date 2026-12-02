@@ -6,6 +6,29 @@ import { NEURAL_LOCALE } from '@neural-ui/core/foundation';
 import { NeuTourComponent } from './neu-tour.component';
 
 describe('NeuTourComponent', () => {
+  it('lets a keyboard-activated Skip propose dismissal without changing the owner state', async () => {
+    const fixture = TestBed.createComponent(NeuTourComponent);
+    const overlay = TestBed.inject(OverlayContainer).getContainerElement();
+    const target = document.createElement('button');
+    target.id = 'tour-test-skip-target';
+    document.body.append(target);
+    try {
+      fixture.componentRef.setInput('open', true);
+      fixture.componentRef.setInput('steps', [{ title: 'Search', description: 'Find a task', targetId: target.id }]);
+      const request = vi.fn();
+      fixture.componentInstance.dismissed.subscribe(request);
+      await fixture.whenStable();
+      const skip = [...overlay.querySelectorAll('button')].find(button => button.textContent?.trim() === 'Skip')!;
+      skip.focus();
+      skip.click();
+      expect(request).toHaveBeenCalledOnce();
+      expect(fixture.componentInstance.open()).toBe(true);
+    } finally {
+      target.remove();
+      fixture.destroy();
+    }
+  });
+
   it('anchors late targets and proposes navigation and Escape dismissal', async () => {
     const fixture = TestBed.createComponent(NeuTourComponent);
     const document = TestBed.inject(DOCUMENT);

@@ -55,6 +55,32 @@ describe('NeuScrollTopComponent', () => {
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
   });
 
+  it('returns keyboard focus to the main landmark for a window target and honors a custom icon', async () => {
+    const local = TestBed.createComponent(NeuScrollTopComponent);
+    const main = document.createElement('main');
+    document.body.prepend(main);
+    const restoreScroll = replaceGlobalProperty(window, 'scrollY', 120);
+    const restoreScrollTo = replaceGlobalProperty(window, 'scrollTo', vi.fn());
+    try {
+      local.componentRef.setInput('icon', 'chevron-left');
+      local.componentRef.setInput('threshold', 100);
+      local.detectChanges();
+      await local.whenStable();
+      window.dispatchEvent(new Event('scroll'));
+      local.detectChanges();
+      const button: HTMLButtonElement = local.nativeElement.querySelector('button');
+      button.focus();
+      button.click();
+      expect(document.activeElement).toBe(main);
+      expect(main.hasAttribute('tabindex')).toBe(false);
+    } finally {
+      local.destroy();
+      restoreScroll();
+      restoreScrollTo();
+      main.remove();
+    }
+  });
+
   it.each([null, '3'])('returns keyboard focus to the parent and preserves its tabindex (%s)', async (tabindex) => {
     const local = TestBed.createComponent(HostComponent);
     local.componentInstance.target = 'parent';

@@ -104,9 +104,12 @@ describe('optional application-owned Neural Icons integration', () => {
 
     const fixture = TestBed.createComponent(InternalNeuIconOutletComponent);
     fixture.componentRef.setInput('icon', 'save');
+    fixture.componentRef.setInput('fallbackPath', 'M2 2L8 8');
+    fixture.componentRef.setInput('fallbackText', 'Save');
     fixture.detectChanges();
     await fixture.whenStable();
 
     expect(fixture.nativeElement.querySelector('neural-icon svg')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector(':scope > svg, :scope > span')).toBeNull();
   });
 });

@@ -1,4 +1,5 @@
-import { Component, signal, viewChild } from '@angular/core';
+import { Component, EnvironmentInjector, createComponent, signal, viewChild } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { NeuFormErrorSummaryComponent, type NeuFormSummaryError } from './neu-form-error-summary.component';
@@ -18,6 +19,22 @@ class SummaryExample {
 }
 
 describe('NeuFormErrorSummary', () => {
+  it('uses a relative escaped fragment when the render document has no location', () => {
+    const renderDocument = document.implementation.createHTMLDocument();
+    TestBed.overrideProvider(DOCUMENT, { useValue: renderDocument });
+    const host = renderDocument.createElement('neu-form-error-summary');
+    const ref = createComponent(NeuFormErrorSummaryComponent, {
+      environmentInjector: TestBed.inject(EnvironmentInjector), hostElement: host,
+    });
+    try {
+      ref.setInput('errors', [{ controlId: 'postal code:ES', message: 'Enter the postal code' }]);
+      ref.changeDetectorRef.detectChanges();
+      expect(host.querySelector('a')?.getAttribute('href')).toBe('#postal%20code%3AES');
+    } finally {
+      ref.destroy();
+    }
+  });
+
   it('focuses the summary after submit and each target after activation', async () => {
     const fixture = TestBed.createComponent(SummaryExample);
     fixture.detectChanges();
@@ -90,5 +107,46 @@ describe('NeuFormErrorSummary', () => {
     await fixture.whenStable();
     expect(revealCount).toBe(1);
     expect(document.activeElement?.id).toBe('summary-first');
+  });
+
+  it('leaves focus with another control when an outstanding reveal finishes after destruction', async () => {
+    const fixture = TestBed.createComponent(SummaryExample);
+    let finish!: () => void;
+    const pending = new Promise<void>(resolve => { finish = resolve; });
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    try {
+      fixture.componentInstance.errors.set([{
+        controlId: 'summary-first', message: 'Enter the name', reveal: () => pending,
+      }]);
+      await fixture.whenStable();
+      fixture.nativeElement.querySelector('a').click();
+      fixture.destroy();
+      outside.focus();
+      finish();
+      await pending;
+      expect(document.activeElement).toBe(outside);
+    } finally {
+      outside.remove();
+    }
+  });
+
+  it('does not focus the target when the form has cleared the error during its reveal', async () => {
+    const fixture = TestBed.createComponent(SummaryExample);
+    let finish!: () => void;
+    const pending = new Promise<void>(resolve => { finish = resolve; });
+    const example = fixture.componentInstance;
+    example.errors.set([{
+      controlId: 'summary-first', message: 'Enter the name', reveal: () => pending,
+    }]);
+    await fixture.whenStable();
+    const target: HTMLInputElement = fixture.nativeElement.querySelector('#summary-first');
+    const focus = vi.spyOn(target, 'focus');
+    fixture.nativeElement.querySelector('a').click();
+    example.errors.set([]);
+    await fixture.whenStable();
+    finish();
+    await pending;
+    expect(focus).not.toHaveBeenCalled();
   });
 });
