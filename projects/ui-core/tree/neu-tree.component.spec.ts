@@ -82,6 +82,85 @@ describe('NeuTreeComponent controlled C6', () => {
     expect(rows(fixture)[0].tabIndex).toBe(0);
   });
 
+  it('does not request the same expanded branch twice for one applied hierarchy revision', async () => {
+    const root: NeuTreeNode<Item, string> = { key: 'lazy', data: { id: 'lazy' }, label: 'Lazy branch' };
+    const fixture = create({
+      nodes: [root],
+      hierarchy: { revision: 1, roots: ['lazy'], children: [{ parentKey: 'lazy', state: 'unloaded' }] },
+    });
+    const requests = vi.fn();
+    fixture.componentInstance.childrenRequest.subscribe(requests);
+    for (let revision = 0; revision < 2; revision++) {
+      fixture.componentRef.setInput('expandedKeys', ['lazy']);
+      fixture.detectChanges();
+      await fixture.whenStable();
+    }
+
+    expect(requests).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      parentKey: 'lazy', hierarchyRevision: 1, reason: 'expand',
+    }));
+    fixture.componentRef.setInput('hierarchy', {
+      revision: 2, roots: ['lazy'], children: [{ parentKey: 'lazy', state: 'unloaded' }],
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(requests).toHaveBeenLastCalledWith(expect.objectContaining({ hierarchyRevision: 2 }));
+    expect(requests).toHaveBeenCalledTimes(2);
+  });
+
+  it('reports the empty tree without trying to focus a vanished branch', async () => {
+    const fixture = create({ expandedKeys: ['root'] });
+    await fixture.whenStable();
+    rows(fixture)[1].focus();
+    fixture.componentRef.setInput('nodes', []);
+    fixture.componentRef.setInput('hierarchy', { revision: 2, roots: [], children: [] });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+
+    expect(rows(fixture)).toEqual([]);
+    expect(fixture.nativeElement.querySelector('[role="status"]').textContent).toContain('No nodes available');
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('keeps focus outside when a queued keyboard focus visit loses its owner', async () => {
+    const fixture = create();
+    await fixture.whenStable();
+    const external = document.createElement('button');
+    document.body.append(external);
+    try {
+      const root = rows(fixture)[0];
+      root.focus();
+      root.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+      external.focus();
+      fixture.detectChanges();
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+      expect(document.activeElement).toBe(external);
+    } finally {
+      external.remove();
+    }
+  });
+
+  it('keeps horizontal focus on the same row for a root without a related child or parent', async () => {
+    const fixture = create({
+      nodes: [
+        { key: 'lazy', data: { id: 'lazy' }, label: 'Lazy branch' },
+        { key: 'other', data: { id: 'other' }, label: 'Other root' },
+      ],
+      hierarchy: { revision: 1, roots: ['lazy', 'other'], children: [{ parentKey: 'lazy', state: 'unloaded' }] },
+      expandedKeys: ['lazy'],
+    });
+    await fixture.whenStable();
+    const [lazy, other] = rows(fixture);
+    expect(lazy.getAttribute('aria-expanded')).toBe('true');
+    lazy.focus();
+    await pressFocused(fixture, 'ArrowRight');
+    expect(document.activeElement).toBe(lazy);
+    other.focus();
+    await pressFocused(fixture, 'ArrowLeft');
+    expect(document.activeElement).toBe(other);
+  });
+
   it('does not refocus after an explicit blur without a related target', async () => {
     const fixture = create({ expandedKeys: ['root'] });
     await fixture.whenStable();

@@ -8,13 +8,16 @@ import type { NeuVirtualListRange } from './neu-virtual-list.types';
   imports: [NeuVirtualListComponent, NeuVirtualItemDirective],
   template: `<neu-virtual-list [items]="items()" [itemKey]="key" [visibleRows]="2"
     [itemSize]="20">
-    <ng-template [neuVirtualItem]="items()" [neuVirtualItemKey]="key"
-      let-item let-index="index" let-key="key">
-      <span class="custom">{{ index }}:{{ key }}:{{ item.label }}</span>
-    </ng-template>
+    @if (custom()) {
+      <ng-template [neuVirtualItem]="items()" [neuVirtualItemKey]="key"
+        let-item let-index="index" let-key="key">
+        <span class="custom">{{ index }}:{{ key }}:{{ item.label }}</span>
+      </ng-template>
+    }
   </neu-virtual-list>`,
 })
 class Host {
+  readonly custom = signal(true);
   items = signal<readonly { key: string; label: string }[]>([
     { key: 'a', label: 'Alpha' }, { key: 'b', label: 'Beta' }, { key: 'c', label: 'Gamma' },
   ]);
@@ -100,6 +103,9 @@ describe('NeuVirtualListComponent measured rows', () => {
       expect(list.scrollTo({ index: 2, align: 'start' })).toBe(true);
       fixture.detectChanges();
       expect(viewport.scrollTop).toBe(40);
+      measure(4, 45);
+      fixture.detectChanges();
+      expect(viewport.scrollTop).toBe(40);
       measure(0, 45, true);
       fixture.detectChanges();
       expect(viewport.scrollTop).toBe(65);
@@ -154,6 +160,23 @@ describe('NeuVirtualListComponent fixed-height window', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.custom')?.textContent?.trim()).toBe('0:a:Alpha');
     expect(fixture.nativeElement.querySelectorAll('.custom')).toHaveLength(3);
+  });
+
+  it('updates projected content without replacing the mounted row when a template is applied again', () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.detectChanges();
+    const first = rendered(fixture.nativeElement)[0];
+    expect(first.querySelector('.custom')?.textContent).toBe('0:a:Alpha');
+
+    fixture.componentInstance.custom.set(false);
+    fixture.detectChanges();
+    expect(first.querySelector('.custom')).toBeNull();
+    expect(rendered(fixture.nativeElement)[0]).toBe(first);
+
+    fixture.componentInstance.custom.set(true);
+    fixture.detectChanges();
+    expect(first.querySelector('.custom')?.textContent).toBe('0:a:Alpha');
+    expect(rendered(fixture.nativeElement)[0]).toBe(first);
   });
 
   it('renders an empty status and no phantom domain node', () => {
