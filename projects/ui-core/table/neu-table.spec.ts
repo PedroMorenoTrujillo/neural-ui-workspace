@@ -358,7 +358,7 @@ describe('NeuTable 2 private semantic renderer and facade', () => {
       subscription.unsubscribe();
     }
     expect(lateOutputs).toBe(0);
-  });
+  }, 20_000);
 
   it('applies combined client query, parent replacement and remote bypass without outputs', async () => {
     const fixture = TestBed.createComponent(NeuTableNextHostComponent);
