@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { N2_COVERAGE_FLOOR, evaluateN2CoverageHardGate } from './lib/n2-coverage-hard-gate.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 const update = process.argv.includes('--update');
@@ -11,6 +12,8 @@ if (!existsSync(coveragePath) || !existsSync(runPath)) {
   process.exit(1);
 }
 const coverage = JSON.parse(readFileSync(coveragePath, 'utf8')).total;
+if (!evaluateN2CoverageHardGate(coverage).ok) throw new Error('Coverage is below the documented minimum');
+const minimum = 100 * N2_COVERAGE_FLOOR.numerator / N2_COVERAGE_FLOOR.denominator;
 const run = JSON.parse(readFileSync(runPath, 'utf8'));
 if (run.exitCode !== 0 || !Number.isSafeInteger(run.tests) || run.tests < 1) {
   throw new Error('Canonical N2 test count is missing from the coverage run');
@@ -24,7 +27,7 @@ const block = [
   `- **Version:** ${packageJson.version}`,
   `- **Entry points:** ${entryPoints}`,
   `- **Automated tests:** ${tests}`,
-  `- **Coverage:** ${coverage.statements.pct}% statements · ${coverage.branches.pct}% branches · ${coverage.functions.pct}% functions · ${coverage.lines.pct}% lines`,
+  `- **Minimum tested coverage:** ${minimum}% for statements, branches, functions and lines`,
   '<!-- neural-ui-metrics:end -->',
 ].join('\n');
 const files = [join(root, 'README.md'), join(root, 'projects/ui-core/README.md')];

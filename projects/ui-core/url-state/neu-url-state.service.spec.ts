@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { ErrorHandler } from '@angular/core';
+import { NavigationEnd, provideRouter, Router } from '@angular/router';
+import { filter, firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 import { NeuUrlStateService } from './neu-url-state.service';
 
@@ -80,6 +82,50 @@ describe('NeuUrlStateService', () => {
   it('should return null for non-existent param', () => {
     const val = service.getParam('nonexistent')();
     expect(val).toBeNull();
+  });
+
+  it('keeps both writes when the router supersedes a pending navigation', async () => {
+    const finishes: Array<(value: boolean) => void> = [];
+    vi.spyOn(router, 'navigate').mockImplementation(() => new Promise(resolve => finishes.push(resolve)));
+    service.patchParams({ page: '2', view: 'details' });
+    service.setParam('view', 'details');
+    await Promise.resolve();
+    expect(router.navigate).toHaveBeenLastCalledWith([], expect.objectContaining({
+      queryParams: { page: '2', view: 'details' },
+    }));
+    finishes[0](false);
+    await Promise.resolve();
+    expect(service.params()).toMatchObject({ page: '2', view: 'details' });
+    finishes[1](true);
+    await Promise.resolve();
+    expect(service.getParam('view')()).toBeNull();
+  });
+
+  it('reads one string from repeated parameters and ignores inherited names', async () => {
+    await router.navigateByUrl('/?tag=one&tag=two');
+    expect(service.getParam('tag')()).toBe('one');
+    expect(service.getParam('constructor')()).toBeNull();
+  });
+
+  it('clears old filters, keeps a subsequent write and preserves the fragment', async () => {
+    await router.navigateByUrl('/?old=yes#examples');
+    const finished = firstValueFrom(router.events.pipe(filter(event => event instanceof NavigationEnd)));
+    service.clearParams();
+    service.patchParams({ q: 'demo' });
+    expect(service.params()).toEqual({ q: 'demo' });
+    await finished;
+    expect(router.url).toBe('/?q=demo#examples');
+  });
+
+  it('rolls back a rejected write and reports the error through Angular', async () => {
+    const error = new Error('Navigation failed');
+    const reported = vi.spyOn(TestBed.inject(ErrorHandler), 'handleError').mockImplementation(() => {});
+    vi.spyOn(router, 'navigate').mockRejectedValue(error);
+    service.setParam('tab', 'new');
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(service.getParam('tab')()).toBeNull();
+    expect(reported).toHaveBeenCalledWith(error);
   });
 
   it('should set and get a param', async () => {

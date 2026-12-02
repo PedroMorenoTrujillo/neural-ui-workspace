@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const uiCore = join(root, 'projects/ui-core');
 
 const nonVisualEntryPoints = new Set([
@@ -12,12 +13,6 @@ const nonVisualEntryPoints = new Set([
   'option-api',
   'url-state',
   'testing',
-]);
-const nonDemoEntryPoints = new Set(['button', 'confirm-dialog', 'toggle-button-group', 'testing']);
-const demoEntryPointOverrides = new Map([
-  ['animate-on-scroll', 'utilities-demo'],
-  ['key-filter', 'utilities-demo'],
-  ['ripple', 'utilities-demo'],
 ]);
 
 function dirs(path) {
@@ -104,24 +99,37 @@ if (packageJson) {
   }
 }
 
-const showcasePagesRoot = join(
-  root,
-  '..',
-  process.env.NEURAL_UI_SHOWCASE_PATH ?? 'neural-ui-showcase',
-  'projects/showcase/src/app/pages',
-);
-if (existsSync(showcasePagesRoot)) {
-  for (const entry of entryPoints) {
-    if (nonVisualEntryPoints.has(entry) || nonDemoEntryPoints.has(entry)) {
-      continue;
-    }
-
-    const demoName =
-      demoEntryPointOverrides.get(entry) ?? (entry === 'modal' ? 'dialog-demo' : `${entry}-demo`);
-    if (!existsSync(join(showcasePagesRoot, demoName))) {
-      violations.push(`ui-core/${entry}: missing showcase demo page ${demoName}`);
+const showcasePath = resolve(root, '..', process.env.NEURAL_UI_SHOWCASE_PATH ?? 'neural-ui-showcase-v2');
+if (existsSync(showcasePath) || process.env.NEURAL_UI_SHOWCASE_PATH) {
+  const docs = join(showcasePath, 'projects/showcase/src/app/v2-docs');
+  const catalog = JSON.parse(readFileSync(join(docs, 'component-catalog.json'), 'utf8')).components;
+  const pages = JSON.parse(readFileSync(join(docs, 'document-registry.json'), 'utf8')).pages
+    .filter(page => page.kind === 'component' && page.status === 'published');
+  const contracts = JSON.parse(readFileSync(join(uiCore, 'public-contract.v2.json'), 'utf8')).items
+    .filter(item => item.status === 'SUPPORTED');
+  const live = new Set(pages.map(page => page.component.apiSource));
+  const supported = new Map(contracts.map(item => [item.id, item]));
+  const liveSlugs = new Set(pages.map(page => page.path));
+  for (const component of catalog) {
+    if (component.status === 'live' && !liveSlugs.has(`/components/${component.slug}`)) {
+      violations.push(`${component.name}: published catalog entry has no V2 showcase page`);
     }
   }
+  for (const item of contracts) {
+    if (item.kind === 'component' && !live.has(item.id)) {
+      violations.push(`${item.id}: missing published V2 showcase page`);
+    }
+  }
+  for (const page of pages) {
+    const item = supported.get(page.component.apiSource);
+    if (!item || item.name !== page.component.publicName || item.selector !== page.component.selector ||
+        page.component.entrypoint !== `@neural-ui/core/${item.entrypoint.slice(2)}`) {
+      violations.push(`${page.path}: showcase page disagrees with the public Core contract`);
+    }
+  }
+  console.log(`Checked ${pages.length} published component and directive pages against Core.`);
+} else {
+  console.log('V2 showcase checkout unavailable. Cross-repository page check skipped.');
 }
 
 if (violations.length) {

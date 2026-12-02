@@ -271,4 +271,18 @@ describe('NeuVirtualListComponent fixed-height window', () => {
     fixture.destroy();
     expect(fixture.componentInstance.scrollTo({ index: 1 })).toBe(false);
   });
+
+  it('keeps nearest alignment stable for a row taller than the viewport', async () => {
+    const fixture = mount([0, 1, 2]);
+    await fixture.whenStable();
+    const viewport = viewportOf(fixture.nativeElement);
+    Object.defineProperty(viewport, 'clientHeight', { configurable: true, value: 20 });
+    for (const [from, expected] of [[0, 48], [55, 55], [105, 76]]) {
+      viewport.scrollTop = from;
+      fixture.componentInstance.scrollTo({ index: 1 });
+      expect(viewport.scrollTop).toBe(expected);
+      fixture.componentInstance.scrollTo({ index: 1 });
+      expect(viewport.scrollTop).toBe(expected);
+    }
+  });
 });

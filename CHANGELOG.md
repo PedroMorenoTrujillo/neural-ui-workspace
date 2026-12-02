@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+### Fixed
+
+- URL state keeps outstanding filters during overlapping navigations, preserves fragments and returns the first value of a repeated query parameter.
+- Virtual List keeps a tall row stable when scrolling to its nearest visible position.
+- Uploader preserves literal dollar signs in filenames in rejection messages.
+- Rich Text Editor preserves prose containing attribute names and comparison signs in quoted titles.
+- The theme manifest and typed presets include the existing semantic button overrides, medium radius and semibold weight. The image cropper also uses the medium radius when a theme omits the override.
+
 ## [2.3.0] - 2026-12-02
 
 ### Added

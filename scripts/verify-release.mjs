@@ -18,6 +18,7 @@ const commands = [
   ['npm', ['run', 'prepare:release-artifacts']],
   ['npm', ['run', 'audit:entrypoints']],
   ['npm', ['run', 'audit:cva']],
+  ['npm', ['run', 'audit:tokens']],
   ['npm', ['run', `audit:bundle:${bundleProfile}`]],
   ['npm', ['run', 'audit:table-architecture']],
   ['npm', ['run', 'audit:h5c2-duplication']],

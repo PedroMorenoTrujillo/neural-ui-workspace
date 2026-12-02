@@ -59,12 +59,10 @@ export function sanitizeRichTextHtml(value: string): string {
   const withoutDangerousContent = value
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(blockedTagPattern, '')
-    .replace(blockedSingleTagPattern, '')
-    .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/\s+style\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+    .replace(blockedSingleTagPattern, '');
 
   return withoutDangerousContent
-    .replace(/<\/?([a-z][a-z0-9]*)([^>]*)>/gi, (match, tagName: string, rawAttributes: string) => {
+    .replace(/<\/?([a-z][a-z0-9]*)((?:[^>"']|"[^"]*"|'[^']*')*|[^>]*)>/gi, (match, tagName: string, rawAttributes: string) => {
       const tag = tagName.toLowerCase();
       const isClosing = /^<\s*\//.test(match);
 

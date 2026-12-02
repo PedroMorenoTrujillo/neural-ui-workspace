@@ -42,8 +42,8 @@ Neural UI implements its own components, state contracts and design tokens. Its 
 <!-- neural-ui-metrics:start -->
 - **Version:** 2.3.0
 - **Entry points:** 107
-- **Automated tests:** 3413
-- **Coverage:** 96.94% statements · 95.02% branches · 95.93% functions · 98.24% lines
+- **Automated tests:** 3420
+- **Minimum tested coverage:** 95.01% for statements, branches, functions and lines
 <!-- neural-ui-metrics:end -->
 
 - Signals-first architecture across `ui-core`
