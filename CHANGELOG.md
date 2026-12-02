@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Reduced Button styles and Select's initial code, which also reduces the Pagination bundle.
+- Reduced Table's initial grouping and export footprint while preserving server-rendered groups and loading export serialization on demand.
 - Added regression coverage for keyboard navigation, dialogs and overlays, controlled state, projected templates, forms, and pointer handling.
 
 ## [2.3.1] - 2026-12-02
