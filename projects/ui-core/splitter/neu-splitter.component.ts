@@ -211,11 +211,9 @@ export class NeuSplitterComponent {
     if (!host.ownerDocument.defaultView) return;
     const source = host.querySelector<HTMLElement>('.neu-splitter__projection-source');
     if (!source) return;
-    const projected = Array.from(source.children);
     const slots = this._paneSlots();
-    projected.forEach((pane, index) => {
-      const slot = slots[index]?.nativeElement;
-      if (slot && pane.parentElement !== slot) slot.appendChild(pane);
-    });
+    for (const [index, pane] of Array.from(source.children).entries()) {
+      slots[index]?.nativeElement.appendChild(pane);
+    }
   }
 }

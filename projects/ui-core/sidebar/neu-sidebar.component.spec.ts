@@ -621,6 +621,32 @@ describe('NeuSidebarComponent', () => {
     expect(document.body.style.overflow).toBe('');
   });
 
+  it('accepts a close control only on the active sidebar and ignores an unset controlled collapse', () => {
+    const first = TestBed.createComponent(NeuSidebarComponent);
+    const second = TestBed.createComponent(NeuSidebarComponent);
+    first.componentRef.setInput('open', true);
+    first.componentRef.setInput('collapsed', true);
+    second.componentRef.setInput('open', true);
+    first.detectChanges();
+    second.detectChanges();
+    const lowerRequests = vi.fn();
+    const upperRequests = vi.fn();
+    first.componentInstance.closeRequested.subscribe(lowerRequests);
+    second.componentInstance.closeRequested.subscribe(upperRequests);
+    first.nativeElement.querySelector('.neu-sidebar__close').click();
+    second.nativeElement.querySelector('.neu-sidebar__close').click();
+    expect(lowerRequests).not.toHaveBeenCalled();
+    expect(upperRequests).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ reason: 'action' }));
+
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      first.componentRef.setInput('collapsed', undefined);
+      first.detectChanges();
+      expect(first.componentInstance.effectiveCollapsed()).toBe(false);
+      expect(warning).toHaveBeenCalledOnce();
+    } finally { warning.mockRestore(); }
+  });
+
   it('handles host keydown before the aside is rendered without focusable elements', () => {
     const f = TestBed.createComponent(NeuSidebarComponent);
     f.componentRef.setInput('open', true);

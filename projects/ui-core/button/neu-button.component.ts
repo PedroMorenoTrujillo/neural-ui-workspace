@@ -46,11 +46,11 @@ export type NeuButtonIconPosition = 'start' | 'end';
       </span>
     }
     @if (hasIcon() && iconPosition() === 'start') {
-      <neu-icon-outlet [icon]="icon()!" [fallbackPath]="iconFallbackPath()" [size]="iconSize()" [strokeWidth]="2" aria-hidden="true" />
+      <neu-icon-outlet [icon]="icon()!" [fallbackPath]="iconFallbackPath()" [size]="iconSize()" aria-hidden="true" />
     }
     <ng-content />
     @if (hasIcon() && iconPosition() === 'end') {
-      <neu-icon-outlet [icon]="icon()!" [fallbackPath]="iconFallbackPath()" [size]="iconSize()" [strokeWidth]="2" aria-hidden="true" />
+      <neu-icon-outlet [icon]="icon()!" [fallbackPath]="iconFallbackPath()" [size]="iconSize()" aria-hidden="true" />
     }
   `,
   styleUrl: './neu-button.component.scss',

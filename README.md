@@ -42,7 +42,7 @@ Neural UI implements its own components, state contracts and design tokens. Its 
 ## Quality Snapshot
 
 <!-- neural-ui-metrics:start -->
-- **Version:** 2.3.1
+- **Version:** 2.3.2
 - **Entry points:** 107
 - **Automated tests:** 3478
 - **Minimum tested coverage:** 95.01% for statements, branches, functions and lines
@@ -64,7 +64,7 @@ The exact-count coverage gate is enforced by `npm run test:coverage` and the rel
 ## Installation
 
 ```bash
-npm install @neural-ui/core@2.3.1 @angular/cdk@22
+npm install @neural-ui/core@2.3.2 @angular/cdk@22
 ```
 
 ---
@@ -78,7 +78,7 @@ External icon packages are optional, not peer dependencies of Core.
 Automated setup is additive and idempotent:
 
 ```bash
-ng add @neural-ui/core@2.3.1
+ng add @neural-ui/core@2.3.2
 ng generate @neural-ui/core:theme --density=comfortable --theme=high-contrast
 ng generate @neural-ui/core:layout app-shell
 ng generate @neural-ui/core:dashboard sales

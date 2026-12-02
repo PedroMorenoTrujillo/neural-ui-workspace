@@ -11,6 +11,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+## [2.3.2] - 2026-12-02
+
+### Fixed
+
+- Select autofocuses its search field inside the overlay and moves only its own virtual viewport when navigating to an option.
+- TreeTable commits the actual search or filter value from a native change event, including when no input event precedes it.
+- Color Picker keeps the user's new focus when its overlay dismisses and localizes the empty state, sampling errors and color validation in Spanish.
+- Rich Text Editor keeps focus transitions inside the component within the same edit visit.
+
+### Changed
+
+- Reduced Button styles and Select's initial code, which also reduces the Pagination bundle.
+- Added regression coverage for keyboard navigation, dialogs and overlays, controlled state, projected templates, forms, and pointer handling.
+
 ## [2.3.1] - 2026-12-02
 
 ### Fixed

@@ -1,14 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import {
   Component,
-  Directive,
-  Input,
-  TemplateRef,
-  ViewContainerRef,
   provideZonelessChangeDetection,
   signal,
 } from '@angular/core';
-import { ScrollingModule } from '@angular/cdk/scrolling';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { NEURAL_LOCALE } from '@neural-ui/core/foundation';
@@ -137,38 +132,6 @@ class ExactTargetSelectHostComponent {
   readonly customFilter = signal(false);
 }
 
-@Component({
-  selector: 'cdk-virtual-scroll-viewport',
-  template: '<ng-content />',
-  standalone: true,
-})
-class FakeSelectVirtualScrollViewportComponent {
-  @Input() itemSize = 0;
-
-  checkViewportSize(): void {}
-}
-
-@Directive({
-  selector: '[cdkVirtualFor][cdkVirtualForOf]',
-  standalone: true,
-})
-class FakeSelectCdkVirtualForDirective<T> {
-  @Input() cdkVirtualForTrackBy?: (index: number, item: T) => unknown;
-
-  constructor(
-    private readonly templateRef: TemplateRef<{ $implicit: T; index: number }>,
-    private readonly viewContainerRef: ViewContainerRef,
-  ) {}
-
-  @Input()
-  set cdkVirtualForOf(items: readonly T[]) {
-    this.viewContainerRef.clear();
-    items.forEach((item, index) => {
-      this.viewContainerRef.createEmbeddedView(this.templateRef, { $implicit: item, index });
-    });
-  }
-}
-
 async function setup(extraInputs: Record<string, unknown> = {}, locale?: string) {
   await TestBed.configureTestingModule({
     providers: [
@@ -208,6 +171,16 @@ async function setup(extraInputs: Record<string, unknown> = {}, locale?: string)
 }
 
 describe('NeuSelectComponent', () => {
+  it('autofocuses the search input inside the attached overlay', async () => {
+    const { f, comp } = await setup({ searchable: true, autofocusFilter: true });
+    comp.open();
+    await f.whenStable();
+    const panelId = f.nativeElement.querySelector('[role="combobox"]').getAttribute('aria-controls');
+    const search = document.getElementById(panelId)?.querySelector('input[type="search"]');
+    expect(search).toBeTruthy();
+    await vi.waitFor(() => expect(document.activeElement).toBe(search));
+  });
+
   it.each([false, true])(
     'reconciles keyboard rows when an open selector changes options (multiple=%s)',
     async (multiple) => {
@@ -1040,9 +1013,6 @@ describe('NeuSelectComponent', () => {
         return null;
       });
     const getByIdSpy = vi.spyOn(document, 'getElementById').mockReturnValue(null);
-    const scrollToIndex = vi.fn();
-    const checkViewportSize = vi.fn();
-    comp['_viewport'] = () => ({ scrollToIndex, checkViewportSize });
 
     comp.open();
     f.detectChanges();
@@ -1283,67 +1253,22 @@ describe('NeuSelectComponent', () => {
     },
   );
 
-  it('syncPanelPosition should notify the virtual viewport when virtualScroll=true', async () => {
+  it('scrolls and focuses the requested option inside its own virtual viewport', async () => {
     const { f, comp } = await setup({ virtualScroll: true });
-    const originalInnerWidth = window.innerWidth;
-    const originalInnerHeight = window.innerHeight;
-    const originalRequestAnimationFrame = window.requestAnimationFrame;
-
-    const trigger = f.nativeElement.querySelector('.neu-select__trigger') as HTMLElement;
-    Object.defineProperty(trigger, 'getBoundingClientRect', {
-      configurable: true,
-      value: () => ({ left: 24, bottom: 100, width: 220 }),
-    });
-
-    const checkViewportSize = vi.fn();
-    comp['_viewport'] = () => ({ checkViewportSize, scrollToIndex: vi.fn() });
-
-    window.requestAnimationFrame = ((cb: FrameRequestCallback) => {
-      cb(0);
-      return 1;
-    }) as typeof window.requestAnimationFrame;
-    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
-    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
-
+    const otherViewport = document.createElement('div');
+    otherViewport.className = 'neu-select__viewport';
+    document.body.prepend(otherViewport);
     try {
-      comp.syncPanelPosition();
-      expect(checkViewportSize).toHaveBeenCalled();
-    } finally {
-      Object.defineProperty(window, 'innerWidth', {
-        configurable: true,
-        value: originalInnerWidth,
-      });
-      Object.defineProperty(window, 'innerHeight', {
-        configurable: true,
-        value: originalInnerHeight,
-      });
-      window.requestAnimationFrame = originalRequestAnimationFrame;
-    }
-  });
-
-  it('focusOption should scroll and focus through the virtual viewport when virtualScroll=true', async () => {
-    const { f, comp } = await setup({ virtualScroll: true });
-    const originalRequestAnimationFrame = window.requestAnimationFrame;
-
-    const focus = vi.fn();
-    const scrollToIndex = vi.fn();
-    const checkViewportSize = vi.fn();
-    comp['_viewport'] = () => ({ scrollToIndex, checkViewportSize });
-
-    const querySpy = vi.spyOn(f.nativeElement, 'querySelector').mockReturnValue({ focus } as any);
-    window.requestAnimationFrame = ((cb: FrameRequestCallback) => {
-      cb(0);
-      return 1;
-    }) as typeof window.requestAnimationFrame;
-
-    try {
+      comp.open();
+      await f.whenStable();
+      const panelId = f.nativeElement.querySelector('[role="combobox"]').getAttribute('aria-controls');
+      const viewport = document.getElementById(panelId)!.querySelector<HTMLElement>('[role="listbox"]')!;
       comp.focusOption('mx');
-      expect(scrollToIndex).toHaveBeenCalledWith(1, 'auto');
-      expect(checkViewportSize).toHaveBeenCalled();
-      expect(focus).toHaveBeenCalled();
+      await vi.waitFor(() => expect(document.activeElement?.textContent?.trim()).toBe('México'));
+      expect(viewport.scrollTop).toBe(comp.effectiveVirtualScrollItemSize());
+      expect(otherViewport.scrollTop).toBe(0);
     } finally {
-      querySpy.mockRestore();
-      window.requestAnimationFrame = originalRequestAnimationFrame;
+      otherViewport.remove();
     }
   });
 
@@ -1599,7 +1524,8 @@ describe('NeuSelectComponent', () => {
     f.detectChanges();
     await f.whenStable();
 
-    expect(comp['_viewport']()).toBeTruthy();
+    const panelId = f.nativeElement.querySelector('[role="combobox"]').getAttribute('aria-controls');
+    expect(document.getElementById(panelId)?.querySelector('.neu-select__viewport')).toBeTruthy();
   });
 
   it('closes an open panel through Escape and the CDK backdrop', async () => {
@@ -2338,35 +2264,21 @@ describe('NeuSelectComponent', () => {
 
   it('virtual focus handles unknown option values without scrolling', async () => {
     const { f, comp } = await setup({ virtualScroll: true });
-    const originalRequestAnimationFrame = window.requestAnimationFrame;
-    const scrollToIndex = vi.fn();
-    const checkViewportSize = vi.fn();
-    const querySpy = vi.spyOn(f.nativeElement, 'querySelector').mockReturnValue(null);
-    const getByIdSpy = vi.spyOn(document, 'getElementById').mockReturnValue(null);
-    comp['_viewport'] = () => ({ scrollToIndex, checkViewportSize });
-    window.requestAnimationFrame = ((cb: FrameRequestCallback) => {
-      cb(0);
-      return 1;
-    }) as typeof window.requestAnimationFrame;
-
-    try {
-      comp.focusOption('missing');
-      expect(scrollToIndex).not.toHaveBeenCalled();
-      expect(checkViewportSize).not.toHaveBeenCalled();
-    } finally {
-      querySpy.mockRestore();
-      getByIdSpy.mockRestore();
-      window.requestAnimationFrame = originalRequestAnimationFrame;
-    }
+    comp.open();
+    await f.whenStable();
+    const panelId = f.nativeElement.querySelector('[role="combobox"]').getAttribute('aria-controls');
+    const viewport = document.getElementById(panelId)!.querySelector<HTMLElement>('[role="listbox"]')!;
+    viewport.scrollTop = 13;
+    comp.focusOption('missing');
+    expect(viewport.scrollTop).toBe(13);
   });
 
-  it('exposes stable template and viewport query accessors before projection exists', () => {
+  it('exposes stable template query accessors before projection exists', () => {
     const f = TestBed.createComponent(NeuSelectComponent);
     f.componentRef.setInput('options', OPTIONS);
     f.detectChanges();
     const comp = f.componentInstance as any;
 
-    expect(comp['_viewport']()).toBeUndefined();
     expect(comp.itemTpl()).toBeUndefined();
     expect(comp.selectedItemTpl()).toBeUndefined();
   });

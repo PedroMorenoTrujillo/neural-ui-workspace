@@ -86,6 +86,7 @@ describe('NeuSpeedDialComponent', () => {
     fixture.componentRef.setInput('disabled', true);
     fixture.detectChanges();
     trigger.click();
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     component.open();
     expect(component.isOpen()).toBe(false);
     fixture.componentRef.setInput('disabled', false);
@@ -94,6 +95,27 @@ describe('NeuSpeedDialComponent', () => {
     expect(component.isOpen()).toBe(true);
     trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(component.isOpen()).toBe(false);
+  });
+
+  it('returns focus from a controlled item activation to the trigger in RTL', async () => {
+    const fixture = TestBed.createComponent(SpeedDialHost);
+    (fixture.nativeElement as HTMLElement).style.direction = 'rtl';
+    await fixture.whenStable();
+    const root: HTMLElement = fixture.nativeElement;
+    root.querySelector<HTMLElement>('neu-speed-dial')!.style.direction = 'rtl';
+    const trigger = root.querySelector<HTMLButtonElement>('.neu-speed-dial__trigger')!;
+    trigger.focus();
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    await fixture.whenStable();
+    const action = root.querySelector<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])')!;
+    expect(document.activeElement).toBe(action);
+    action.style.direction = 'rtl';
+    action.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    expect(document.activeElement).toBe(action);
+    action.click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.open).toBe(false);
+    expect(document.activeElement).toBe(trigger);
   });
 
   it('uses one controlled open owner with accessible trigger relationships and mask close', () => {

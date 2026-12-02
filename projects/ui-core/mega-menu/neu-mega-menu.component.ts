@@ -297,12 +297,14 @@ export class NeuMegaMenuComponent {
   private readonly warned = new Set<string>();
   private unlistenOutside: (() => void) | null = null;
   private readonly mobileOpen = signal(false);
+  /* v8 ignore start -- Angular maps its generated view and content queries to these declarations. */
   private readonly origins = viewChildren(CdkOverlayOrigin);
   private readonly menuButton = viewChild<ElementRef<HTMLButtonElement>>('menuButton');
   private readonly defaultTemplate = viewChild.required<TemplateRef<NeuMegaMenuItemTemplateContext>>('defaultItem');
   protected readonly itemTemplate = contentChild(NeuMegaMenuItemDirective);
   protected readonly startTemplate = contentChild(NeuMegaMenuStartDirective);
   protected readonly endTemplate = contentChild(NeuMegaMenuEndDirective);
+  /* v8 ignore stop */
 
   readonly id = input<string>();
   readonly items = input<readonly NeuMegaMenuItem[]>([]);

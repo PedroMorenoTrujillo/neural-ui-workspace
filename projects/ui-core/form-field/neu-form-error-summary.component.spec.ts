@@ -19,6 +19,47 @@ class SummaryExample {
 }
 
 describe('NeuFormErrorSummary', () => {
+  it('keeps focus in place when a revealed control is absent even after rendering', async () => {
+    const fixture = TestBed.createComponent(SummaryExample);
+    fixture.detectChanges();
+    const example = fixture.componentInstance;
+    example.errors.set([{
+      controlId: 'missing-control',
+      message: 'A control unavailable in this step',
+      reveal: () => { example.revealed.set(true); },
+    }]);
+    await fixture.whenStable();
+    const link: HTMLAnchorElement = fixture.nativeElement.querySelector('a');
+    link.focus();
+    link.click();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('#summary-hidden')).toBeTruthy();
+    expect(document.activeElement).toBe(link);
+  });
+
+  it('retries focus after a reveal makes an existing disabled field available', async () => {
+    const fixture = TestBed.createComponent(SummaryExample);
+    fixture.detectChanges();
+    const control: HTMLInputElement = fixture.nativeElement.querySelector('#summary-first');
+    control.disabled = true;
+    const focus = control.focus.bind(control);
+    const attempts = vi.spyOn(control, 'focus').mockImplementation(() => {
+      if (control.disabled) {
+        control.disabled = false;
+        return;
+      }
+      focus();
+    });
+    fixture.componentInstance.errors.set([{
+      controlId: control.id, message: 'Enter the name', reveal: () => undefined,
+    }]);
+    await fixture.whenStable();
+    fixture.nativeElement.querySelector('a').click();
+    await fixture.whenStable();
+    expect(attempts).toHaveBeenCalledTimes(2);
+    expect(document.activeElement).toBe(control);
+  });
+
   it('uses a relative escaped fragment when the render document has no location', () => {
     const renderDocument = document.implementation.createHTMLDocument();
     TestBed.overrideProvider(DOCUMENT, { useValue: renderDocument });

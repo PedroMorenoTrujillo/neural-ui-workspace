@@ -549,7 +549,8 @@ export class NeuSpeedDialComponent {
   ): void {
     if (this.disabled() || this.isOpen()) return;
     if (this.proposeOwnedState(true, originalEvent, reason, false)) return;
-    this.commitOpen(originalEvent, reason);
+    this._isOpen.set(true);
+    this.opened.emit({ originalEvent, reason });
     this.openChange.emit(true);
   }
 
@@ -561,7 +562,9 @@ export class NeuSpeedDialComponent {
     this.pendingKeyboardFocus.set(null);
     if (!this.isOpen()) return;
     if (this.proposeOwnedState(false, originalEvent, reason, restoreFocus)) return;
-    this.commitClose(originalEvent, reason, restoreFocus);
+    this._isOpen.set(false);
+    this.closed.emit({ originalEvent, reason });
+    if (restoreFocus && isPlatformBrowser(this.platformId)) this.trigger().nativeElement.focus();
     this.openChange.emit(false);
   }
 
@@ -571,31 +574,10 @@ export class NeuSpeedDialComponent {
     reason: NeuSpeedDialVisibilityReason,
     restoreFocus: boolean,
   ): boolean {
-    const owner = this.openState();
-    if (owner === null) return false;
+    if (this.openState() === null) return false;
     this.pendingOwnedTransition = { open, originalEvent, reason, restoreFocus };
-    if (owner !== open) this.openChange.emit(open);
+    this.openChange.emit(open);
     return true;
-  }
-
-  private commitOpen(
-    originalEvent: Event | null,
-    reason: NeuSpeedDialVisibilityReason,
-  ): void {
-    if (this.disabled() || this._isOpen()) return;
-    this._isOpen.set(true);
-    this.opened.emit({ originalEvent, reason });
-  }
-
-  private commitClose(
-    originalEvent: Event | null,
-    reason: NeuSpeedDialVisibilityReason,
-    restoreFocus: boolean,
-  ): void {
-    if (!this._isOpen()) return;
-    this._isOpen.set(false);
-    this.closed.emit({ originalEvent, reason });
-    if (restoreFocus && isPlatformBrowser(this.platformId)) this.trigger().nativeElement.focus();
   }
 
   private configureTextDirection(): void {

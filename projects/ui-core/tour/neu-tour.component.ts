@@ -123,8 +123,10 @@ export class NeuTourComponent {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly destroyRef = inject(DestroyRef);
   private readonly id = inject(NeuIdGenerator).getId('neu-tour-');
+  /* v8 ignore start -- Angular maps its generated view-query body to these declarations. */
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
   private readonly connectedOverlay = viewChild(CdkConnectedOverlay);
+  /* v8 ignore stop */
   private readonly spotlight = viewChild.required<TemplateRef<unknown>>('spotlight');
   private readonly viewContainer = inject(ViewContainerRef);
   private spotlightOutlet: DomPortalOutlet | null = null;

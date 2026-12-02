@@ -342,6 +342,7 @@ export class NeuRichTextEditorComponent implements FormValueControl<string> {
   private readonly activeReaders = new Set<FileReader>();
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private boundaryStart: string | null = null;
   private touchSent = false;
   private lastRenderedValue = '';
@@ -429,8 +430,7 @@ export class NeuRichTextEditorComponent implements FormValueControl<string> {
     const next = event.relatedTarget as Node | null;
     if (next && (event.currentTarget as HTMLElement).contains(next)) return;
     queueMicrotask(() => {
-      const host = this.editorRef()?.nativeElement.closest('neu-rich-text-editor');
-      if (host?.contains(this.document.activeElement)) return;
+      if (this.host.contains(this.document.activeElement)) return;
       this.focused.set(false);
       this.markTouched();
       const start = this.boundaryStart;
