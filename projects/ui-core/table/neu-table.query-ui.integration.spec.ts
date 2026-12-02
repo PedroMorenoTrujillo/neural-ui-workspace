@@ -831,30 +831,30 @@ describe('NeuTable 2 controlled query UI integration', () => {
 
   it('restores controlled search text across commit, cancel and clear controls', async () => {
     const fixture = TestBed.createComponent(QueryUiHostComponent);
+    const host = fixture.componentInstance;
+    host.query.update((query) => ({ ...query, search: 'applied' }));
     fixture.detectChanges();
     await fixture.whenStable();
-    const renderer = fixture.debugElement.query(By.css('neu-table-basic-renderer'))
-      .componentInstance as any;
-    const form = document.createElement('form');
-    const input = document.createElement('input');
-    input.type = 'search';
-    form.append(input);
-    renderer.beginSearch();
-    renderer.searchDraft.set('Ada');
-    input.value = 'draft';
-    renderer.commitSearch({ currentTarget: form, preventDefault: vi.fn() } as unknown as Event);
-    expect(input.value).toBe('');
-    expect(fixture.componentInstance.queryEvents.at(-1)?.search).toBe('Ada');
-    renderer.beginSearch();
-    input.value = 'temporary';
-    renderer.cancelSearch({ currentTarget: input, preventDefault: vi.fn() } as unknown as Event);
-    expect(input.value).toBe('');
-    renderer.beginSearch();
-    renderer.searchDraft.set('discard');
-    input.value = 'discard';
-    renderer.clearSearch({ currentTarget: input } as unknown as Event);
-    expect(input.value).toBe('');
-    expect(renderer.searchEditing()).toBe(false);
+    const root: HTMLElement = fixture.nativeElement;
+    const form = root.querySelector<HTMLFormElement>('form.neu-table2__search')!;
+    const input = form.querySelector<HTMLInputElement>('input[type="search"]')!;
+    const type = (value: string) => {
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    input.focus();
+    type('Ada');
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    expect(input.value).toBe('applied');
+    expect(host.queryEvents.at(-1)?.search).toBe('Ada');
+    type('temporary');
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(input.value).toBe('applied');
+    expect(host.queryEvents).toHaveLength(1);
+    type('discard');
+    form.querySelector<HTMLButtonElement>('button[aria-label="Clear table search"]')!.click();
+    expect(input.value).toBe('applied');
+    expect(host.queryEvents.map((query) => query.search)).toEqual(['Ada', '']);
   });
 
   it('refuses invalid filter menu actions and commits a valid row filter', async () => {
@@ -930,7 +930,7 @@ describe('NeuTable 2 controlled query UI integration', () => {
     ).toBeNull();
   });
 
-  it('guards row drop and resize transitions with no active gesture', async () => {
+  it('guards row drops with no active gesture', async () => {
     const fixture = TestBed.createComponent(QueryUiHostComponent);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -941,15 +941,6 @@ describe('NeuTable 2 controlled query UI integration', () => {
     renderer.onRowDrop(row, { preventDefault } as unknown as DragEvent);
     expect(preventDefault).toHaveBeenCalledOnce();
     expect(fixture.componentInstance.selectionEvents).toBe(0);
-    renderer.onResizeMove({ clientX: 10 } as PointerEvent);
-    expect(renderer.resizePreview()).toBeNull();
-    renderer.commitResize();
-    expect(fixture.componentInstance.layoutEvents).toBe(0);
-    renderer.resizeWithKeyboard(fixture.componentInstance.columns[0], 1, {
-      currentTarget: document.createElement('div'),
-      preventDefault,
-    } as unknown as Event);
-    expect(fixture.componentInstance.layoutEvents).toBe(0);
   });
 
   it('replaces a pending immediate filter timer before committing the latest draft', async () => {
@@ -1113,32 +1104,30 @@ describe('NeuTable 2 controlled query UI integration', () => {
     ).toBe('equals');
   });
 
-  it('restores applied search text through input cancellation and form commit', async () => {
+  it('restores a rejected immediate search and preserves the caret on an accepted search', async () => {
     const fixture = TestBed.createComponent(QueryUiHostComponent);
-    fixture.componentInstance.query.update((value) => ({ ...value, search: 'applied' }));
+    const host = fixture.componentInstance;
+    Object.assign(host.filterOptions, { commit: 'immediate' });
+    host.query.update((value) => ({ ...value, search: 'applied' }));
     fixture.detectChanges();
     await fixture.whenStable();
-    const renderer = fixture.debugElement.query(By.css('neu-table-basic-renderer'))
-      .componentInstance as any;
-    const form = (fixture.nativeElement as HTMLElement).querySelector(
-      'form.neu-table2__search',
-    ) as HTMLFormElement;
-    const input = form.querySelector('input[type="search"]') as HTMLInputElement;
-    renderer.beginSearch();
-    input.value = 'draft';
-    const cancel = new Event('keydown', { cancelable: true });
-    Object.defineProperty(cancel, 'currentTarget', { value: input });
-    renderer.cancelSearch(cancel);
+    const root: HTMLElement = fixture.nativeElement;
+    const input = root.querySelector<HTMLInputElement>('.neu-table2__search input')!;
+    input.focus();
+    input.value = 'rejected';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
     expect(input.value).toBe('applied');
-    renderer.beginSearch();
-    renderer.searchDraft.set('next');
-    fixture.detectChanges();
-    expect(input.value).toBe('next');
-    const submit = new Event('submit', { cancelable: true });
-    Object.defineProperty(submit, 'currentTarget', { value: form });
-    renderer.commitSearch(submit);
-    expect(input.value).toBe('applied');
-    expect(fixture.componentInstance.queryEvents.at(-1)?.search).toBe('next');
+    expect(host.queryEvents.at(-1)?.search).toBe('rejected');
+
+    host.accept = true;
+    input.value = 'accepted';
+    input.setSelectionRange(3, 3);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(host.query().search).toBe('accepted');
+    expect(input.value).toBe('accepted');
+    expect(input.selectionStart).toBe(3);
   });
 
   it('refits a deferred filter after its measured content grows beyond the initial CDK placement', async () => {

@@ -1,6 +1,7 @@
 import { makeStateKey, PLATFORM_ID, TransferState } from '@angular/core';
 import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { NeuTableQueryHostComponent } from './internal/features/query-controls/neu-table-query-host.component';
+import type { TableQueryControls } from './internal/features/query-controls/neu-table-query-controls.component';
 
 describe('Table optional query controls', () => {
   it('renders a Neural disclosure with a chevron, accessible state and no text symbol', async () => {
@@ -31,14 +32,11 @@ describe('Table optional query controls', () => {
     const fixture = TestBed.createComponent(NeuTableQueryHostComponent);
     fixture.componentRef.setInput('controls', {
       search: {
-        value: 'Ada',
-        begin() {},
-        update() {},
-        cancel() {},
-        commit() {},
-        clear() {},
+        appliedValue: 'Ada',
+        immediate: false,
+        propose() {},
       },
-    });
+    } satisfies TableQueryControls);
     fixture.detectChanges();
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelector('input[type="search"]').value).toBe('Ada');
@@ -115,10 +113,10 @@ describe('Table optional query controls', () => {
     });
     TestBed.inject(TransferState).set(makeStateKey<boolean>('neu-table-query-controls-ssr'), true);
     const fixture = TestBed.createComponent(NeuTableQueryHostComponent);
-    const begin = vi.fn();
+    const propose = vi.fn();
     fixture.componentRef.setInput('controls', {
-      search: { value: 'Design', begin, update: vi.fn(), cancel: vi.fn(), commit: vi.fn(), clear: vi.fn() },
-    });
+      search: { appliedValue: 'Design', immediate: false, propose },
+    } satisfies TableQueryControls);
     fixture.detectChanges();
 
     const [block] = await fixture.getDeferBlocks();
@@ -127,7 +125,11 @@ describe('Table optional query controls', () => {
     const input = fixture.nativeElement.querySelector('input[type="search"]') as HTMLInputElement;
     expect(input.value).toBe('Design');
     input.focus();
-    expect(begin).toHaveBeenCalledTimes(1);
+    input.value = 'Draft';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(input.value).toBe('Design');
+    expect(propose).not.toHaveBeenCalled();
     expect(fixture.nativeElement.querySelector('neu-table-checkbox')).toBeNull();
   });
 });
