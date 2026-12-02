@@ -92,7 +92,7 @@ const DEFAULT_COLOR_VALUE = serializeColor(DEFAULT_COLOR, 'hex', false, 210);
       [attr.aria-expanded]="_isOpen()"
       [attr.aria-controls]="_isOpen() ? panelId : null"
       aria-haspopup="dialog"
-      [attr.aria-label]="ariaLabel() || 'Color: ' + (_textValue() || 'not set')"
+      [attr.aria-label]="ariaLabel() || 'Color: ' + (_textValue() || text('not set', 'sin seleccionar'))"
       [attr.aria-labelledby]="ariaLabelledBy() || null"
       [attr.aria-describedby]="ariaDescribedBy() || null"
       [attr.aria-required]="required() ? 'true' : null"
@@ -172,7 +172,7 @@ const DEFAULT_COLOR_VALUE = serializeColor(DEFAULT_COLOR, 'hex', false, 210);
             (pointercancel)="cancelColorChange()"
             (lostpointercapture)="cancelColorChange()"
             [attr.aria-label]="text('Hue', 'Tono')"
-            [attr.aria-valuetext]="_roundedHsv().hue + ' degrees'"
+            [attr.aria-valuetext]="_roundedHsv().hue + text(' degrees', ' grados')"
           />
           <span class="neu-cp__slider-value">{{ _roundedHsv().hue }}°</span>
         </label>
@@ -289,12 +289,14 @@ const DEFAULT_COLOR_VALUE = serializeColor(DEFAULT_COLOR, 'hex', false, 210);
         }
         @if (_sampleError()) {
           <span class="neu-cp__error" role="status">
-            Screen sampling is unavailable. Use the color controls instead.
+            {{ text('Screen sampling is unavailable. Use the color controls instead.',
+              'No se puede tomar una muestra de la pantalla. Usa los controles de color.') }}
           </span>
         }
         @if (_textInvalid()) {
           <span class="neu-cp__error" role="status">
-            Enter a valid HEX, RGB, HSL, or OKLCH color.
+            {{ text('Enter a valid HEX, RGB, HSL, or OKLCH color.',
+              'Introduce un color válido en formato HEX, RGB, HSL u OKLCH.') }}
           </span>
         }
       </div>
@@ -860,8 +862,9 @@ export class NeuColorPickerComponent implements FormValueControl<string> {
   }
 
   private closePanel(): void {
-    const panel = this._el.nativeElement.ownerDocument.getElementById(this.panelId);
-    const restoreFocus = !!panel?.contains(this._el.nativeElement.ownerDocument.activeElement);
+    const document = this._el.nativeElement.ownerDocument;
+    const panel = document.getElementById(this.panelId);
+    const restoreFocus = !!panel?.contains(document.activeElement);
     this._isOpen.set(false);
     this.resetDraft();
     this.cancelColorChange();
@@ -869,7 +872,14 @@ export class NeuColorPickerComponent implements FormValueControl<string> {
     this._sampleError.set(false);
     if (restoreFocus) {
       queueMicrotask(() => {
-        if (!this.eventDestroyRef.destroyed && !this._isDisabled()) this.focus();
+        const active = document.activeElement;
+        if (
+          !this.eventDestroyRef.destroyed &&
+          !this._isDisabled() &&
+          (active === document.body || panel?.contains(active))
+        ) {
+          this.focus();
+        }
       });
     }
   }
