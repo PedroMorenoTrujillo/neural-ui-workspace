@@ -286,16 +286,22 @@ export class NeuSchedulerComponent {
   protected setScope(value: unknown): void {
     const draft = this.draft();
     if (!draft?.occurrence || (value !== 'occurrence' && value !== 'series')) return;
+    const { date, series: openedSeries } = draft.occurrence;
+    const series = this.series().find(candidate => candidate.id === openedSeries.id);
+    if (!series) {
+      this.close();
+      return;
+    }
+    const occurrence = { ...draft.occurrence, series };
     this.startTextValid.set(true);
     this.durationTextValid.set(true);
-    const { date, series } = draft.occurrence;
     if (value === 'series') {
-      this.draft.set({ ...draft, scope: value, title: series.title, start: series.start, duration: series.durationMinutes });
+      this.draft.set({ ...draft, occurrence, scope: value, title: series.title, start: series.start, duration: series.durationMinutes });
       return;
     }
     const entry = this.days().flatMap(day => day.events).find(({ slot }) => slot?.date === date && slot.series.id === series.id);
     const { title, start, end } = entry?.event ?? draft.occurrence.event;
-    this.draft.set({ ...draft, scope: value, title, start: localMinute(this.clock(), start), duration: (end - start) / MINUTE });
+    this.draft.set({ ...draft, occurrence, scope: value, title, start: localMinute(this.clock(), start), duration: (end - start) / MINUTE });
   }
 
   protected setStart(value: unknown): void {

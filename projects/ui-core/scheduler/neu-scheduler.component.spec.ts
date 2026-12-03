@@ -271,6 +271,61 @@ describe('Scheduler agenda candidate', () => {
     expect(element.querySelector('form')).toBeNull();
   });
 
+  it('keeps accepted series changes when changing scope and saving again', () => {
+    const { fixture, element, button, enter, changeScope } = create('2026-03-29', 'Europe/Madrid');
+    const series: NeuSchedulerSeries = {
+      id: 'review', title: 'Weekly review', timeZone: 'Europe/Madrid',
+      start: '2026-03-22T09:00', durationMinutes: 45,
+    };
+    fixture.componentRef.setInput('series', [series]);
+    const changes: NeuSchedulerSeriesProposal[] = [];
+    fixture.componentInstance.seriesChange.subscribe(change => {
+      changes.push(change);
+      if (change.kind === 'update-series') {
+        fixture.componentRef.setInput('series', [{ ...series, ...change.changes }]);
+      }
+    });
+    fixture.detectChanges();
+
+    button('Edit').click();
+    fixture.detectChanges();
+    changeScope('series');
+    enter('text', 'Confirmed review');
+    enter('time', '10:00');
+    button('Save appointment').click();
+    fixture.detectChanges();
+    expect(element.querySelector('li')?.textContent).toContain('Confirmed review');
+
+    changeScope('occurrence');
+    changeScope('series');
+    enter('number', '50');
+    button('Save appointment').click();
+    fixture.detectChanges();
+
+    expect(changes[1]).toEqual({
+      kind: 'update-series', seriesId: 'review',
+      changes: { title: 'Confirmed review', start: '2026-03-22T10:00', durationMinutes: 50 },
+    });
+    expect(element.querySelector('li')?.textContent).toContain('Confirmed review');
+  });
+
+  it('closes the editor when switching scope after the series is removed', () => {
+    const { fixture, element, button, changeScope } = create('2026-03-29', 'Europe/Madrid');
+    fixture.componentRef.setInput('series', [{
+      id: 'review', title: 'Weekly review', timeZone: 'Europe/Madrid',
+      start: '2026-03-22T09:00', durationMinutes: 45,
+    }]);
+    fixture.detectChanges();
+    button('Edit').click();
+    fixture.detectChanges();
+    fixture.componentRef.setInput('series', []);
+    fixture.detectChanges();
+
+    changeScope('series');
+
+    expect(element.querySelector('form')).toBeNull();
+  });
+
   it('can return to editing the original occurrence after the visible week changes', () => {
     const { fixture, element, button, enter, dateInput, changeScope } = create('2026-03-29', 'UTC');
     fixture.componentRef.setInput('series', [{
