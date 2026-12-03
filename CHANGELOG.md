@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+## [2.3.3] - 2026-12-03
+
+### Fixed
+
+- Scheduler preserves accepted recurring-series edits when the user changes the editing scope and saves again.
+
 ## [2.3.2] - 2026-12-02
 
 ### Fixed
