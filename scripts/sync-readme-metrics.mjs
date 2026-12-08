@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { N2_COVERAGE_FLOOR, evaluateN2CoverageHardGate } from './lib/n2-coverage-hard-gate.mjs';
 
@@ -18,14 +18,10 @@ const run = JSON.parse(readFileSync(runPath, 'utf8'));
 if (run.exitCode !== 0 || !Number.isSafeInteger(run.tests) || run.tests < 1) {
   throw new Error('Canonical N2 test count is missing from the coverage run');
 }
-const entryPoints = readdirSync(join(root, 'projects/ui-core'), { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && existsSync(join(root, 'projects/ui-core', entry.name, 'ng-package.json')))
-  .length;
 const tests = run.tests;
 const block = [
   '<!-- neural-ui-metrics:start -->',
   `- **Version:** ${packageJson.version}`,
-  `- **Entry points:** ${entryPoints}`,
   `- **Automated tests:** ${tests}`,
   `- **Minimum tested coverage:** ${minimum}% for statements, branches, functions and lines`,
   '<!-- neural-ui-metrics:end -->',

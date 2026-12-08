@@ -1,5 +1,7 @@
 # @neural-ui/core
 
+[English](#installation) · [Español](#español)
+
 **Built for Angular. Designed for developers. Open to everyone.**
 
 > Documentation and live examples for Neural UI 2 → [ui.neuralui.org/v2/](https://ui.neuralui.org/v2/)
@@ -20,7 +22,7 @@ Modern Angular UI component library — **signals-first**, fully **standalone**,
 
 ## Features
 
-- **94 public components** — forms, navigation, data, overlays, feedback and display, with dedicated subpath entry points
+- **Public components** — forms, navigation, data, overlays, feedback and display, with dedicated subpath entry points
 - **Signals API** — inputs, outputs and internal state are built with `input()`, `output()`, `signal()`, `computed()` and `effect()`
 - **Standalone** — every component is standalone, import only what you need
 - **OnPush everywhere** — maximum performance out of the box
@@ -42,8 +44,7 @@ Neural UI implements its own components, state contracts and design tokens. Its 
 ## Quality Snapshot
 
 <!-- neural-ui-metrics:start -->
-- **Version:** 2.3.4
-- **Entry points:** 107
+- **Version:** 2.3.5
 - **Automated tests:** 3533
 - **Minimum tested coverage:** 95.01% for statements, branches, functions and lines
 <!-- neural-ui-metrics:end -->
@@ -64,7 +65,7 @@ The exact-count coverage gate is enforced by `npm run test:coverage` and the rel
 ## Installation
 
 ```bash
-npm install @neural-ui/core@2.3.4 @angular/cdk@22
+npm install @neural-ui/core@2.3.5 @angular/cdk@22
 ```
 
 ---
@@ -78,7 +79,7 @@ External icon packages are optional, not peer dependencies of Core.
 Automated setup is additive and idempotent:
 
 ```bash
-ng add @neural-ui/core@2.3.4
+ng add @neural-ui/core@2.3.5
 ng generate @neural-ui/core:theme --density=comfortable --theme=high-contrast
 ng generate @neural-ui/core:layout app-shell
 ng generate @neural-ui/core:dashboard sales
@@ -582,8 +583,34 @@ package separately in the application.
 
 ---
 
-## License
+## Español
 
+Neural UI Core ofrece componentes standalone para formularios, navegación, datos y overlays en Angular. Cada componente tiene su propio punto de entrada. La aplicación conserva el control del estado y del tema.
+
+Para empezar, usa Angular 22 y Node.js `^22.22.3 || ^24.15.0 || >=26.0.0`. Mantén Angular y Angular CDK en versiones compatibles.
+
+```sh
+npm install @neural-ui/core@2.3.5 @angular/cdk@22
+ng add @neural-ui/core@2.3.5
+```
+
+Importa `NeuButtonComponent` en tu componente standalone y usa la directiva `neu-button` en la plantilla.
+
+```ts
+import { Component } from '@angular/core';
+import { NeuButtonComponent } from '@neural-ui/core/button';
+
+@Component({
+  selector: 'app-example',
+  imports: [NeuButtonComponent],
+  template: '<button neu-button type="button">Guardar</button>',
+})
+export class ExampleComponent {}
+```
+
+Consulta la [documentación en español](https://ui.neuralui.org/v2/es), los [componentes](https://ui.neuralui.org/v2/es/components/button) y la [guía de temas](https://ui.neuralui.org/v2/es/foundations/theming). Si vienes de v1, revisa [la documentación de esa versión](https://ui.neuralui.org/v1/es/home) antes de migrar.
+
+## License
 Neural UI was created and is maintained by [Pedro Moreno Trujillo](https://github.com/PedroMorenoTrujillo).
 
 Copyright © 2026 Pedro Moreno Trujillo. Released under the MIT License.
