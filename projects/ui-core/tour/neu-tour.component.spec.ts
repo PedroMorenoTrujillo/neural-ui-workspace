@@ -170,6 +170,46 @@ describe('NeuTourComponent localized lifecycle', () => {
 });
 
 describe('NeuTourComponent target resizing', () => {
+  it('moves the highlight with an unchanged target and stops tracking it on close', async () => {
+    const fixture = TestBed.createComponent(NeuTourComponent);
+    const overlay = TestBed.inject(OverlayContainer).getContainerElement();
+    const target = document.createElement('button');
+    target.id = 'tour-moving-target';
+    document.body.append(target);
+    let left = 20;
+    let top = 30;
+    const measure = vi.spyOn(target, 'getBoundingClientRect').mockImplementation(
+      () => new DOMRect(left, top, 50, 40),
+    );
+    fixture.componentRef.setInput('steps', [
+      { title: 'Moving target', description: 'Description', targetId: target.id },
+    ]);
+    fixture.componentRef.setInput('open', true);
+    const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+    try {
+      await fixture.whenStable();
+      const marker = overlay.querySelector<HTMLElement>('.neu-tour__marker')!;
+      expect(marker.style.top).toBe('30px');
+
+      left = 44;
+      top = 82;
+      await frame();
+      await fixture.whenStable();
+      expect(marker.style.left).toBe('44px');
+      expect(marker.style.top).toBe('82px');
+      expect(marker.style.width).toBe('50px');
+
+      fixture.componentRef.setInput('open', false);
+      await fixture.whenStable();
+      measure.mockClear();
+      await frame();
+      expect(measure).not.toHaveBeenCalled();
+    } finally {
+      fixture.destroy();
+      target.remove();
+    }
+  });
+
   it('updates the highlight and disconnects its resize observer on close', async () => {
     const document = TestBed.inject(DOCUMENT);
     let resized: (() => void) | undefined;

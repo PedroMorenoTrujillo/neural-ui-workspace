@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+## [2.3.4] - 2026-12-08
+
+### Fixed
+
+- Tour keeps its spotlight and guide aligned when surrounding content moves the active target.
+
 ## [2.3.3] - 2026-12-03
 
 ### Fixed
