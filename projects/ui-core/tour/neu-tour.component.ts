@@ -12,6 +12,7 @@ import {
   effect,
   inject,
   input,
+  NgZone,
   output,
   signal,
   untracked,
@@ -122,6 +123,7 @@ export class NeuTourComponent {
   private readonly document = inject(DOCUMENT);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly destroyRef = inject(DestroyRef);
+  private readonly zone = inject(NgZone);
   private readonly id = inject(NeuIdGenerator).getId('neu-tour-');
   /* v8 ignore start -- Angular maps its generated view-query body to these declarations. */
   private readonly heading = viewChild<ElementRef<HTMLElement>>('heading');
@@ -158,9 +160,17 @@ export class NeuTourComponent {
       const win = this.document.defaultView;
       const resizeObserver = win?.ResizeObserver ? new win.ResizeObserver(this.updateMarker) : null;
       let last: HTMLElement | null | undefined;
+      let frame: number | undefined;
+      const trackPosition = () => {
+        // A layout shift can move the same element without resizing it.
+        if (this.updateMarker()) this.connectedOverlay()?.overlayRef?.updatePosition();
+        frame = win?.requestAnimationFrame(trackPosition);
+      };
       const resolve = () => {
         const candidate = this.document.getElementById(step.targetId);
         if (candidate === last) return;
+        if (frame !== undefined) win?.cancelAnimationFrame(frame);
+        frame = undefined;
         resizeObserver?.disconnect();
         last = candidate;
         if (candidate) resizeObserver?.observe(candidate);
@@ -168,6 +178,9 @@ export class NeuTourComponent {
         if (candidate) candidate.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
         else untracked(() => this.targetMissing.emit(step.targetId));
         this.updateMarker();
+        if (candidate && win) {
+          this.zone.runOutsideAngular(() => { frame = win.requestAnimationFrame(trackPosition); });
+        }
       };
       resolve();
       if (!win) return;
@@ -184,6 +197,7 @@ export class NeuTourComponent {
       };
       win.addEventListener('resize', onResize, { passive: true });
       onCleanup(() => {
+        if (frame !== undefined) win.cancelAnimationFrame(frame);
         observer.disconnect();
         resizeObserver?.disconnect();
         win.removeEventListener('scroll', this.updateMarker, true);
@@ -210,11 +224,14 @@ export class NeuTourComponent {
     this.spotlightOutlet = null;
   }
 
-  protected readonly updateMarker = (): void => {
-    if (this.destroyRef.destroyed) return;
+  protected readonly updateMarker = (): boolean => {
+    if (this.destroyRef.destroyed) return false;
     const next = untracked(this.target)?.getBoundingClientRect() ?? null;
-    this.marker.update((previous) => previous?.left === next?.left && previous?.top === next?.top &&
-      previous?.width === next?.width && previous?.height === next?.height ? previous : next);
+    const previous = untracked(this.marker);
+    if (previous?.left === next?.left && previous?.top === next?.top &&
+      previous?.width === next?.width && previous?.height === next?.height) return false;
+    this.marker.set(next);
+    return true;
   };
 
   protected onKeydown(event: KeyboardEvent): void {
