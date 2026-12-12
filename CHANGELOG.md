@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+## [2.3.6] - 2026-12-12
+
+### Fixed
+
+- Tour pauses when the active target is hidden and resumes the same step if the target returns while the tour remains open.
+- Scheduler reports an invalid time zone and recovers when a valid zone is supplied.
+- Dialog close buttons and Number Input step buttons use Spanish labels with the Spanish locale.
+
 ## [2.3.4] - 2026-12-08
 
 ### Fixed
