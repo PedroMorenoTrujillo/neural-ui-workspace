@@ -12,6 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type { FormValueControl, ValidationError } from '@angular/forms/signals';
+import { NEURAL_LOCALE } from '@neural-ui/core/foundation';
 import { NeuIdGenerator } from '@neural-ui/core/internal';
 
 export type NeuNumberInputLayout = 'horizontal' | 'stacked' | 'vertical';
@@ -257,8 +258,9 @@ export class NeuNumberInputComponent implements FormValueControl<number | null> 
   readonly ariaLabel = input<string>('');
   readonly ariaLabelledBy = input<string>('');
   readonly ariaDescribedBy = input<string>('');
-  readonly decrementLabel = input<string>('Decrease');
-  readonly incrementLabel = input<string>('Increase');
+  private readonly spanish = /^es(?:-|$)/i.test(inject(NEURAL_LOCALE));
+  readonly decrementLabel = input<string>(this.spanish ? 'Disminuir' : 'Decrease');
+  readonly incrementLabel = input<string>(this.spanish ? 'Aumentar' : 'Increase');
   readonly floatingLabel = input<boolean>(false);
   readonly size = input<'sm' | 'md' | 'lg'>('md');
   readonly inputId = input<string>(inject(NeuIdGenerator).getId('neu-number-input-'));

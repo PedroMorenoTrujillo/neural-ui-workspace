@@ -26,6 +26,7 @@ import {
 import { neuIconX as iconX } from '@neural-ui/core/internal';
 import { InternalNeuOverlayStack, NeuIdGenerator } from '@neural-ui/core/internal';
 import {
+  NEURAL_LOCALE,
   NEU_OVERLAY_DISMISS_GUARD,
   NeuCloseRequest,
   allowsNeuOverlayDismissal,
@@ -161,6 +162,7 @@ export type NeuDialogLayout = 'auto' | 'viewport';
   styleUrl: './neu-modal.component.scss',
 })
 export class NeuDialogComponent {
+  private readonly spanish = /^es(?:-|$)/i.test(inject(NEURAL_LOCALE));
   protected readonly closeIconPath = neuCloseIconPath;
   protected readonly iconX = iconX;
   /** Controla la visibilidad del diálogo. / Controls dialog visibility. */
@@ -188,7 +190,7 @@ export class NeuDialogComponent {
   restoreLabel = input('Restore dialog');
   resizeLabel = input('Resize dialog');
   /** Accessible label of the close action, owned by the consuming locale. */
-  closeLabel = input('Close dialog');
+  closeLabel = input<string>(this.spanish ? 'Cerrar diálogo' : 'Close dialog');
 
   /** Consumer-owned close intent. Applied `open` remains unchanged. */
   readonly closeRequested = output<NeuCloseRequest>();

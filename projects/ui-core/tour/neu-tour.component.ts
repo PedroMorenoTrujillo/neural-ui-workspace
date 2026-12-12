@@ -118,6 +118,7 @@ export class NeuTourComponent {
   readonly indexChange = output<number>();
   readonly dismissed = output<void>();
   readonly completed = output<void>();
+  /** Reports when the current target is absent or has no visible box. */
   readonly targetMissing = output<string>();
 
   private readonly document = inject(DOCUMENT);
@@ -159,25 +160,35 @@ export class NeuTourComponent {
       }
       const win = this.document.defaultView;
       const resizeObserver = win?.ResizeObserver ? new win.ResizeObserver(this.updateMarker) : null;
-      let last: HTMLElement | null | undefined;
+      let candidate: HTMLElement | null = null;
+      let visibleTarget: HTMLElement | null | undefined;
       let frame: number | undefined;
+      const refreshTarget = () => {
+        const rect = this.visibleRect(candidate);
+        const next = rect ? candidate : null;
+        if (next !== visibleTarget) {
+          visibleTarget = next;
+          this.target.set(next);
+          if (next) next.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+          else untracked(() => this.targetMissing.emit(step.targetId));
+          return this.updateMarker();
+        }
+        return this.setMarker(rect);
+      };
       const trackPosition = () => {
-        // A layout shift can move the same element without resizing it.
-        if (this.updateMarker()) this.connectedOverlay()?.overlayRef?.updatePosition();
+        // The same element can move or become visible without an ID mutation.
+        if (refreshTarget()) this.connectedOverlay()?.overlayRef?.updatePosition();
         frame = win?.requestAnimationFrame(trackPosition);
       };
       const resolve = () => {
-        const candidate = this.document.getElementById(step.targetId);
-        if (candidate === last) return;
+        const next = this.document.getElementById(step.targetId);
+        if (next === candidate && visibleTarget !== undefined) return;
         if (frame !== undefined) win?.cancelAnimationFrame(frame);
         frame = undefined;
         resizeObserver?.disconnect();
-        last = candidate;
+        candidate = next;
         if (candidate) resizeObserver?.observe(candidate);
-        this.target.set(candidate);
-        if (candidate) candidate.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-        else untracked(() => this.targetMissing.emit(step.targetId));
-        this.updateMarker();
+        refreshTarget();
         if (candidate && win) {
           this.zone.runOutsideAngular(() => { frame = win.requestAnimationFrame(trackPosition); });
         }
@@ -224,15 +235,22 @@ export class NeuTourComponent {
     this.spotlightOutlet = null;
   }
 
-  protected readonly updateMarker = (): boolean => {
+  private visibleRect(candidate: HTMLElement | null): DOMRect | null {
+    if (!candidate?.isConnected || candidate.checkVisibility?.({ visibilityProperty: true }) === false) return null;
+    const rect = candidate.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 ? rect : null;
+  }
+
+  protected readonly updateMarker = (): boolean => this.setMarker(this.visibleRect(untracked(this.target)));
+
+  private setMarker(next: DOMRect | null): boolean {
     if (this.destroyRef.destroyed) return false;
-    const next = untracked(this.target)?.getBoundingClientRect() ?? null;
     const previous = untracked(this.marker);
     if (previous?.left === next?.left && previous?.top === next?.top &&
       previous?.width === next?.width && previous?.height === next?.height) return false;
     this.marker.set(next);
     return true;
-  };
+  }
 
   protected onKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {

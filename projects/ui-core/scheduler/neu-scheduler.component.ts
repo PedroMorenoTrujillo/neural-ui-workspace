@@ -89,6 +89,7 @@ const LABELS = {
     overlap: 'This time occurs twice. Changing the time uses the first occurrence.',
     scope: 'Edit', occurrence: 'This appointment', series: 'Whole series', repeat: 'Weekly series',
     skip: 'Skip this appointment', seriesTime: 'Recurring time',
+    invalidZone: 'Configure a valid time zone to display appointments.',
   },
   es: {
     previous: 'Anterior', next: 'Siguiente', day: 'Día', week: 'Semana',
@@ -98,6 +99,7 @@ const LABELS = {
     overlap: 'Esta hora ocurre dos veces. Si cambias la hora se usa la primera ocurrencia.',
     scope: 'Editar', occurrence: 'Esta cita', series: 'Toda la serie', repeat: 'Serie semanal',
     skip: 'Omitir esta cita', seriesTime: 'Hora habitual',
+    invalidZone: 'Configura una zona horaria válida para mostrar las citas.',
   },
 };
 
@@ -164,7 +166,14 @@ export class NeuSchedulerComponent {
   };
   protected readonly startTextValid = signal(true);
   protected readonly durationTextValid = signal(true);
-  protected readonly clock = computed(() => clockFor(this.timeZone()));
+  protected readonly clock = computed(() => {
+    try {
+      return clockFor(this.timeZone());
+    } catch (error) {
+      if (error instanceof RangeError) return null;
+      throw error;
+    }
+  });
   protected readonly draft = signal<Draft | null>(null);
   protected readonly maxSeriesDuration = MAX_SERIES_DURATION_MINUTES;
   protected readonly draftZone = computed(() => {
@@ -173,7 +182,8 @@ export class NeuSchedulerComponent {
   });
   protected readonly starts = computed(() => {
     const draft = this.draft();
-    return draft?.start && draft.scope === 'occurrence' ? instantsFor(this.clock(), draft.start) : [];
+    const clock = this.clock();
+    return clock && draft?.start && draft.scope === 'occurrence' ? instantsFor(clock, draft.start) : [];
   });
   protected readonly validStart = computed(() => {
     const draft = this.draft();
@@ -189,14 +199,14 @@ export class NeuSchedulerComponent {
   });
   protected readonly canSave = computed(() => {
     const draft = this.draft();
-    return !!draft?.title.trim() && this.startTextValid() && this.validStart() &&
+    return !!this.clock() && !!draft?.title.trim() && this.startTextValid() && this.validStart() &&
       this.durationTextValid() && draft.duration !== null && Number.isFinite(draft.duration) &&
       draft.duration >= 1 && (draft.scope !== 'series' || draft.duration <= MAX_SERIES_DURATION_MINUTES);
   });
   protected readonly days = computed(() => {
     const anchor = this.date();
-    if (!civilDate(anchor)) return [];
     const clock = this.clock();
+    if (!clock || !civilDate(anchor)) return [];
     const dateLabel = new Intl.DateTimeFormat(this.locale, { dateStyle: 'full', timeZone: 'UTC' });
     const timeLabel = new Intl.DateTimeFormat(this.locale, {
       timeZone: this.timeZone(), hour: 'numeric', minute: '2-digit', timeZoneName: 'shortOffset',
@@ -252,7 +262,8 @@ export class NeuSchedulerComponent {
     opener: EventTarget | null,
     occurrence: SchedulerSeriesSlot | null = null,
   ): void {
-    if (this.readonly()) return;
+    const clock = this.clock();
+    if (this.readonly() || !clock) return;
     this.opener = opener instanceof HTMLElement ? opener : undefined;
     this.startTextValid.set(true);
     this.durationTextValid.set(true);
@@ -262,7 +273,7 @@ export class NeuSchedulerComponent {
       occurrence: event && occurrence ? { ...occurrence, event } : null,
       scope: 'occurrence',
       title: event?.title ?? '',
-      start: event ? localMinute(this.clock(), event.start) : date + 'T09:00',
+      start: event ? localMinute(clock, event.start) : date + 'T09:00',
       duration: event ? (event.end - event.start) / MINUTE : 30,
     });
     afterNextRender(() => this.titleInput()?.focus(), { injector: this.injector });
@@ -285,7 +296,8 @@ export class NeuSchedulerComponent {
 
   protected setScope(value: unknown): void {
     const draft = this.draft();
-    if (!draft?.occurrence || (value !== 'occurrence' && value !== 'series')) return;
+    const clock = this.clock();
+    if (!clock || !draft?.occurrence || (value !== 'occurrence' && value !== 'series')) return;
     const { date, series: openedSeries } = draft.occurrence;
     const series = this.series().find(candidate => candidate.id === openedSeries.id);
     if (!series) {
@@ -301,7 +313,7 @@ export class NeuSchedulerComponent {
     }
     const entry = this.days().flatMap(day => day.events).find(({ slot }) => slot?.date === date && slot.series.id === series.id);
     const { title, start, end } = entry?.event ?? draft.occurrence.event;
-    this.draft.set({ ...draft, occurrence, scope: value, title, start: localMinute(this.clock(), start), duration: (end - start) / MINUTE });
+    this.draft.set({ ...draft, occurrence, scope: value, title, start: localMinute(clock, start), duration: (end - start) / MINUTE });
   }
 
   protected setStart(value: unknown): void {
@@ -338,7 +350,8 @@ export class NeuSchedulerComponent {
   protected save(event: Event): void {
     event.preventDefault();
     const draft = this.draft();
-    if (!draft || draft.duration === null || this.readonly() || !this.canSave()) return;
+    const clock = this.clock();
+    if (!clock || !draft || draft.duration === null || this.readonly() || !this.canSave()) return;
     if (draft.scope === 'series' && draft.occurrence) {
       this.seriesChange.emit({
         kind: 'update-series',
@@ -353,7 +366,7 @@ export class NeuSchedulerComponent {
 
     // Preserve the exact original instant when the displayed civil minute was unchanged.
     const existing = draft.originalStart;
-    const start = existing !== null && localMinute(this.clock(), existing) === draft.start ? existing : first;
+    const start = existing !== null && localMinute(clock, existing) === draft.start ? existing : first;
     const end = start + Math.round(draft.duration * MINUTE);
     if (!Number.isSafeInteger(end) || end <= start || end >= 8.64e15) return;
     const details = { title: draft.title.trim(), start, end };
