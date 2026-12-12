@@ -521,6 +521,8 @@ the [theming guide](https://ui.neuralui.org/v2/en/foundations/theming).
 
 ## Peer dependencies
 
+Watermark uses `--neu-watermark-color` (default `currentColor`) and `--neu-watermark-size` (default `1rem`). Override them on `neu-watermark` to style a single document.
+
 For PDF Viewer, install `pdfjs-dist@6.5.438` and serve its `build/pdf.worker.min.mjs` on your origin. Pass that URL to `workerSrc`. Barcode Scanner uses `@zxing/library@0.21.3`. Camera capture requires HTTPS or localhost. Both packages are optional.
 
 | Package            | Required version   |
@@ -565,6 +567,8 @@ package separately in the application.
 ---
 
 ## Español
+
+La marca de agua usa `--neu-watermark-color` (por defecto `currentColor`) y `--neu-watermark-size` (por defecto `1rem`). Puedes cambiarlas en `neu-watermark` para personalizar un solo documento.
 
 Para el visor PDF instala `pdfjs-dist@6.5.438`, sirve `build/pdf.worker.min.mjs` desde el mismo origen y pasa la URL a `workerSrc`. El lector de códigos utiliza `@zxing/library@0.21.3`. La cámara requiere HTTPS o localhost. Ambos paquetes son opcionales.
 
