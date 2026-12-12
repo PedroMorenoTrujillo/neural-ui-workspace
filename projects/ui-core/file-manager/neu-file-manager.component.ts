@@ -67,6 +67,10 @@ export type NeuFileRequest =
               [value]="files()"
               (valueChange)="files.set($event)"
               [chooseLabel]="es ? 'Elegir archivos' : 'Choose files'"
+              [fileCountSingularLabel]="es ? 'archivo' : 'file'"
+              [fileCountPluralLabel]="es ? 'archivos' : 'files'"
+              [dropzoneLabel]="es ? 'Suelta aquí los archivos' : 'Drop files here'"
+              [duplicateFileMessage]="es ? 'Este archivo ya está en la lista.' : 'This file is already listed.'"
               [clearLabel]="es ? 'Borrar' : 'Clear'"
               [placeholder]="es ? 'Arrastra o elige archivos.' : 'Drop or choose files.'"
               [showProgress]="false"
@@ -99,7 +103,7 @@ export type NeuFileRequest =
         </div>
       }
     }
-    @for (directory of [parent()]; track directory) {
+    @for (directory of [parent()]; track folderKey(directory)) {
       <neu-data-view
         [items]="children()"
         [searchFields]="['name']"
@@ -206,6 +210,9 @@ export class NeuFileManagerComponent {
     return path.reverse();
   });
   protected readonly parent = computed(() => this.trail().at(-1)?.id ?? null);
+  protected folderKey(id: string | null): string {
+    return id === null ? 'root' : 'folder:' + id;
+  }
   protected readonly writable = computed(
     () => !this.readonly() && !this.trail().some((folder) => folder.readonly),
   );
