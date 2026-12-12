@@ -346,6 +346,8 @@ import { NeuInputComponent } from '@neural-ui/core/input';
       header,
       footer {
         padding-inline: 0.25rem;
+      }
+      footer {
         gap: 0.25rem;
       }
       .group {
@@ -529,7 +531,9 @@ export class NeuPdfViewerComponent {
       const width = canvas.parentElement?.clientWidth || 800;
       const viewport = p.getViewport({
         scale: Math.min(
-          (((width * this.zoom()) / 100) * Math.min(window.devicePixelRatio || 1, 2)) / base.width,
+          (((width * this.zoom()) / 100) *
+            Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2)) /
+            base.width,
           4096 / Math.max(base.width, base.height),
         ),
       });
