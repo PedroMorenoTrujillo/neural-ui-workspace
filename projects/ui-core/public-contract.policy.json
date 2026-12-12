@@ -101,6 +101,7 @@
   },
   "publicImperativeMembers": {
     "NeuQrCodeComponent": ["toSvg"],
+    "NeuBarcodeScannerComponent": ["start", "stop"],
     "NeuSignaturePadComponent": ["clear", "toPng", "undo"],
     "NeuCommandPaletteComponent": ["close", "open"],
     "NeuAutocompleteComponent": [

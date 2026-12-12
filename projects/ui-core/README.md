@@ -521,6 +521,8 @@ the [theming guide](https://ui.neuralui.org/v2/en/foundations/theming).
 
 ## Peer dependencies
 
+For PDF Viewer, install `pdfjs-dist@6.5.438` and serve its `build/pdf.worker.min.mjs` on your origin. Pass that URL to `workerSrc`. Barcode Scanner uses `@zxing/library@0.21.3`. Camera capture requires HTTPS or localhost. Both packages are optional.
+
 | Package            | Required version   |
 | ------------------ | ------------------ |
 | `@angular/core`    | `>=22.0.0 <23.0.0` |
@@ -563,6 +565,8 @@ package separately in the application.
 ---
 
 ## Español
+
+Para el visor PDF instala `pdfjs-dist@6.5.438`, sirve `build/pdf.worker.min.mjs` desde el mismo origen y pasa la URL a `workerSrc`. El lector de códigos utiliza `@zxing/library@0.21.3`. La cámara requiere HTTPS o localhost. Ambos paquetes son opcionales.
 
 ### Datos y documentos en la versión 2.4
 

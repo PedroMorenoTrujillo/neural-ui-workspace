@@ -13,7 +13,7 @@ const consumerFiles = policy.categories.flatMap((category) => category.files);
 
 test('the reviewed consumer inventory includes declarations, schematics and styles', () => {
   assert.deepEqual(assertPackageContents(consumerFiles), { publicFiles: 382, debugFiles: 0 });
-  for (const path of ['types/neural-ui-core.d.ts', ...['filter-builder', 'scheduler', 'mention', 'tour', 'phone-input', 'detail-list', 'image-cropper', 'data-importer', 'signature-pad', 'file-manager', 'qr-code'].map(name => 'types/neural-ui-core-' + name + '.d.ts'), 'schematics/ng-add/schema.json', 'styles/_tokens.scss']) {
+  for (const path of ['types/neural-ui-core.d.ts', ...['filter-builder', 'scheduler', 'mention', 'tour', 'phone-input', 'detail-list', 'image-cropper', 'data-importer', 'signature-pad', 'file-manager', 'qr-code', 'pdf-viewer', 'barcode-scanner', 'json-editor', 'watermark', 'saved-views'].map(name => 'types/neural-ui-core-' + name + '.d.ts'), 'schematics/ng-add/schema.json', 'styles/_tokens.scss']) {
     assert.equal(classifyPackageFile(path), 'PUBLIC NECESSARY');
   }
 });

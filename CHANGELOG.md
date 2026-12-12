@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+### Added
+
+- PDF Viewer displays a local PDF with page search, zoom, download and printing. Configure a same-origin PDF.js worker.
+- Barcode Scanner reads images and requests camera access only on demand.
+- JSON Editor validates the complete document before applying nested edits. Watermark overlays a decorative text pattern.
+- Saved Views names and restores immutable state. Applications decide how to persist or export it.
+- Data Importer supports opt-in cell correction. Uploader accepts an optional chunk transport with pause and retry from the last acknowledged offset during the current session.
+
 ## [2.4.0] - 2026-12-12
 
 ### Added

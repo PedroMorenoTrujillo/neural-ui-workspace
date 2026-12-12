@@ -124,6 +124,14 @@
       ]
     },
     {
+      "entrypoint": "./barcode-scanner",
+      "types": "./types/neural-ui-core-barcode-scanner.d.ts",
+      "exports": [
+        "./barcode-scanner#NeuBarcodeResult",
+        "./barcode-scanner#NeuBarcodeScannerComponent"
+      ]
+    },
+    {
       "entrypoint": "./block-ui",
       "types": "./types/neural-ui-core-block-ui.d.ts",
       "exports": [
@@ -715,6 +723,13 @@
       ]
     },
     {
+      "entrypoint": "./json-editor",
+      "types": "./types/neural-ui-core-json-editor.d.ts",
+      "exports": [
+        "./json-editor#NeuJsonEditorComponent"
+      ]
+    },
+    {
       "entrypoint": "./kanban",
       "types": "./types/neural-ui-core-kanban.d.ts",
       "exports": [
@@ -951,6 +966,13 @@
       ]
     },
     {
+      "entrypoint": "./pdf-viewer",
+      "types": "./types/neural-ui-core-pdf-viewer.d.ts",
+      "exports": [
+        "./pdf-viewer#NeuPdfViewerComponent"
+      ]
+    },
+    {
       "entrypoint": "./phone-input",
       "types": "./types/neural-ui-core-phone-input.d.ts",
       "exports": [
@@ -1037,6 +1059,14 @@
       "types": "./types/neural-ui-core-ripple.d.ts",
       "exports": [
         "./ripple#NeuRippleDirective"
+      ]
+    },
+    {
+      "entrypoint": "./saved-views",
+      "types": "./types/neural-ui-core-saved-views.d.ts",
+      "exports": [
+        "./saved-views#NeuSavedView",
+        "./saved-views#NeuSavedViewsComponent"
       ]
     },
     {
@@ -1586,6 +1616,8 @@
       "entrypoint": "./uploader",
       "types": "./types/neural-ui-core-uploader.d.ts",
       "exports": [
+        "./uploader#NeuChunkTransport",
+        "./uploader#NeuUploadChunk",
         "./uploader#NeuUploaderComponent",
         "./uploader#NeuUploaderError",
         "./uploader#NeuUploaderErrorCode",
@@ -1611,6 +1643,13 @@
         "./virtual-list#NeuVirtualListKey",
         "./virtual-list#NeuVirtualListRange",
         "./virtual-list#NeuVirtualListScrollTarget"
+      ]
+    },
+    {
+      "entrypoint": "./watermark",
+      "types": "./types/neural-ui-core-watermark.d.ts",
+      "exports": [
+        "./watermark#NeuWatermarkComponent"
       ]
     }
   ],
@@ -4637,6 +4676,105 @@
       "status": "SUPPORTED",
       "signature": "export type NeuBadgeVariant = 'soft' | 'outline';",
       "members": []
+    },
+    {
+      "id": "./barcode-scanner#NeuBarcodeResult",
+      "entrypoint": "./barcode-scanner",
+      "name": "NeuBarcodeResult",
+      "kind": "interface",
+      "status": "SUPPORTED",
+      "signature": "export interface NeuBarcodeResult {\n}",
+      "members": [
+        {
+          "id": "./barcode-scanner#NeuBarcodeResult.property:format",
+          "name": "format",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly format: string;"
+        },
+        {
+          "id": "./barcode-scanner#NeuBarcodeResult.property:text",
+          "name": "text",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly text: string;"
+        }
+      ]
+    },
+    {
+      "id": "./barcode-scanner#NeuBarcodeScannerComponent",
+      "entrypoint": "./barcode-scanner",
+      "name": "NeuBarcodeScannerComponent",
+      "kind": "component",
+      "status": "SUPPORTED",
+      "selector": "neu-barcode-scanner",
+      "signature": "export declare class NeuBarcodeScannerComponent {\n}",
+      "members": [
+        {
+          "id": "./barcode-scanner#NeuBarcodeScannerComponent.input:allowImage",
+          "name": "allowImage",
+          "kind": "input",
+          "publicName": "allowImage",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly allowImage: import(\"@angular/core\").InputSignal<boolean>;"
+        },
+        {
+          "id": "./barcode-scanner#NeuBarcodeScannerComponent.method:start",
+          "name": "start",
+          "kind": "method",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "start(): Promise<void>;"
+        },
+        {
+          "id": "./barcode-scanner#NeuBarcodeScannerComponent.method:stop",
+          "name": "stop",
+          "kind": "method",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "stop(): void;"
+        },
+        {
+          "id": "./barcode-scanner#NeuBarcodeScannerComponent.output:scanError",
+          "name": "scanError",
+          "kind": "output",
+          "publicName": "scanError",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly scanError: import(\"@angular/core\").OutputEmitterRef<string>;"
+        },
+        {
+          "id": "./barcode-scanner#NeuBarcodeScannerComponent.output:scanned",
+          "name": "scanned",
+          "kind": "output",
+          "publicName": "scanned",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly scanned: import(\"@angular/core\").OutputEmitterRef<NeuBarcodeResult>;"
+        },
+        {
+          "id": "./barcode-scanner#NeuBarcodeScannerComponent.property:ɵcmp",
+          "name": "ɵcmp",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuBarcodeScannerComponent, \"neu-barcode-scanner\", never, {\n    \"allowImage\": {\n        \"alias\": \"allowImage\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {\n    \"scanned\": \"scanned\";\n    \"scanError\": \"scanError\";\n}, never, never, true, never>;"
+        },
+        {
+          "id": "./barcode-scanner#NeuBarcodeScannerComponent.property:ɵfac",
+          "name": "ɵfac",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵfac: i0.ɵɵFactoryDeclaration<NeuBarcodeScannerComponent, never>;"
+        }
+      ]
     },
     {
       "id": "./block-ui#NeuBlockUIComponent",
@@ -9883,6 +10021,16 @@
           "signature": "readonly disabled: import(\"@angular/core\").InputSignal<boolean>;"
         },
         {
+          "id": "./data-importer#NeuDataImporterComponent.input:editable",
+          "name": "editable",
+          "kind": "input",
+          "publicName": "editable",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly editable: import(\"@angular/core\").InputSignal<boolean>;"
+        },
+        {
           "id": "./data-importer#NeuDataImporterComponent.input:label",
           "name": "label",
           "kind": "input",
@@ -9908,7 +10056,7 @@
           "kind": "property",
           "static": true,
           "status": "INTERNAL/UNSUPPORTED",
-          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuDataImporterComponent, \"neu-data-importer\", never, {\n    \"columns\": {\n        \"alias\": \"columns\";\n        \"required\": true;\n        \"isSignal\": true;\n    };\n    \"label\": {\n        \"alias\": \"label\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"confirmLabel\": {\n        \"alias\": \"confirmLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"disabled\": {\n        \"alias\": \"disabled\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {\n    \"imported\": \"imported\";\n}, never, never, true, never>;"
+          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuDataImporterComponent, \"neu-data-importer\", never, {\n    \"columns\": {\n        \"alias\": \"columns\";\n        \"required\": true;\n        \"isSignal\": true;\n    };\n    \"label\": {\n        \"alias\": \"label\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"confirmLabel\": {\n        \"alias\": \"confirmLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"disabled\": {\n        \"alias\": \"disabled\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"editable\": {\n        \"alias\": \"editable\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {\n    \"imported\": \"imported\";\n}, never, never, true, never>;"
         },
         {
           "id": "./data-importer#NeuDataImporterComponent.property:ɵfac",
@@ -21501,6 +21649,94 @@
       "members": []
     },
     {
+      "id": "./json-editor#NeuJsonEditorComponent",
+      "entrypoint": "./json-editor",
+      "name": "NeuJsonEditorComponent",
+      "kind": "component",
+      "status": "SUPPORTED",
+      "selector": "neu-json-editor",
+      "signature": "export declare class NeuJsonEditorComponent {\n}",
+      "members": [
+        {
+          "id": "./json-editor#NeuJsonEditorComponent.input:label",
+          "name": "label",
+          "kind": "input",
+          "publicName": "label",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly label: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./json-editor#NeuJsonEditorComponent.input:readonly",
+          "name": "readonly",
+          "kind": "input",
+          "publicName": "readonly",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly readonly: import(\"@angular/core\").InputSignal<boolean>;"
+        },
+        {
+          "id": "./json-editor#NeuJsonEditorComponent.input:rows",
+          "name": "rows",
+          "kind": "input",
+          "publicName": "rows",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly rows: import(\"@angular/core\").InputSignal<number>;"
+        },
+        {
+          "id": "./json-editor#NeuJsonEditorComponent.input:validate",
+          "name": "validate",
+          "kind": "input",
+          "publicName": "validate",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly validate: import(\"@angular/core\").InputSignal<((data: unknown) => string | null) | undefined>;"
+        },
+        {
+          "id": "./json-editor#NeuJsonEditorComponent.model:value",
+          "name": "value",
+          "kind": "model",
+          "publicName": "value",
+          "changePublicName": "valueChange",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly value: import(\"@angular/core\").ModelSignal<string>;"
+        },
+        {
+          "id": "./json-editor#NeuJsonEditorComponent.output:committed",
+          "name": "committed",
+          "kind": "output",
+          "publicName": "committed",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly committed: import(\"@angular/core\").OutputEmitterRef<unknown>;"
+        },
+        {
+          "id": "./json-editor#NeuJsonEditorComponent.property:ɵcmp",
+          "name": "ɵcmp",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuJsonEditorComponent, \"neu-json-editor\", never, {\n    \"value\": {\n        \"alias\": \"value\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"label\": {\n        \"alias\": \"label\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"rows\": {\n        \"alias\": \"rows\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"readonly\": {\n        \"alias\": \"readonly\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"validate\": {\n        \"alias\": \"validate\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {\n    \"value\": \"valueChange\";\n    \"committed\": \"committed\";\n}, never, never, true, never>;"
+        },
+        {
+          "id": "./json-editor#NeuJsonEditorComponent.property:ɵfac",
+          "name": "ɵfac",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵfac: i0.ɵɵFactoryDeclaration<NeuJsonEditorComponent, never>;"
+        }
+      ]
+    },
+    {
       "id": "./kanban#NeuKanbanAssignee",
       "entrypoint": "./kanban",
       "name": "NeuKanbanAssignee",
@@ -29194,6 +29430,83 @@
       ]
     },
     {
+      "id": "./pdf-viewer#NeuPdfViewerComponent",
+      "entrypoint": "./pdf-viewer",
+      "name": "NeuPdfViewerComponent",
+      "kind": "component",
+      "status": "SUPPORTED",
+      "selector": "neu-pdf-viewer",
+      "signature": "export declare class NeuPdfViewerComponent {\n}",
+      "members": [
+        {
+          "id": "./pdf-viewer#NeuPdfViewerComponent.input:filename",
+          "name": "filename",
+          "kind": "input",
+          "publicName": "filename",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly filename: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./pdf-viewer#NeuPdfViewerComponent.input:source",
+          "name": "source",
+          "kind": "input",
+          "publicName": "source",
+          "required": true,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly source: import(\"@angular/core\").InputSignal<Blob | Uint8Array<ArrayBufferLike>>;"
+        },
+        {
+          "id": "./pdf-viewer#NeuPdfViewerComponent.input:workerSrc",
+          "name": "workerSrc",
+          "kind": "input",
+          "publicName": "workerSrc",
+          "required": true,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly workerSrc: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./pdf-viewer#NeuPdfViewerComponent.output:loadError",
+          "name": "loadError",
+          "kind": "output",
+          "publicName": "loadError",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly loadError: import(\"@angular/core\").OutputEmitterRef<string>;"
+        },
+        {
+          "id": "./pdf-viewer#NeuPdfViewerComponent.output:pageChange",
+          "name": "pageChange",
+          "kind": "output",
+          "publicName": "pageChange",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly pageChange: import(\"@angular/core\").OutputEmitterRef<number>;"
+        },
+        {
+          "id": "./pdf-viewer#NeuPdfViewerComponent.property:ɵcmp",
+          "name": "ɵcmp",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuPdfViewerComponent, \"neu-pdf-viewer\", never, {\n    \"source\": {\n        \"alias\": \"source\";\n        \"required\": true;\n        \"isSignal\": true;\n    };\n    \"workerSrc\": {\n        \"alias\": \"workerSrc\";\n        \"required\": true;\n        \"isSignal\": true;\n    };\n    \"filename\": {\n        \"alias\": \"filename\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {\n    \"pageChange\": \"pageChange\";\n    \"loadError\": \"loadError\";\n}, never, never, true, never>;"
+        },
+        {
+          "id": "./pdf-viewer#NeuPdfViewerComponent.property:ɵfac",
+          "name": "ɵfac",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵfac: i0.ɵɵFactoryDeclaration<NeuPdfViewerComponent, never>;"
+        }
+      ]
+    },
+    {
       "id": "./phone-input#createNeuPhoneInputValue",
       "entrypoint": "./phone-input",
       "name": "createNeuPhoneInputValue",
@@ -32461,6 +32774,130 @@
           "static": true,
           "status": "INTERNAL/UNSUPPORTED",
           "signature": "static ɵfac: i0.ɵɵFactoryDeclaration<NeuRippleDirective, never>;"
+        }
+      ]
+    },
+    {
+      "id": "./saved-views#NeuSavedView",
+      "entrypoint": "./saved-views",
+      "name": "NeuSavedView",
+      "kind": "interface",
+      "status": "SUPPORTED",
+      "signature": "export interface NeuSavedView<T> {\n}",
+      "members": [
+        {
+          "id": "./saved-views#NeuSavedView.property:name",
+          "name": "name",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly name: string;"
+        },
+        {
+          "id": "./saved-views#NeuSavedView.property:value",
+          "name": "value",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly value: T;"
+        }
+      ]
+    },
+    {
+      "id": "./saved-views#NeuSavedViewsComponent",
+      "entrypoint": "./saved-views",
+      "name": "NeuSavedViewsComponent",
+      "kind": "component",
+      "status": "SUPPORTED",
+      "selector": "neu-saved-views",
+      "signature": "export declare class NeuSavedViewsComponent<T> {\n}",
+      "members": [
+        {
+          "id": "./saved-views#NeuSavedViewsComponent.input:disabled",
+          "name": "disabled",
+          "kind": "input",
+          "publicName": "disabled",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly disabled: import(\"@angular/core\").InputSignal<boolean>;"
+        },
+        {
+          "id": "./saved-views#NeuSavedViewsComponent.input:label",
+          "name": "label",
+          "kind": "input",
+          "publicName": "label",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly label: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./saved-views#NeuSavedViewsComponent.input:shareable",
+          "name": "shareable",
+          "kind": "input",
+          "publicName": "shareable",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly shareable: import(\"@angular/core\").InputSignal<boolean>;"
+        },
+        {
+          "id": "./saved-views#NeuSavedViewsComponent.input:value",
+          "name": "value",
+          "kind": "input",
+          "publicName": "value",
+          "required": true,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly value: import(\"@angular/core\").InputSignal<T>;"
+        },
+        {
+          "id": "./saved-views#NeuSavedViewsComponent.model:views",
+          "name": "views",
+          "kind": "model",
+          "publicName": "views",
+          "changePublicName": "viewsChange",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly views: import(\"@angular/core\").ModelSignal<readonly NeuSavedView<T>[]>;"
+        },
+        {
+          "id": "./saved-views#NeuSavedViewsComponent.output:applied",
+          "name": "applied",
+          "kind": "output",
+          "publicName": "applied",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly applied: import(\"@angular/core\").OutputEmitterRef<NeuSavedView<T>>;"
+        },
+        {
+          "id": "./saved-views#NeuSavedViewsComponent.output:shared",
+          "name": "shared",
+          "kind": "output",
+          "publicName": "shared",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly shared: import(\"@angular/core\").OutputEmitterRef<NeuSavedView<T>>;"
+        },
+        {
+          "id": "./saved-views#NeuSavedViewsComponent.property:ɵcmp",
+          "name": "ɵcmp",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuSavedViewsComponent<any>, \"neu-saved-views\", never, {\n    \"value\": {\n        \"alias\": \"value\";\n        \"required\": true;\n        \"isSignal\": true;\n    };\n    \"views\": {\n        \"alias\": \"views\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"label\": {\n        \"alias\": \"label\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"disabled\": {\n        \"alias\": \"disabled\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"shareable\": {\n        \"alias\": \"shareable\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {\n    \"views\": \"viewsChange\";\n    \"applied\": \"applied\";\n    \"shared\": \"shared\";\n}, never, never, true, never>;"
+        },
+        {
+          "id": "./saved-views#NeuSavedViewsComponent.property:ɵfac",
+          "name": "ɵfac",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵfac: i0.ɵɵFactoryDeclaration<NeuSavedViewsComponent<any>, never>;"
         }
       ]
     },
@@ -50683,6 +51120,65 @@
       ]
     },
     {
+      "id": "./uploader#NeuChunkTransport",
+      "entrypoint": "./uploader",
+      "name": "NeuChunkTransport",
+      "kind": "type",
+      "status": "SUPPORTED",
+      "signature": "export type NeuChunkTransport = (chunk: NeuUploadChunk) => Promise<void>;",
+      "members": []
+    },
+    {
+      "id": "./uploader#NeuUploadChunk",
+      "entrypoint": "./uploader",
+      "name": "NeuUploadChunk",
+      "kind": "interface",
+      "status": "SUPPORTED",
+      "signature": "export interface NeuUploadChunk {\n}",
+      "members": [
+        {
+          "id": "./uploader#NeuUploadChunk.property:data",
+          "name": "data",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly data: Blob;"
+        },
+        {
+          "id": "./uploader#NeuUploadChunk.property:file",
+          "name": "file",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly file: File;"
+        },
+        {
+          "id": "./uploader#NeuUploadChunk.property:last",
+          "name": "last",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly last: boolean;"
+        },
+        {
+          "id": "./uploader#NeuUploadChunk.property:offset",
+          "name": "offset",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly offset: number;"
+        },
+        {
+          "id": "./uploader#NeuUploadChunk.property:signal",
+          "name": "signal",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly signal: AbortSignal;"
+        }
+      ]
+    },
+    {
       "id": "./uploader#NeuUploaderComponent",
       "entrypoint": "./uploader",
       "name": "NeuUploaderComponent",
@@ -50720,6 +51216,16 @@
           "static": false,
           "status": "SUPPORTED",
           "signature": "chooseLabel: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./uploader#NeuUploaderComponent.input:chunkSize",
+          "name": "chunkSize",
+          "kind": "input",
+          "publicName": "chunkSize",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly chunkSize: import(\"@angular/core\").InputSignal<number>;"
         },
         {
           "id": "./uploader#NeuUploaderComponent.input:clearLabel",
@@ -50972,6 +51478,16 @@
           "signature": "multiple: import(\"@angular/core\").InputSignal<boolean>;"
         },
         {
+          "id": "./uploader#NeuUploaderComponent.input:pauseLabel",
+          "name": "pauseLabel",
+          "kind": "input",
+          "publicName": "pauseLabel",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly pauseLabel: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
           "id": "./uploader#NeuUploaderComponent.input:pending",
           "name": "pending",
           "kind": "input",
@@ -51062,6 +51578,16 @@
           "signature": "required: import(\"@angular/core\").InputSignal<boolean>;"
         },
         {
+          "id": "./uploader#NeuUploaderComponent.input:resumeLabel",
+          "name": "resumeLabel",
+          "kind": "input",
+          "publicName": "resumeLabel",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly resumeLabel: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
           "id": "./uploader#NeuUploaderComponent.input:retryAriaLabel",
           "name": "retryAriaLabel",
           "kind": "input",
@@ -51120,6 +51646,16 @@
           "static": false,
           "status": "SUPPORTED",
           "signature": "touched: import(\"@angular/core\").InputSignal<boolean>;"
+        },
+        {
+          "id": "./uploader#NeuUploaderComponent.input:uploadChunk",
+          "name": "uploadChunk",
+          "kind": "input",
+          "publicName": "uploadChunk",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly uploadChunk: import(\"@angular/core\").InputSignal<NeuChunkTransport | undefined>;"
         },
         {
           "id": "./uploader#NeuUploaderComponent.method:clearFiles",
@@ -51313,6 +51849,16 @@
           "signature": "readonly touch: import(\"@angular/core\").OutputEmitterRef<void>;"
         },
         {
+          "id": "./uploader#NeuUploaderComponent.output:uploaded",
+          "name": "uploaded",
+          "kind": "output",
+          "publicName": "uploaded",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly uploaded: import(\"@angular/core\").OutputEmitterRef<File>;"
+        },
+        {
           "id": "./uploader#NeuUploaderComponent.property:describedBy",
           "name": "describedBy",
           "kind": "property",
@@ -51382,7 +51928,7 @@
           "kind": "property",
           "static": true,
           "status": "INTERNAL/UNSUPPORTED",
-          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuUploaderComponent, \"neu-uploader\", never, {\n    \"value\": {\n        \"alias\": \"value\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"label\": {\n        \"alias\": \"label\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"hint\": {\n        \"alias\": \"hint\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"errorMessage\": {\n        \"alias\": \"errorMessage\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"placeholder\": {\n        \"alias\": \"placeholder\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"pickerDescription\": {\n        \"alias\": \"pickerDescription\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"dropzoneLabel\": {\n        \"alias\": \"dropzoneLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"chooseLabel\": {\n        \"alias\": \"chooseLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"clearLabel\": {\n        \"alias\": \"clearLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"progressLabel\": {\n        \"alias\": \"progressLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"showPickerText\": {\n        \"alias\": \"showPickerText\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"showProgress\": {\n        \"alias\": \"showProgress\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"listAriaLabel\": {\n        \"alias\": \"listAriaLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"removeAriaLabel\": {\n        \"alias\": \"removeAriaLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"acceptedTypesLabel\": {\n        \"alias\": \"acceptedTypesLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"maxFileSizeTextLabel\": {\n        \"alias\": \"maxFileSizeTextLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"fileCountSingularLabel\": {\n        \"alias\": \"fileCountSingularLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"fileCountPluralLabel\": {\n        \"alias\": \"fileCountPluralLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"emptySelectionMessage\": {\n        \"alias\": \"emptySelectionMessage\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"invalidTypeMessage\": {\n        \"alias\": \"invalidTypeMessage\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"maxFileSizeMessage\": {\n        \"alias\": \"maxFileSizeMessage\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"duplicateFileMessage\": {\n        \"alias\": \"duplicateFileMessage\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"maxFilesMessage\": {\n        \"alias\": \"maxFilesMessage\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"accept\": {\n        \"alias\": \"accept\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"multiple\": {\n        \"alias\": \"multiple\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"dropzone\": {\n        \"alias\": \"dropzone\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"disabled\": {\n        \"alias\": \"disabled\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"readonly\": {\n        \"alias\": \"readonly\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"hidden\": {\n        \"alias\": \"hidden\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"invalid\": {\n        \"alias\": \"invalid\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"pending\": {\n        \"alias\": \"pending\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"touched\": {\n        \"alias\": \"touched\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"dirty\": {\n        \"alias\": \"dirty\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"required\": {\n        \"alias\": \"required\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"errors\": {\n        \"alias\": \"errors\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"size\": {\n        \"alias\": \"size\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"maxFiles\": {\n        \"alias\": \"maxFiles\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"maxFileSize\": {\n        \"alias\": \"maxFileSize\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"progress\": {\n        \"alias\": \"progress\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"fileStates\": {\n        \"alias\": \"fileStates\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"previewTemplate\": {\n        \"alias\": \"previewTemplate\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"retryLabel\": {\n        \"alias\": \"retryLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"retryAriaLabel\": {\n        \"alias\": \"retryAriaLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"inputId\": {\n        \"alias\": \"inputId\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {\n    \"value\": \"valueChange\";\n    \"filesSelected\": \"filesSelected\";\n    \"fileRemoved\": \"fileRemoved\";\n    \"fileRetry\": \"fileRetry\";\n    \"filesRejected\": \"filesRejected\";\n    \"cleared\": \"cleared\";\n    \"touch\": \"touch\";\n}, never, never, true, never>;"
+          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuUploaderComponent, \"neu-uploader\", never, {\n    \"value\": {\n        \"alias\": \"value\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"label\": {\n        \"alias\": \"label\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"hint\": {\n        \"alias\": \"hint\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"errorMessage\": {\n        \"alias\": \"errorMessage\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"placeholder\": {\n        \"alias\": \"placeholder\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"pickerDescription\": {\n        \"alias\": \"pickerDescription\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"dropzoneLabel\": {\n        \"alias\": \"dropzoneLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"chooseLabel\": {\n        \"alias\": \"chooseLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"clearLabel\": {\n        \"alias\": \"clearLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"progressLabel\": {\n        \"alias\": \"progressLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"showPickerText\": {\n        \"alias\": \"showPickerText\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"showProgress\": {\n        \"alias\": \"showProgress\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"listAriaLabel\": {\n        \"alias\": \"listAriaLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"removeAriaLabel\": {\n        \"alias\": \"removeAriaLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"acceptedTypesLabel\": {\n        \"alias\": \"acceptedTypesLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"maxFileSizeTextLabel\": {\n        \"alias\": \"maxFileSizeTextLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"fileCountSingularLabel\": {\n        \"alias\": \"fileCountSingularLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"fileCountPluralLabel\": {\n        \"alias\": \"fileCountPluralLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"emptySelectionMessage\": {\n        \"alias\": \"emptySelectionMessage\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"invalidTypeMessage\": {\n        \"alias\": \"invalidTypeMessage\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"maxFileSizeMessage\": {\n        \"alias\": \"maxFileSizeMessage\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"duplicateFileMessage\": {\n        \"alias\": \"duplicateFileMessage\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"maxFilesMessage\": {\n        \"alias\": \"maxFilesMessage\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"accept\": {\n        \"alias\": \"accept\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"multiple\": {\n        \"alias\": \"multiple\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"dropzone\": {\n        \"alias\": \"dropzone\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"disabled\": {\n        \"alias\": \"disabled\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"readonly\": {\n        \"alias\": \"readonly\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"hidden\": {\n        \"alias\": \"hidden\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"invalid\": {\n        \"alias\": \"invalid\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"pending\": {\n        \"alias\": \"pending\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"touched\": {\n        \"alias\": \"touched\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"dirty\": {\n        \"alias\": \"dirty\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"required\": {\n        \"alias\": \"required\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"errors\": {\n        \"alias\": \"errors\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"size\": {\n        \"alias\": \"size\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"maxFiles\": {\n        \"alias\": \"maxFiles\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"maxFileSize\": {\n        \"alias\": \"maxFileSize\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"progress\": {\n        \"alias\": \"progress\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"fileStates\": {\n        \"alias\": \"fileStates\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"previewTemplate\": {\n        \"alias\": \"previewTemplate\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"retryLabel\": {\n        \"alias\": \"retryLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"retryAriaLabel\": {\n        \"alias\": \"retryAriaLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"uploadChunk\": {\n        \"alias\": \"uploadChunk\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"chunkSize\": {\n        \"alias\": \"chunkSize\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"pauseLabel\": {\n        \"alias\": \"pauseLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"resumeLabel\": {\n        \"alias\": \"resumeLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"inputId\": {\n        \"alias\": \"inputId\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {\n    \"value\": \"valueChange\";\n    \"filesSelected\": \"filesSelected\";\n    \"fileRemoved\": \"fileRemoved\";\n    \"uploaded\": \"uploaded\";\n    \"fileRetry\": \"fileRetry\";\n    \"filesRejected\": \"filesRejected\";\n    \"cleared\": \"cleared\";\n    \"touch\": \"touch\";\n}, never, never, true, never>;"
         },
         {
           "id": "./uploader#NeuUploaderComponent.property:ɵfac",
@@ -51541,7 +52087,7 @@
       "name": "NeuUploaderFileStatus",
       "kind": "type",
       "status": "SUPPORTED",
-      "signature": "export type NeuUploaderFileStatus = 'idle' | 'uploading' | 'success' | 'error';",
+      "signature": "export type NeuUploaderFileStatus = 'idle' | 'paused' | 'uploading' | 'success' | 'error';",
       "members": []
     },
     {
@@ -51872,6 +52418,73 @@
       "status": "SUPPORTED",
       "signature": "type NeuVirtualListScrollTarget<K extends NeuVirtualListKey> = {\n    readonly index: number;\n    readonly align?: 'nearest' | 'start' | 'center' | 'end';\n} | {\n    readonly key: K;\n    readonly align?: 'nearest' | 'start' | 'center' | 'end';\n};",
       "members": []
+    },
+    {
+      "id": "./watermark#NeuWatermarkComponent",
+      "entrypoint": "./watermark",
+      "name": "NeuWatermarkComponent",
+      "kind": "component",
+      "status": "SUPPORTED",
+      "selector": "neu-watermark",
+      "signature": "export declare class NeuWatermarkComponent {\n}",
+      "members": [
+        {
+          "id": "./watermark#NeuWatermarkComponent.input:opacity",
+          "name": "opacity",
+          "kind": "input",
+          "publicName": "opacity",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly opacity: import(\"@angular/core\").InputSignal<number>;"
+        },
+        {
+          "id": "./watermark#NeuWatermarkComponent.input:rotation",
+          "name": "rotation",
+          "kind": "input",
+          "publicName": "rotation",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly rotation: import(\"@angular/core\").InputSignal<number>;"
+        },
+        {
+          "id": "./watermark#NeuWatermarkComponent.input:spacing",
+          "name": "spacing",
+          "kind": "input",
+          "publicName": "spacing",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly spacing: import(\"@angular/core\").InputSignal<number>;"
+        },
+        {
+          "id": "./watermark#NeuWatermarkComponent.input:text",
+          "name": "text",
+          "kind": "input",
+          "publicName": "text",
+          "required": true,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly text: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./watermark#NeuWatermarkComponent.property:ɵcmp",
+          "name": "ɵcmp",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuWatermarkComponent, \"neu-watermark\", never, {\n    \"text\": {\n        \"alias\": \"text\";\n        \"required\": true;\n        \"isSignal\": true;\n    };\n    \"rotation\": {\n        \"alias\": \"rotation\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"opacity\": {\n        \"alias\": \"opacity\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"spacing\": {\n        \"alias\": \"spacing\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {}, never, [\n    \"*\"\n], true, never>;"
+        },
+        {
+          "id": "./watermark#NeuWatermarkComponent.property:ɵfac",
+          "name": "ɵfac",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵfac: i0.ɵɵFactoryDeclaration<NeuWatermarkComponent, never>;"
+        }
+      ]
     },
     {
       "id": ".#defineNeuPreset",
@@ -53467,6 +54080,42 @@
       "required": false,
       "status": "SUPPORTED",
       "signature": "variant: import(\"@angular/core\").InputSignal<NeuBadgeVariant>;"
+    },
+    {
+      "id": "./barcode-scanner#NeuBarcodeScannerComponent.input:allowImage",
+      "entrypoint": "./barcode-scanner",
+      "declaration": "NeuBarcodeScannerComponent",
+      "selector": "neu-barcode-scanner",
+      "propertyName": "allowImage",
+      "publicName": "allowImage",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly allowImage: import(\"@angular/core\").InputSignal<boolean>;"
+    },
+    {
+      "id": "./barcode-scanner#NeuBarcodeScannerComponent.output:scanError",
+      "entrypoint": "./barcode-scanner",
+      "declaration": "NeuBarcodeScannerComponent",
+      "selector": "neu-barcode-scanner",
+      "propertyName": "scanError",
+      "publicName": "scanError",
+      "kind": "output",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly scanError: import(\"@angular/core\").OutputEmitterRef<string>;"
+    },
+    {
+      "id": "./barcode-scanner#NeuBarcodeScannerComponent.output:scanned",
+      "entrypoint": "./barcode-scanner",
+      "declaration": "NeuBarcodeScannerComponent",
+      "selector": "neu-barcode-scanner",
+      "propertyName": "scanned",
+      "publicName": "scanned",
+      "kind": "output",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly scanned: import(\"@angular/core\").OutputEmitterRef<NeuBarcodeResult>;"
     },
     {
       "id": "./block-ui#NeuBlockUIComponent.input:blocked",
@@ -55666,6 +56315,18 @@
       "required": false,
       "status": "SUPPORTED",
       "signature": "readonly disabled: import(\"@angular/core\").InputSignal<boolean>;"
+    },
+    {
+      "id": "./data-importer#NeuDataImporterComponent.input:editable",
+      "entrypoint": "./data-importer",
+      "declaration": "NeuDataImporterComponent",
+      "selector": "neu-data-importer",
+      "propertyName": "editable",
+      "publicName": "editable",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly editable: import(\"@angular/core\").InputSignal<boolean>;"
     },
     {
       "id": "./data-importer#NeuDataImporterComponent.input:label",
@@ -60176,6 +60837,79 @@
       "signature": "readonly touch: import(\"@angular/core\").OutputEmitterRef<void>;"
     },
     {
+      "id": "./json-editor#NeuJsonEditorComponent.input:label",
+      "entrypoint": "./json-editor",
+      "declaration": "NeuJsonEditorComponent",
+      "selector": "neu-json-editor",
+      "propertyName": "label",
+      "publicName": "label",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly label: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
+      "id": "./json-editor#NeuJsonEditorComponent.input:readonly",
+      "entrypoint": "./json-editor",
+      "declaration": "NeuJsonEditorComponent",
+      "selector": "neu-json-editor",
+      "propertyName": "readonly",
+      "publicName": "readonly",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly readonly: import(\"@angular/core\").InputSignal<boolean>;"
+    },
+    {
+      "id": "./json-editor#NeuJsonEditorComponent.input:rows",
+      "entrypoint": "./json-editor",
+      "declaration": "NeuJsonEditorComponent",
+      "selector": "neu-json-editor",
+      "propertyName": "rows",
+      "publicName": "rows",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly rows: import(\"@angular/core\").InputSignal<number>;"
+    },
+    {
+      "id": "./json-editor#NeuJsonEditorComponent.input:validate",
+      "entrypoint": "./json-editor",
+      "declaration": "NeuJsonEditorComponent",
+      "selector": "neu-json-editor",
+      "propertyName": "validate",
+      "publicName": "validate",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly validate: import(\"@angular/core\").InputSignal<((data: unknown) => string | null) | undefined>;"
+    },
+    {
+      "id": "./json-editor#NeuJsonEditorComponent.model:value",
+      "entrypoint": "./json-editor",
+      "declaration": "NeuJsonEditorComponent",
+      "selector": "neu-json-editor",
+      "propertyName": "value",
+      "publicName": "value",
+      "changePublicName": "valueChange",
+      "kind": "model",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly value: import(\"@angular/core\").ModelSignal<string>;"
+    },
+    {
+      "id": "./json-editor#NeuJsonEditorComponent.output:committed",
+      "entrypoint": "./json-editor",
+      "declaration": "NeuJsonEditorComponent",
+      "selector": "neu-json-editor",
+      "propertyName": "committed",
+      "publicName": "committed",
+      "kind": "output",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly committed: import(\"@angular/core\").OutputEmitterRef<unknown>;"
+    },
+    {
       "id": "./kanban#NeuKanbanComponent.input:columns",
       "entrypoint": "./kanban",
       "declaration": "NeuKanbanComponent",
@@ -63301,6 +64035,66 @@
       "signature": "readonly touch: import(\"@angular/core\").OutputEmitterRef<void>;"
     },
     {
+      "id": "./pdf-viewer#NeuPdfViewerComponent.input:filename",
+      "entrypoint": "./pdf-viewer",
+      "declaration": "NeuPdfViewerComponent",
+      "selector": "neu-pdf-viewer",
+      "propertyName": "filename",
+      "publicName": "filename",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly filename: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
+      "id": "./pdf-viewer#NeuPdfViewerComponent.input:source",
+      "entrypoint": "./pdf-viewer",
+      "declaration": "NeuPdfViewerComponent",
+      "selector": "neu-pdf-viewer",
+      "propertyName": "source",
+      "publicName": "source",
+      "kind": "input",
+      "required": true,
+      "status": "SUPPORTED",
+      "signature": "readonly source: import(\"@angular/core\").InputSignal<Blob | Uint8Array<ArrayBufferLike>>;"
+    },
+    {
+      "id": "./pdf-viewer#NeuPdfViewerComponent.input:workerSrc",
+      "entrypoint": "./pdf-viewer",
+      "declaration": "NeuPdfViewerComponent",
+      "selector": "neu-pdf-viewer",
+      "propertyName": "workerSrc",
+      "publicName": "workerSrc",
+      "kind": "input",
+      "required": true,
+      "status": "SUPPORTED",
+      "signature": "readonly workerSrc: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
+      "id": "./pdf-viewer#NeuPdfViewerComponent.output:loadError",
+      "entrypoint": "./pdf-viewer",
+      "declaration": "NeuPdfViewerComponent",
+      "selector": "neu-pdf-viewer",
+      "propertyName": "loadError",
+      "publicName": "loadError",
+      "kind": "output",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly loadError: import(\"@angular/core\").OutputEmitterRef<string>;"
+    },
+    {
+      "id": "./pdf-viewer#NeuPdfViewerComponent.output:pageChange",
+      "entrypoint": "./pdf-viewer",
+      "declaration": "NeuPdfViewerComponent",
+      "selector": "neu-pdf-viewer",
+      "propertyName": "pageChange",
+      "publicName": "pageChange",
+      "kind": "output",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly pageChange: import(\"@angular/core\").OutputEmitterRef<number>;"
+    },
+    {
       "id": "./phone-input#NeuPhoneInputComponent.input:defaultRegion",
       "entrypoint": "./phone-input",
       "declaration": "NeuPhoneInputComponent",
@@ -65043,6 +65837,91 @@
       "required": false,
       "status": "SUPPORTED",
       "signature": "readonly neuRippleDuration: import(\"@angular/core\").InputSignalWithTransform<number, unknown>;"
+    },
+    {
+      "id": "./saved-views#NeuSavedViewsComponent.input:disabled",
+      "entrypoint": "./saved-views",
+      "declaration": "NeuSavedViewsComponent",
+      "selector": "neu-saved-views",
+      "propertyName": "disabled",
+      "publicName": "disabled",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly disabled: import(\"@angular/core\").InputSignal<boolean>;"
+    },
+    {
+      "id": "./saved-views#NeuSavedViewsComponent.input:label",
+      "entrypoint": "./saved-views",
+      "declaration": "NeuSavedViewsComponent",
+      "selector": "neu-saved-views",
+      "propertyName": "label",
+      "publicName": "label",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly label: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
+      "id": "./saved-views#NeuSavedViewsComponent.input:shareable",
+      "entrypoint": "./saved-views",
+      "declaration": "NeuSavedViewsComponent",
+      "selector": "neu-saved-views",
+      "propertyName": "shareable",
+      "publicName": "shareable",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly shareable: import(\"@angular/core\").InputSignal<boolean>;"
+    },
+    {
+      "id": "./saved-views#NeuSavedViewsComponent.input:value",
+      "entrypoint": "./saved-views",
+      "declaration": "NeuSavedViewsComponent",
+      "selector": "neu-saved-views",
+      "propertyName": "value",
+      "publicName": "value",
+      "kind": "input",
+      "required": true,
+      "status": "SUPPORTED",
+      "signature": "readonly value: import(\"@angular/core\").InputSignal<T>;"
+    },
+    {
+      "id": "./saved-views#NeuSavedViewsComponent.model:views",
+      "entrypoint": "./saved-views",
+      "declaration": "NeuSavedViewsComponent",
+      "selector": "neu-saved-views",
+      "propertyName": "views",
+      "publicName": "views",
+      "changePublicName": "viewsChange",
+      "kind": "model",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly views: import(\"@angular/core\").ModelSignal<readonly NeuSavedView<T>[]>;"
+    },
+    {
+      "id": "./saved-views#NeuSavedViewsComponent.output:applied",
+      "entrypoint": "./saved-views",
+      "declaration": "NeuSavedViewsComponent",
+      "selector": "neu-saved-views",
+      "propertyName": "applied",
+      "publicName": "applied",
+      "kind": "output",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly applied: import(\"@angular/core\").OutputEmitterRef<NeuSavedView<T>>;"
+    },
+    {
+      "id": "./saved-views#NeuSavedViewsComponent.output:shared",
+      "entrypoint": "./saved-views",
+      "declaration": "NeuSavedViewsComponent",
+      "selector": "neu-saved-views",
+      "propertyName": "shared",
+      "publicName": "shared",
+      "kind": "output",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly shared: import(\"@angular/core\").OutputEmitterRef<NeuSavedView<T>>;"
     },
     {
       "id": "./scheduler#NeuSchedulerComponent.input:date",
@@ -70452,6 +71331,18 @@
       "signature": "chooseLabel: import(\"@angular/core\").InputSignal<string>;"
     },
     {
+      "id": "./uploader#NeuUploaderComponent.input:chunkSize",
+      "entrypoint": "./uploader",
+      "declaration": "NeuUploaderComponent",
+      "selector": "neu-uploader",
+      "propertyName": "chunkSize",
+      "publicName": "chunkSize",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly chunkSize: import(\"@angular/core\").InputSignal<number>;"
+    },
+    {
       "id": "./uploader#NeuUploaderComponent.input:clearLabel",
       "entrypoint": "./uploader",
       "declaration": "NeuUploaderComponent",
@@ -70752,6 +71643,18 @@
       "signature": "multiple: import(\"@angular/core\").InputSignal<boolean>;"
     },
     {
+      "id": "./uploader#NeuUploaderComponent.input:pauseLabel",
+      "entrypoint": "./uploader",
+      "declaration": "NeuUploaderComponent",
+      "selector": "neu-uploader",
+      "propertyName": "pauseLabel",
+      "publicName": "pauseLabel",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly pauseLabel: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
       "id": "./uploader#NeuUploaderComponent.input:pending",
       "entrypoint": "./uploader",
       "declaration": "NeuUploaderComponent",
@@ -70860,6 +71763,18 @@
       "signature": "required: import(\"@angular/core\").InputSignal<boolean>;"
     },
     {
+      "id": "./uploader#NeuUploaderComponent.input:resumeLabel",
+      "entrypoint": "./uploader",
+      "declaration": "NeuUploaderComponent",
+      "selector": "neu-uploader",
+      "propertyName": "resumeLabel",
+      "publicName": "resumeLabel",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly resumeLabel: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
       "id": "./uploader#NeuUploaderComponent.input:retryAriaLabel",
       "entrypoint": "./uploader",
       "declaration": "NeuUploaderComponent",
@@ -70930,6 +71845,18 @@
       "required": false,
       "status": "SUPPORTED",
       "signature": "touched: import(\"@angular/core\").InputSignal<boolean>;"
+    },
+    {
+      "id": "./uploader#NeuUploaderComponent.input:uploadChunk",
+      "entrypoint": "./uploader",
+      "declaration": "NeuUploaderComponent",
+      "selector": "neu-uploader",
+      "propertyName": "uploadChunk",
+      "publicName": "uploadChunk",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly uploadChunk: import(\"@angular/core\").InputSignal<NeuChunkTransport | undefined>;"
     },
     {
       "id": "./uploader#NeuUploaderComponent.model:value",
@@ -71015,6 +71942,18 @@
       "required": false,
       "status": "SUPPORTED",
       "signature": "readonly touch: import(\"@angular/core\").OutputEmitterRef<void>;"
+    },
+    {
+      "id": "./uploader#NeuUploaderComponent.output:uploaded",
+      "entrypoint": "./uploader",
+      "declaration": "NeuUploaderComponent",
+      "selector": "neu-uploader",
+      "propertyName": "uploaded",
+      "publicName": "uploaded",
+      "kind": "output",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly uploaded: import(\"@angular/core\").OutputEmitterRef<File>;"
     },
     {
       "id": "./virtual-list#NeuVirtualItemDirective.input:neuVirtualItem",
@@ -71123,6 +72062,54 @@
       "required": false,
       "status": "SUPPORTED",
       "signature": "readonly rangeChange: import(\"@angular/core\").OutputEmitterRef<NeuVirtualListRange>;"
+    },
+    {
+      "id": "./watermark#NeuWatermarkComponent.input:opacity",
+      "entrypoint": "./watermark",
+      "declaration": "NeuWatermarkComponent",
+      "selector": "neu-watermark",
+      "propertyName": "opacity",
+      "publicName": "opacity",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly opacity: import(\"@angular/core\").InputSignal<number>;"
+    },
+    {
+      "id": "./watermark#NeuWatermarkComponent.input:rotation",
+      "entrypoint": "./watermark",
+      "declaration": "NeuWatermarkComponent",
+      "selector": "neu-watermark",
+      "propertyName": "rotation",
+      "publicName": "rotation",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly rotation: import(\"@angular/core\").InputSignal<number>;"
+    },
+    {
+      "id": "./watermark#NeuWatermarkComponent.input:spacing",
+      "entrypoint": "./watermark",
+      "declaration": "NeuWatermarkComponent",
+      "selector": "neu-watermark",
+      "propertyName": "spacing",
+      "publicName": "spacing",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly spacing: import(\"@angular/core\").InputSignal<number>;"
+    },
+    {
+      "id": "./watermark#NeuWatermarkComponent.input:text",
+      "entrypoint": "./watermark",
+      "declaration": "NeuWatermarkComponent",
+      "selector": "neu-watermark",
+      "propertyName": "text",
+      "publicName": "text",
+      "kind": "input",
+      "required": true,
+      "status": "SUPPORTED",
+      "signature": "readonly text: import(\"@angular/core\").InputSignal<string>;"
     }
   ],
   "designTokens": [
@@ -71379,33 +72366,33 @@
     "--neu-z-toast"
   ],
   "summary": {
-    "entrypoints": 112,
-    "exportedDeclarations": 933,
+    "entrypoints": 117,
+    "exportedDeclarations": 942,
     "declarationKinds": {
       "class": 23,
-      "component": 110,
+      "component": 115,
       "directive": 122,
       "function": 60,
-      "interface": 299,
+      "interface": 302,
       "reexport": 48,
       "service": 12,
       "token": 5,
-      "type": 207,
+      "type": 208,
       "variable": 47
     },
-    "publicSymbols": 5676,
+    "publicSymbols": 5737,
     "statuses": {
-      "SUPPORTED": 3607,
+      "SUPPORTED": 3658,
       "COMPATIBILITY": 0,
       "DEPRECATED": 0,
-      "INTERNAL/UNSUPPORTED": 2024,
+      "INTERNAL/UNSUPPORTED": 2034,
       "REVIEW": 45
     },
     "bindings": {
-      "input": 1311,
-      "output": 250,
-      "model": 29,
-      "total": 1590
+      "input": 1332,
+      "output": 258,
+      "model": 31,
+      "total": 1621
     },
     "designTokens": 251
   }

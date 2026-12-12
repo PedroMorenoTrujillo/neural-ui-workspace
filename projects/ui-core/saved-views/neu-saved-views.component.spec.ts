@@ -1,0 +1,21 @@
+import { TestBed } from '@angular/core/testing';
+import { NeuSavedViewsComponent } from './neu-saved-views.component';
+it('stores named snapshots, rejects duplicates, applies and removes views', () => {
+  const f = TestBed.createComponent(NeuSavedViewsComponent);
+  f.componentRef.setInput('value', { query: 'Madrid' });
+  f.detectChanges();
+  const c = f.componentInstance;
+  c['name'].set('  First ');
+  c['save']();
+  c['name'].set('first');
+  c['save']();
+  expect(c.views()).toEqual([{ name: 'First', value: { query: 'Madrid' } }]);
+  f.componentRef.setInput('value', { query: 'Paris' });
+  f.detectChanges();
+  let selected;
+  c.applied.subscribe((v) => (selected = v.value));
+  f.nativeElement.querySelectorAll('button')[1].click();
+  expect(selected).toEqual({ query: 'Madrid' });
+  c['remove'](0);
+  expect(c.views()).toHaveLength(0);
+});

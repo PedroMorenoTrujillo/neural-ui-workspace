@@ -17,6 +17,25 @@ describe('Data importer', () => {
   }
   const csv = (text: string) =>
     ({ name: 'rows.csv', size: text.length, text: async () => text }) as File;
+  it('revalidates each correction and clears edits on replacement', async () => {
+    const f = TestBed.createComponent(NeuDataImporterComponent);
+    f.componentRef.setInput('columns', [{ key: 'name', label: 'Name', required: true }]);
+    f.componentRef.setInput('editable', true);
+    f.detectChanges();
+    const c = f.componentInstance;
+    const source = csv('name,qty\n,1\n,2');
+    await c['load']([source]);
+    expect(c['result']().invalidCell?.row).toBe(1);
+    c['correction'].set('Ada');
+    c['correct']();
+    expect(c['result']().invalidCell?.row).toBe(2);
+    c['correction'].set('Bea');
+    c['correct']();
+    expect(c['result']().issue).toBe('');
+    expect(c['result']().rows.map((r) => r['name'])).toEqual(['Ada', 'Bea']);
+    await c['load']([source]);
+    expect(c['result']().invalidCell?.row).toBe(1);
+  });
   it('maps headers, previews and commits only valid rows', async () => {
     const c = setup();
     const results: unknown[] = [];
