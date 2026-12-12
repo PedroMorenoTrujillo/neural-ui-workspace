@@ -41,7 +41,7 @@ export interface NeuBarcodeResult {
     }
     @if (allowImage()) {
       <neu-uploader
-        accept="image/png,image/jpeg,image/webp"
+        accept=".png,.jpeg,.jpg,.webp"
         [multiple]="false"
         [showProgress]="false"
         [label]="es ? 'Leer desde una imagen' : 'Scan an image'"

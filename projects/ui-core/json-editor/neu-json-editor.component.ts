@@ -68,7 +68,7 @@ function nodeAt(root: unknown, keys: readonly string[]): unknown {
       [errorMessage]="problem()"
     />
     @if (!readonly()) {
-      <div class="row">
+      <div class="row actions">
         <button type="button" neu-button [disabled]="!!problem() || !dirty()" (click)="apply()">
           {{ es ? 'Aplicar cambios' : 'Apply changes' }}
         </button>
@@ -98,6 +98,19 @@ function nodeAt(root: unknown, keys: readonly string[]): unknown {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: var(--neu-space-4);
+      container-type: inline-size;
+    }
+    @container (max-width: 26rem) {
+      .row.actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .actions button {
+        padding-inline: var(--neu-space-1);
+      }
+      .actions button:first-child {
+        grid-column: 1 / -1;
+      }
     }
     .row {
       display: flex;

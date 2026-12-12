@@ -34,53 +34,65 @@ import { NeuInputComponent } from '@neural-ui/core/input';
         {{ es ? 'Buscar siguiente' : 'Find next' }}
       </button>
     </div>
-    <div class="controls">
-      <button
-        type="button"
-        neu-button
-        variant="outline"
-        [disabled]="page() <= 1"
-        (click)="go(page() - 1)"
-      >
-        {{ es ? 'Anterior' : 'Previous' }}
-      </button>
-      <span role="status">{{ page() }} / {{ count() }}</span>
-      <button
-        type="button"
-        neu-button
-        variant="outline"
-        [disabled]="page() >= count()"
-        (click)="go(page() + 1)"
-      >
-        {{ es ? 'Siguiente' : 'Next' }}
-      </button>
-      <button
-        type="button"
-        neu-button
-        variant="ghost"
-        [ariaLabel]="es ? 'Reducir' : 'Zoom out'"
-        [disabled]="zoom() <= 50 || !count()"
-        (click)="scale(-25)"
-      >
-        −
-      </button>
-      <span>{{ zoom() }}%</span>
-      <button
-        type="button"
-        neu-button
-        variant="ghost"
-        [ariaLabel]="es ? 'Ampliar' : 'Zoom in'"
-        [disabled]="zoom() >= 250 || !count()"
-        (click)="scale(25)"
-      >
-        +
-      </button>
-      <button type="button" neu-button variant="outline" [disabled]="!count()" (click)="download()">
-        {{ es ? 'Descargar' : 'Download' }}
-      </button>
-      <button type="button" neu-button variant="outline" [disabled]="!count()" (click)="print()">
-        {{ es ? 'Imprimir' : 'Print' }}
-      </button>
+    <div class="toolbar">
+      <div class="group">
+        <button
+          type="button"
+          neu-button
+          variant="outline"
+          [disabled]="page() <= 1"
+          (click)="go(page() - 1)"
+        >
+          {{ es ? 'Anterior' : 'Previous' }}
+        </button>
+        <span role="status">{{ page() }} / {{ count() }}</span>
+        <button
+          type="button"
+          neu-button
+          variant="outline"
+          [disabled]="page() >= count()"
+          (click)="go(page() + 1)"
+        >
+          {{ es ? 'Siguiente' : 'Next' }}
+        </button>
+      </div>
+      <div class="group">
+        <button
+          type="button"
+          neu-button
+          variant="ghost"
+          [ariaLabel]="es ? 'Reducir' : 'Zoom out'"
+          [disabled]="zoom() <= 50 || !count()"
+          (click)="scale(-25)"
+        >
+          −
+        </button>
+        <span>{{ zoom() }}%</span>
+        <button
+          type="button"
+          neu-button
+          variant="ghost"
+          [ariaLabel]="es ? 'Ampliar' : 'Zoom in'"
+          [disabled]="zoom() >= 250 || !count()"
+          (click)="scale(25)"
+        >
+          +
+        </button>
+      </div>
+      <div class="group files">
+        <button
+          type="button"
+          neu-button
+          variant="outline"
+          [disabled]="!count()"
+          (click)="download()"
+        >
+          {{ es ? 'Descargar' : 'Download' }}
+        </button>
+        <button type="button" neu-button variant="outline" [disabled]="!count()" (click)="print()">
+          {{ es ? 'Imprimir' : 'Print' }}
+        </button>
+      </div>
     </div>
     @if (message()) {
       <span role="status">{{ message() }}</span>
@@ -103,6 +115,37 @@ import { NeuInputComponent } from '@neural-ui/core/input';
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: var(--neu-space-4);
+      container-type: inline-size;
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--neu-space-3);
+    }
+    .group {
+      display: grid;
+      align-items: center;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: var(--neu-space-2);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .files {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @container (max-width: 39rem) {
+      .toolbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      button {
+        inline-size: 100%;
+        padding-inline: var(--neu-space-1);
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
     }
     .controls {
       display: flex;
