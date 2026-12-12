@@ -1,6 +1,9 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
   computed,
   inject,
   input,
@@ -52,15 +55,20 @@ export type NeuFileRequest =
     </nav>
     @if (writable()) {
       <div class="actions">
-        <button neu-button type="button" (click)="begin('create')">
+        <button neu-button type="button" (click)="begin('create', undefined, $event)">
           {{ es ? 'Nueva carpeta' : 'New folder' }}
         </button>
-        <button neu-button type="button" variant="outline" (click)="begin('upload')">
+        <button
+          neu-button
+          type="button"
+          variant="outline"
+          (click)="begin('upload', undefined, $event)"
+        >
           {{ es ? 'Subir archivos' : 'Upload files' }}
         </button>
       </div>
       @if (task(); as action) {
-        <div class="editor">
+        <div class="editor" (keydown.escape)="reset()">
           @if (action === 'upload') {
             <neu-uploader
               [label]="es ? 'Archivos' : 'Files'"
@@ -70,7 +78,9 @@ export type NeuFileRequest =
               [fileCountSingularLabel]="es ? 'archivo' : 'file'"
               [fileCountPluralLabel]="es ? 'archivos' : 'files'"
               [dropzoneLabel]="es ? 'Suelta aquí los archivos' : 'Drop files here'"
-              [duplicateFileMessage]="es ? 'Este archivo ya está en la lista.' : 'This file is already listed.'"
+              [duplicateFileMessage]="
+                es ? 'Este archivo ya está en la lista.' : 'This file is already listed.'
+              "
               [clearLabel]="es ? 'Borrar' : 'Clear'"
               [placeholder]="es ? 'Arrastra o elige archivos.' : 'Drop or choose files.'"
               [showProgress]="false"
@@ -116,7 +126,7 @@ export type NeuFileRequest =
       >
         <ng-template neuDataViewItem let-entry>
           <div class="entry">
-            <div>
+            <div class="identity">
               <small>{{
                 entry.kind === 'folder' ? (es ? 'Carpeta' : 'Folder') : es ? 'Archivo' : 'File'
               }}</small>
@@ -131,7 +141,8 @@ export type NeuFileRequest =
                   type="button"
                   variant="outline"
                   size="sm"
-                  (click)="begin('rename', entry)"
+                  [attr.aria-label]="(es ? 'Renombrar ' : 'Rename ') + entry.name"
+                  (click)="begin('rename', entry, $event)"
                 >
                   {{ es ? 'Renombrar' : 'Rename' }}
                 </button>
@@ -140,7 +151,8 @@ export type NeuFileRequest =
                   type="button"
                   variant="ghost"
                   size="sm"
-                  (click)="begin('remove', entry)"
+                  [attr.aria-label]="(es ? 'Eliminar ' : 'Remove ') + entry.name"
+                  (click)="begin('remove', entry, $event)"
                 >
                   {{ es ? 'Eliminar' : 'Remove' }}
                 </button>
@@ -155,9 +167,13 @@ export type NeuFileRequest =
     :host,
     .editor {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       min-width: 0;
-      gap: var(--neu-space-4);
+      gap: var(--neu-space-5);
       overflow-wrap: anywhere;
+    }
+    :host {
+      container-type: inline-size;
     }
     nav,
     .entry,
@@ -165,7 +181,25 @@ export type NeuFileRequest =
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: var(--neu-space-2);
+      gap: var(--neu-space-3);
+    }
+    nav {
+      gap: var(--neu-space-1);
+      padding-block-end: var(--neu-space-3);
+      border-block-end: 1px solid var(--neu-border);
+    }
+    .identity {
+      display: grid;
+      justify-items: start;
+      gap: var(--neu-space-1);
+      flex: 1 1 10rem;
+    }
+    .identity button,
+    nav button {
+      padding: var(--neu-space-1) 0;
+      line-height: 1.4;
+      text-align: start;
+      overflow-wrap: anywhere;
     }
     .entry {
       justify-content: space-between;
@@ -184,6 +218,21 @@ export type NeuFileRequest =
     }
     small {
       color: var(--neu-text-muted);
+    }
+    @container (max-width: 27rem) {
+      .entry .actions {
+        flex-basis: 100%;
+      }
+      .actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.25rem), 1fr));
+        align-items: stretch;
+      }
+      .actions button {
+        padding-inline: var(--neu-space-1);
+        line-height: 1.25;
+        min-height: 2.75rem;
+      }
     }
   `,
 })
@@ -271,10 +320,31 @@ export class NeuFileManagerComponent {
     this.folderId.set(id);
   }
 
-  protected begin(kind: 'create' | 'rename' | 'remove' | 'upload', entry?: NeuFileEntry): void {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  private opener: HTMLElement | null = null;
+
+  protected begin(
+    kind: 'create' | 'rename' | 'remove' | 'upload',
+    entry?: NeuFileEntry,
+    event?: Event,
+  ): void {
+    this.opener = null;
     this.reset();
+    this.opener = event?.currentTarget as HTMLElement | null;
     this.name.set(entry?.name ?? '');
     this.action.set({ kind, id: entry?.id, parent: this.parent() });
+    afterNextRender(
+      () => {
+        const editor = this.host.nativeElement.querySelector('.editor');
+        const control =
+          kind === 'remove'
+            ? '.actions button:last-child'
+            : 'input:not([type=file]), button:enabled';
+        editor?.querySelector<HTMLElement>(control)?.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   protected submit(): void {
@@ -300,8 +370,22 @@ export class NeuFileManagerComponent {
   }
 
   protected reset(): void {
+    const opener = this.opener;
+    this.opener = null;
     this.action.set(null);
     this.name.set('');
     this.files.set([]);
+    if (opener) {
+      afterNextRender(
+        () => {
+          if (this.task()) return;
+          const fallback = this.host.nativeElement.querySelector<HTMLElement>(
+            ':scope > .actions button, nav button',
+          );
+          (opener.isConnected ? opener : fallback)?.focus();
+        },
+        { injector: this.injector },
+      );
+    }
   }
 }

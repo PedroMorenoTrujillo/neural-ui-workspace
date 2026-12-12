@@ -36,6 +36,7 @@ type RecordRow = Readonly<Record<string, string>>;
       [label]="label()"
       [value]="files()"
       (valueChange)="load($event)"
+      (filesRejected)="reject($event[0].message)"
       [chooseLabel]="es ? 'Elegir archivo' : 'Choose file'"
       [fileCountSingularLabel]="es ? 'archivo' : 'file'"
       [fileCountPluralLabel]="es ? 'archivos' : 'files'"
@@ -74,7 +75,13 @@ type RecordRow = Readonly<Record<string, string>>;
           <span role="alert">{{ preview.issue }}</span>
         }
         @if (preview.rows.length) {
-          <span>{{ es ? 'Vista previa (hasta 5 filas)' : 'Preview (up to 5 rows)' }}</span>
+          <span>{{
+            preview.start
+              ? (es ? 'Vista previa desde la fila ' : 'Preview from row ') + (preview.start + 2)
+              : es
+                ? 'Vista previa (hasta 5 filas)'
+                : 'Preview (up to 5 rows)'
+          }}</span>
           <neu-table [rowKey]="rowKey" [data]="preview.sample" [columns]="previewColumns()" />
         }
         <button
@@ -91,13 +98,16 @@ type RecordRow = Readonly<Record<string, string>>;
   styles: `
     :host {
       display: grid;
-      gap: var(--neu-space-4);
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--neu-space-5);
       min-width: 0;
+      container-type: inline-size;
+      overflow-wrap: anywhere;
     }
     .mapping {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-      gap: var(--neu-space-3);
+      gap: var(--neu-space-4);
     }
     neu-table {
       display: block;
@@ -105,7 +115,16 @@ type RecordRow = Readonly<Record<string, string>>;
       overflow: auto;
     }
     button {
-      justify-self: start;
+      justify-self: end;
+      max-inline-size: 100%;
+      white-space: normal;
+      line-height: 1.3;
+    }
+    @container (max-width: 24rem) {
+      button {
+        justify-self: stretch;
+        min-block-size: 2.75rem;
+      }
     }
     [role='alert'] {
       color: var(--neu-danger, currentColor);
@@ -152,6 +171,7 @@ export class NeuDataImporterComponent {
     const rows: RecordRow[] = [];
     const used = mapping.filter((i) => i >= 0);
     let issue = '';
+    let start = 0;
     if (!used.length || columns.some((c, i) => c.required && mapping[i] < 0)) {
       issue = this.es ? 'Asigna las columnas obligatorias.' : 'Map the required columns.';
     } else if (
@@ -173,15 +193,18 @@ export class NeuDataImporterComponent {
                   ? 'Campo obligatorio'
                   : 'Required'
                 : column.validate?.(value);
-            if (message)
+            if (message) {
+              if (index > 5) start = index - 1;
               issue =
                 (this.es ? 'Fila ' : 'Row ') + (index + 1) + ' · ' + column.label + ' · ' + message;
+            }
           }
         });
         rows.push(row);
       }
     }
-    return { rows, issue, sample: rows.slice(0, 5).map((data, id) => ({ id, data })) };
+    const sample = rows.slice(start, start + 5).map((data, index) => ({ id: start + index, data }));
+    return { rows, issue, start, sample };
   });
 
   protected map(index: number, value: number | null): void {
@@ -191,6 +214,12 @@ export class NeuDataImporterComponent {
   protected confirm(): void {
     const { issue, rows } = this.result();
     if (!issue && rows.length && !this.disabled()) this.imported.emit(rows);
+  }
+
+  protected reject(message: string): void {
+    // The uploader retains its previous value on rejection. Invalidate any read in flight too.
+    void this.load([]);
+    this.error.set(message);
   }
 
   protected async load(files: readonly File[]): Promise<void> {

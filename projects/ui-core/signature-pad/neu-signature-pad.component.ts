@@ -71,6 +71,7 @@ export type NeuSignature = readonly (readonly NeuSignaturePoint[])[];
           >
             {{ clearLabel() }}
           </button>
+          <ng-content select="[neuSignatureAction]" />
         </div>
       }
     </div>
@@ -79,8 +80,12 @@ export type NeuSignature = readonly (readonly NeuSignaturePoint[])[];
     :host,
     [role='group'] {
       display: grid;
-      gap: var(--neu-space-3);
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--neu-space-4);
       min-width: 0;
+    }
+    strong {
+      overflow-wrap: anywhere;
     }
     svg {
       display: block;
@@ -98,7 +103,22 @@ export type NeuSignature = readonly (readonly NeuSignaturePoint[])[];
     .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: var(--neu-space-2);
+      justify-content: center;
+      gap: var(--neu-space-3);
+      container-type: inline-size;
+    }
+    .actions button {
+      max-inline-size: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.3;
+    }
+    @container (max-width: 28rem) {
+      .actions button {
+        flex: 1 1 6rem;
+        padding-inline: var(--neu-space-2);
+        min-block-size: 2.75rem;
+      }
     }
   `,
 })

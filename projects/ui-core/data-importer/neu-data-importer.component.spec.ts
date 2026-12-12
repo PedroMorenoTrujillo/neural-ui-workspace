@@ -37,6 +37,32 @@ describe('Data importer', () => {
     }
     expect(results.length).toBe(1);
   });
+  it('invalidates a previous file and pending reads when a replacement is rejected', async () => {
+    const c = setup();
+    const results: unknown[] = [];
+    c.imported.subscribe((rows) => results.push(rows));
+    await c['load']([csv('name,qty\nA,1')]);
+    c['reject']('Unsupported format');
+    c['confirm']();
+    expect(c['files']()).toEqual([]);
+    const pending = c['load']([csv('name,qty\nB,2')]);
+    c['reject']('Unsupported format');
+    await pending;
+    c['confirm']();
+    expect(c['error']()).toBe('Unsupported format');
+    expect(results).toEqual([]);
+    await c['load']([csv('name,qty\nC,3')]);
+    c['confirm']();
+    expect(results).toEqual([[{ name: 'C', qty: '3' }]]);
+  });
+
+  it('shows the first invalid row beyond the initial preview', async () => {
+    const c = setup();
+    await c['load']([csv('name,qty\n' + 'OK,1\n'.repeat(6) + 'Check,0')]);
+    expect(c['result']().sample[0].data['name']).toBe('Check');
+    expect(c['result']().issue).toContain('8');
+  });
+
   it('clears malformed files and ignores stale reads', async () => {
     const c = setup();
     for (const file of [csv('name,qty\nwrong'), csv('name'), { size: 3000000 } as File]) {
