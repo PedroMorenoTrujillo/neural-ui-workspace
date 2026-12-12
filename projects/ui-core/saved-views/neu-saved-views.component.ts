@@ -23,7 +23,7 @@ export interface NeuSavedView<T> {
   imports: [NeuInputComponent, NeuButtonComponent],
   template: `
     <div class="row">
-      <neu-input [label]="label()" [(value)]="name" [disabled]="disabled()" />
+      <neu-input [floatingLabel]="false" [label]="label()" [(value)]="name" [disabled]="disabled()" />
       <button
         type="button"
         neu-button
@@ -53,7 +53,7 @@ export interface NeuSavedView<T> {
             neu-button
             variant="ghost"
             [disabled]="disabled()"
-            [attr.aria-label]="(es ? 'Compartir ' : 'Share ') + view.name"
+            [ariaLabel]="(es ? 'Compartir ' : 'Share ') + view.name"
             (click)="shared.emit(view)"
           >
             {{ es ? 'Compartir' : 'Share' }}
@@ -64,7 +64,7 @@ export interface NeuSavedView<T> {
           neu-button
           variant="ghost"
           [disabled]="disabled()"
-          [attr.aria-label]="(es ? 'Eliminar ' : 'Remove ') + view.name"
+          [ariaLabel]="(es ? 'Eliminar ' : 'Remove ') + view.name"
           (click)="remove($index)"
         >
           {{ es ? 'Eliminar' : 'Remove' }}
@@ -80,7 +80,7 @@ export interface NeuSavedView<T> {
     }
     .row {
       display: flex;
-      align-items: center;
+      align-items: end;
       gap: var(--neu-space-3);
       flex-wrap: wrap;
       min-inline-size: 0;

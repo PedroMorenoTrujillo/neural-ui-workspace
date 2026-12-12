@@ -240,7 +240,7 @@ const FILE_STATUS_LABELS: Record<'en' | 'es', Record<NeuUploaderFileStatus, stri
                   size="sm"
                   variant="outline"
                   [disabled]="isInteractionBlocked()"
-                  [attr.aria-label]="
+                  [ariaLabel]="
                     (item.status === 'paused' ? resumeLabel() : pauseLabel()) + ' ' + item.name
                   "
                   (click)="toggleTransfer(item, $event)"

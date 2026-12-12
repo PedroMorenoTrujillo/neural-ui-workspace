@@ -7,6 +7,10 @@ it('stores named snapshots, rejects duplicates, applies and removes views', () =
   const c = f.componentInstance;
   c['name'].set('  First ');
   c['save']();
+  f.componentRef.setInput('shareable', true);
+  f.detectChanges();
+  expect(f.nativeElement.querySelector('button[aria-label="Share First"]')).toBeTruthy();
+  expect(f.nativeElement.querySelector('button[aria-label="Remove First"]')).toBeTruthy();
   c['name'].set('first');
   c['save']();
   expect(c.views()).toEqual([{ name: 'First', value: { query: 'Madrid' } }]);

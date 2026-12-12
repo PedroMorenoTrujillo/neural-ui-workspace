@@ -83,6 +83,7 @@ type RecordRow = Readonly<Record<string, string>>;
           @if (editable() && preview.invalidCell; as cell) {
             <div class="mapping">
               <neu-input
+                [floatingLabel]="false"
                 [label]="(es ? 'Corregir ' : 'Correct ') + cell.label + ' · ' + (cell.row + 1)"
                 [disabled]="disabled()"
                 [(value)]="correction"

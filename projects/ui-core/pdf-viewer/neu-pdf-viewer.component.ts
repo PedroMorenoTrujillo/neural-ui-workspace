@@ -25,6 +25,7 @@ import { NeuInputComponent } from '@neural-ui/core/input';
   template: `
     <div class="controls">
       <neu-input
+        [floatingLabel]="false"
         [label]="es ? 'Buscar en el documento' : 'Search document'"
         [(value)]="query"
         (keydown.enter)="find()"
@@ -57,7 +58,7 @@ import { NeuInputComponent } from '@neural-ui/core/input';
         type="button"
         neu-button
         variant="ghost"
-        [attr.aria-label]="es ? 'Reducir' : 'Zoom out'"
+        [ariaLabel]="es ? 'Reducir' : 'Zoom out'"
         [disabled]="zoom() <= 50 || !count()"
         (click)="scale(-25)"
       >
@@ -68,7 +69,7 @@ import { NeuInputComponent } from '@neural-ui/core/input';
         type="button"
         neu-button
         variant="ghost"
-        [attr.aria-label]="es ? 'Ampliar' : 'Zoom in'"
+        [ariaLabel]="es ? 'Ampliar' : 'Zoom in'"
         [disabled]="zoom() >= 250 || !count()"
         (click)="scale(25)"
       >
@@ -108,6 +109,9 @@ import { NeuInputComponent } from '@neural-ui/core/input';
       flex-wrap: wrap;
       align-items: center;
       gap: var(--neu-space-3);
+    }
+    .controls:first-child {
+      align-items: end;
     }
     neu-input {
       flex: 1 1 12rem;
