@@ -133,7 +133,9 @@ const FILE_STATUS_LABELS: Record<'en' | 'es', Record<NeuUploaderFileStatus, stri
           </div>
 
           <div class="neu-uploader__copy">
-            <p class="neu-uploader__headline">{{ headlineText() }}</p>
+            @if (headlineText() && headlineText() !== chooseLabel()) {
+              <p class="neu-uploader__headline">{{ headlineText() }}</p>
+            }
             <p class="neu-uploader__description">{{ descriptionText() }}</p>
           </div>
         </div>

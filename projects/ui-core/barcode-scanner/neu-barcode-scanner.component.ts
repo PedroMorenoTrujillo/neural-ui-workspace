@@ -23,62 +23,176 @@ export interface NeuBarcodeResult {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NeuButtonComponent, NeuUploaderComponent],
   template: `
-    <video
-      #video
-      muted
-      playsinline
-      [hidden]="!active()"
-      [attr.aria-label]="es ? 'Cámara' : 'Camera'"
-    ></video>
-    @if (active()) {
-      <button type="button" neu-button variant="outline" (click)="stop()">
-        {{ es ? 'Detener cámara' : 'Stop camera' }}
-      </button>
-    } @else {
-      <button type="button" neu-button (click)="start()">
-        {{ es ? 'Abrir cámara' : 'Open camera' }}
-      </button>
-    }
-    @if (allowImage()) {
-      <neu-uploader
-        accept=".png,.jpeg,.jpg,.webp"
-        [multiple]="false"
-        [showProgress]="false"
-        [label]="es ? 'Leer desde una imagen' : 'Scan an image'"
-        [chooseLabel]="es ? 'Elegir imagen' : 'Choose image'"
-        [placeholder]="es ? 'Arrastra una imagen o selecciónala.' : 'Drop or select an image.'"
-        [clearLabel]="es ? 'Borrar' : 'Clear'"
-        [removeAriaLabel]="es ? 'Quitar imagen' : 'Remove image'"
-        [acceptedTypesLabel]="es ? 'Formatos' : 'Formats'"
-        [fileCountSingularLabel]="es ? 'archivo' : 'file'"
-        [listAriaLabel]="es ? 'Imágenes' : 'Images'"
-        [dropzoneLabel]="es ? 'Imagen del código' : 'Code image'"
-        [invalidTypeMessage]="es ? 'Formato no admitido.' : 'Unsupported format.'"
-        (valueChange)="scanFile($event[0])"
-        (filesRejected)="fail($event[0].message)"
-      />
-    }
-    @if (error()) {
-      <span role="alert">{{ error() }}</span>
-    }
-    <span role="status">{{
-      result()?.text || (active() ? (es ? 'Enfoca el código' : 'Point at a code') : '')
-    }}</span>
+    <div class="frame" [class.streaming]="active()">
+      <video
+        #video
+        muted
+        playsinline
+        [hidden]="!active()"
+        [attr.aria-label]="es ? 'Cámara' : 'Camera'"
+      ></video>
+      @if (!active()) {
+        <div class="symbol">
+          <svg
+            width="46"
+            height="46"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M7 9v6m3-6v6m4-6v6m3-6v6" />
+          </svg>
+        </div>
+      }
+      <div role="status">
+        @if (result(); as scan) {
+          <strong>{{ scan.text }}</strong
+          ><span>{{ scan.format }}</span>
+        } @else if (active()) {
+          {{ es ? 'Enfoca el código' : 'Point at a code' }}
+        } @else {
+          <strong>{{ es ? 'Escanea un código' : 'Scan a code' }}</strong>
+          <span>{{
+            allowImage()
+              ? es
+                ? 'Usa la cámara o elige una imagen con un código QR o de barras.'
+                : 'Use the camera or choose an image of a QR code or barcode.'
+              : es
+                ? 'Activa la cámara y centra el código en el visor.'
+                : 'Open the camera and center the code in the frame.'
+          }}</span>
+        }
+      </div>
+      <div class="sources">
+        @if (active()) {
+          <button
+            neu-button
+            size="sm"
+            tone="neutral"
+            type="button"
+            variant="outline"
+            (click)="stop()"
+          >
+            {{ es ? 'Detener cámara' : 'Stop camera' }}
+          </button>
+        } @else {
+          <button
+            neu-button
+            size="sm"
+            type="button"
+            [variant]="allowImage() ? 'outline' : 'solid'"
+            (click)="start()"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M3 7h4l2-3h6l2 3h4v13H3zM15.5 13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0" />
+            </svg>
+            {{ es ? 'Abrir cámara' : 'Open camera' }}
+          </button>
+        }
+        @if (allowImage()) {
+          <neu-uploader
+            accept=".png,.jpeg,.jpg,.webp"
+            [multiple]="false"
+            [dropzone]="false"
+            [showPickerText]="true"
+            [showProgress]="false"
+            #picker
+            [chooseLabel]="es ? 'Elegir imagen' : 'Choose image'"
+            [removeAriaLabel]="es ? 'Quitar imagen' : 'Remove image'"
+            [invalidTypeMessage]="
+              es ? 'Elige una imagen PNG, JPEG o WebP.' : 'Choose a PNG, JPEG or WebP image.'
+            "
+            (filesSelected)="scanFile($event[0]); picker.clearFiles()"
+            (filesRejected)="fail($event[0].message)"
+          />
+        }
+      </div>
+      @if (error()) {
+        <span role="alert">{{ error() }}</span>
+      }
+    </div>
   `,
   styles: `
     :host {
+      display: block;
+      min-inline-size: 0;
+      container-type: inline-size;
+    }
+    .frame {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
       gap: var(--neu-space-4);
+      text-align: center;
       overflow-wrap: anywhere;
+      padding: clamp(1rem, 5cqi, 2rem);
+      background: color-mix(in srgb, var(--neu-primary) 4%, transparent);
+      border: 1px dashed color-mix(in srgb, var(--neu-primary) 30%, var(--neu-border));
+      border-radius: var(--neu-radius-md);
+    }
+    .symbol {
+      display: flex;
+      color: var(--neu-primary);
+    }
+    [role='status'] {
+      display: grid;
+      gap: 0.5rem;
+      max-inline-size: 40ch;
+    }
+    strong {
+      font-size: 1.125rem;
+    }
+    span {
+      font-size: 0.875rem;
+      line-height: 1.55;
     }
     video {
-      inline-size: 100%;
-      max-block-size: 20rem;
+      inline-size: min(100%, 26rem);
+      max-block-size: 45vh;
       object-fit: contain;
+      background: #101822;
+      border-radius: var(--neu-radius-md);
     }
-    button {
-      justify-self: start;
+    .sources {
+      display: flex;
+      align-items: start;
+      gap: 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+    neu-uploader {
+      max-inline-size: 100%;
+      min-inline-size: 0;
+    }
+    [role='alert'] {
+      color: var(--neu-error);
+    }
+    @container (max-width:25rem) {
+      .sources {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .sources > button {
+        inline-size: 100%;
+      }
     }
   `,
 })

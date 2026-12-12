@@ -11,6 +11,8 @@ import {
   viewChild,
   effect,
   untracked,
+  afterNextRender,
+  Injector,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import type { PDFDocumentProxy, PDFDocumentLoadingTask, PDFWorker, RenderTask } from 'pdfjs-dist';
@@ -23,77 +25,113 @@ import { NeuInputComponent } from '@neural-ui/core/input';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NeuButtonComponent, NeuInputComponent],
   template: `
-    <div class="controls">
-      <neu-input
-        [floatingLabel]="false"
-        [label]="es ? 'Buscar en el documento' : 'Search document'"
-        [(value)]="query"
-        (keydown.enter)="find()"
-      />
-      <button type="button" neu-button [disabled]="!count() || !query().trim()" (click)="find()">
-        {{ es ? 'Buscar siguiente' : 'Find next' }}
+    <header>
+      <span class="filename" [title]="filename()">{{ filename() }}</span>
+      <button
+        neu-button
+        type="button"
+        class="tool"
+        tone="neutral"
+        size="sm"
+        variant="ghost"
+        [ariaLabel]="es ? 'Buscar en el documento' : 'Search document'"
+        [title]="es ? 'Buscar en el documento' : 'Search document'"
+        #toggle
+        [attr.aria-expanded]="searchOpen()"
+        (click)="toggleSearch()"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6" />
+        </svg>
       </button>
-    </div>
-    <div class="toolbar">
-      <div class="group">
-        <button
-          type="button"
-          neu-button
-          variant="outline"
-          [disabled]="page() <= 1"
-          (click)="go(page() - 1)"
+      <button
+        neu-button
+        type="button"
+        class="tool"
+        tone="neutral"
+        size="sm"
+        variant="ghost"
+        [ariaLabel]="es ? 'Descargar' : 'Download'"
+        [title]="es ? 'Descargar' : 'Download'"
+        [disabled]="!count()"
+        (click)="download()"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
         >
-          {{ es ? 'Anterior' : 'Previous' }}
-        </button>
-        <span role="status">{{ page() }} / {{ count() }}</span>
-        <button
-          type="button"
-          neu-button
-          variant="outline"
-          [disabled]="page() >= count()"
-          (click)="go(page() + 1)"
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+        </svg>
+      </button>
+      <button
+        neu-button
+        type="button"
+        class="tool"
+        tone="neutral"
+        size="sm"
+        variant="ghost"
+        [ariaLabel]="es ? 'Imprimir' : 'Print'"
+        [title]="es ? 'Imprimir' : 'Print'"
+        [disabled]="!count()"
+        (click)="print()"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
         >
-          {{ es ? 'Siguiente' : 'Next' }}
+          <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1" />
+        </svg>
+      </button>
+    </header>
+    @if (searchOpen()) {
+      <div class="search" (keydown.escape)="toggleSearch()">
+        <neu-input
+          #field
+          [floatingLabel]="false"
+          size="sm"
+          [label]="es ? 'Buscar en el documento' : 'Search document'"
+          [(value)]="query"
+          (keydown.enter)="find()"
+        />
+        <button
+          neu-button
+          type="button"
+          size="sm"
+          [ariaLabel]="es ? 'Buscar siguiente' : 'Find next'"
+          [disabled]="!count() || !query().trim()"
+          (click)="find()"
+        >
+          {{ es ? 'Buscar' : 'Find' }}
         </button>
       </div>
-      <div class="group">
-        <button
-          type="button"
-          neu-button
-          variant="ghost"
-          [ariaLabel]="es ? 'Reducir' : 'Zoom out'"
-          [disabled]="zoom() <= 50 || !count()"
-          (click)="scale(-25)"
-        >
-          −
-        </button>
-        <span>{{ zoom() }}%</span>
-        <button
-          type="button"
-          neu-button
-          variant="ghost"
-          [ariaLabel]="es ? 'Ampliar' : 'Zoom in'"
-          [disabled]="zoom() >= 250 || !count()"
-          (click)="scale(25)"
-        >
-          +
-        </button>
-      </div>
-      <div class="group files">
-        <button
-          type="button"
-          neu-button
-          variant="outline"
-          [disabled]="!count()"
-          (click)="download()"
-        >
-          {{ es ? 'Descargar' : 'Download' }}
-        </button>
-        <button type="button" neu-button variant="outline" [disabled]="!count()" (click)="print()">
-          {{ es ? 'Imprimir' : 'Print' }}
-        </button>
-      </div>
-    </div>
+    }
     @if (message()) {
       <span role="status">{{ message() }}</span>
     }
@@ -109,72 +147,243 @@ import { NeuInputComponent } from '@neural-ui/core/input';
     >
       <canvas #pageCanvas [style.inline-size.%]="zoom()">{{ pageText() }}</canvas>
     </div>
+    <footer>
+      <div class="group">
+        <button
+          neu-button
+          type="button"
+          class="tool"
+          tone="neutral"
+          size="sm"
+          variant="ghost"
+          [ariaLabel]="es ? 'Anterior' : 'Previous'"
+          [title]="es ? 'Anterior' : 'Previous'"
+          [disabled]="page() <= 1"
+          (click)="go(page() - 1)"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="m15 6-6 6 6 6" />
+          </svg>
+        </button>
+        <span role="status">{{ page() }} / {{ count() }}</span>
+        <button
+          neu-button
+          type="button"
+          class="tool"
+          tone="neutral"
+          size="sm"
+          variant="ghost"
+          [ariaLabel]="es ? 'Siguiente' : 'Next'"
+          [title]="es ? 'Siguiente' : 'Next'"
+          [disabled]="page() >= count()"
+          (click)="go(page() + 1)"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="m9 6 6 6-6 6" />
+          </svg>
+        </button>
+      </div>
+      <div class="group">
+        <button
+          neu-button
+          type="button"
+          class="tool"
+          tone="neutral"
+          size="sm"
+          variant="ghost"
+          [ariaLabel]="es ? 'Reducir' : 'Zoom out'"
+          [title]="es ? 'Reducir' : 'Zoom out'"
+          [disabled]="zoom() <= 50 || !count()"
+          (click)="scale(-25)"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M5 12h14" />
+          </svg>
+        </button>
+        <span>{{ zoom() }}%</span>
+        <button
+          neu-button
+          type="button"
+          class="tool"
+          tone="neutral"
+          size="sm"
+          variant="ghost"
+          [ariaLabel]="es ? 'Ampliar' : 'Zoom in'"
+          [title]="es ? 'Ampliar' : 'Zoom in'"
+          [disabled]="zoom() >= 250 || !count()"
+          (click)="scale(25)"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M5 12h14M12 5v14" />
+          </svg>
+        </button>
+      </div>
+    </footer>
   `,
   styles: `
     :host {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--neu-space-4);
+      border: 1px solid var(--neu-border);
+      border-radius: var(--neu-radius-md);
       container-type: inline-size;
     }
-    .toolbar {
+    header,
+    footer,
+    .group,
+    .search {
       display: flex;
       align-items: center;
+    }
+    header,
+    footer {
+      padding: 0.375rem 0.625rem;
+      gap: 0.5rem;
+    }
+    .filename {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-inline-end: auto;
+      padding-inline-start: 0.5rem;
+      font-size: 0.875rem;
+    }
+    footer {
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: var(--neu-space-3);
     }
     .group {
-      display: grid;
-      align-items: center;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-      gap: var(--neu-space-2);
-      text-align: center;
+      gap: 0.25rem;
+      font-size: 0.875rem;
       font-variant-numeric: tabular-nums;
     }
-    .files {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .group span {
+      min-inline-size: 3.25em;
+      text-align: center;
+      white-space: nowrap;
     }
-    @container (max-width: 39rem) {
-      .toolbar {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-      }
-      button {
-        inline-size: 100%;
-        padding-inline: var(--neu-space-1);
-        white-space: normal;
-        overflow-wrap: anywhere;
-      }
+    .tool {
+      inline-size: 2.375rem;
+      min-block-size: 2.375rem;
+      padding: 0;
+      flex-shrink: 0;
     }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--neu-space-3);
-    }
-    .controls:first-child {
+    .search {
+      padding: 0.625rem 1rem 1rem;
+      gap: 0.625rem;
       align-items: end;
     }
     neu-input {
-      flex: 1 1 12rem;
+      flex: 1;
       min-inline-size: 0;
+    }
+    :host > span {
+      padding: 0.5rem 1rem;
+      font-size: 0.875rem;
     }
     .sheet {
       overflow: auto;
-      max-block-size: 70vh;
-      background: var(--neu-surface-3);
-      border: 1px solid var(--neu-border);
-      border-radius: var(--neu-radius-md);
+      max-block-size: 65vh;
+      background: color-mix(in srgb, currentColor 6%, transparent);
+      border-block: 1px solid var(--neu-border);
+      padding: clamp(0.5rem, 3cqi, 1.5rem);
     }
     canvas {
       display: block;
       margin-inline: auto;
       max-inline-size: none;
+      box-shadow: 0 1px 5px #0f172a24;
+    }
+    :host-context([dir='rtl']) footer .group:first-child svg {
+      transform: scaleX(-1);
+    }
+    @container (max-width:19rem) {
+      header,
+      footer {
+        padding-inline: 0.25rem;
+        gap: 0.25rem;
+      }
+      .group {
+        gap: 0;
+        font-size: 0.8125rem;
+      }
+      .tool {
+        inline-size: 2.125rem;
+      }
+      .filename {
+        padding-inline-start: 0.25rem;
+      }
+      .search {
+        padding-inline: 0.5rem;
+      }
+    }
+    @container (max-width:15rem) {
+      footer {
+        justify-content: center;
+      }
     }
   `,
 })
 export class NeuPdfViewerComponent {
+  private readonly injector = inject(Injector);
+  protected readonly searchOpen = signal(false);
+  private readonly field = viewChild<NeuInputComponent>('field');
+  private readonly toggle = viewChild<ElementRef<HTMLButtonElement>>('toggle');
+  protected toggleSearch(): void {
+    this.searchOpen.update((open) => !open);
+    if (!this.searchOpen()) {
+      this.search++;
+      if (this.doc) this.message.set('');
+      this.toggle()?.nativeElement.focus();
+      return;
+    }
+    afterNextRender(() => this.field()?.focus(), { injector: this.injector });
+  }
   protected readonly es = inject(NEURAL_LOCALE).toLowerCase().startsWith('es');
   readonly source = input.required<Blob | Uint8Array>();
   readonly workerSrc = input.required<string>();

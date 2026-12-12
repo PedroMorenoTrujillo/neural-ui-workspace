@@ -32,33 +32,83 @@ function nodeAt(root: unknown, keys: readonly string[]): unknown {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NeuTextareaComponent, NeuButtonComponent],
   template: `
-    <div class="row">
-      <button
-        type="button"
-        neu-button
-        variant="outline"
-        [disabled]="!path().length || dirty()"
-        (click)="up()"
-      >
-        {{ es ? 'Subir un nivel' : 'Up one level' }}
-      </button>
-      <code>{{ pointer() || '/' }}</code>
-    </div>
-    @if (keys().length) {
-      <div class="row children">
-        @for (key of keys(); track key) {
+    <div class="tree">
+      <div class="path">
+        @if (path().length) {
           <button
             type="button"
             neu-button
+            size="sm"
+            tone="neutral"
             variant="ghost"
+            [ariaLabel]="es ? 'Subir un nivel' : 'Up one level'"
             [disabled]="dirty()"
-            (click)="enter(key)"
+            (click)="up()"
           >
-            {{ key || '""' }}
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M19 12H5m7-7-7 7 7 7" />
+            </svg>
           </button>
+          <code>{{ pointer() }}</code>
+        } @else {
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M9 4H5v6l-2 2 2 2v6h4m6-16h4v6l2 2-2 2v6h-4" /></svg
+          ><strong>{{ es ? 'Documento' : 'Document' }}</strong>
         }
       </div>
-    }
+      @if (keys().length) {
+        <div class="keys">
+          @for (key of keys(); track key) {
+            <button
+              type="button"
+              neu-button
+              size="sm"
+              variant="ghost"
+              [disabled]="dirty()"
+              (click)="enter(key)"
+            >
+              {{ key || '""'
+              }}<svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="m9 6 6 6-6 6" />
+              </svg>
+            </button>
+          }
+        </div>
+      }
+    </div>
     <neu-textarea
       [label]="label()"
       [rows]="rows()"
@@ -68,27 +118,52 @@ function nodeAt(root: unknown, keys: readonly string[]): unknown {
       [errorMessage]="problem()"
     />
     @if (!readonly()) {
-      <div class="row actions">
-        <button type="button" neu-button [disabled]="!!problem() || !dirty()" (click)="apply()">
-          {{ es ? 'Aplicar cambios' : 'Apply changes' }}
-        </button>
+      <div class="actions">
         <button
           type="button"
           neu-button
+          size="sm"
+          tone="neutral"
           variant="outline"
           [disabled]="!parsed().ok"
           (click)="format()"
         >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M4 5h16M8 10h12M8 15h12M4 20h16" />
+          </svg>
           {{ es ? 'Formatear' : 'Format' }}
         </button>
+        @if (dirty()) {
+          <button
+            type="button"
+            neu-button
+            size="sm"
+            tone="neutral"
+            variant="ghost"
+            (click)="draft.set(original())"
+          >
+            {{ es ? 'Descartar' : 'Discard' }}
+          </button>
+        }
         <button
           type="button"
           neu-button
-          variant="ghost"
-          [disabled]="!dirty()"
-          (click)="draft.set(original())"
+          size="sm"
+          [disabled]="!!problem() || !dirty()"
+          (click)="apply()"
         >
-          {{ es ? 'Descartar' : 'Discard' }}
+          {{ es ? 'Aplicar cambios' : 'Apply changes' }}
         </button>
       </div>
     }
@@ -96,37 +171,74 @@ function nodeAt(root: unknown, keys: readonly string[]): unknown {
   styles: `
     :host {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--neu-space-4);
       container-type: inline-size;
+      gap: var(--neu-space-5);
+      grid-template-columns: minmax(0, 1fr);
     }
-    @container (max-width: 26rem) {
-      .row.actions {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .actions button {
-        padding-inline: var(--neu-space-1);
-      }
-      .actions button:first-child {
-        grid-column: 1 / -1;
-      }
-    }
-    .row {
+    .tree,
+    .keys,
+    .path,
+    .actions {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: var(--neu-space-2);
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      min-inline-size: 0;
+    }
+    .tree {
+      background: color-mix(in srgb, var(--neu-primary) 5%, transparent);
+      border-radius: var(--neu-radius-md);
+      padding: 0.5rem 0.75rem;
+      gap: 0.75rem;
+      font-size: 0.875rem;
       overflow-wrap: anywhere;
     }
-    .children {
-      max-block-size: 12rem;
+    .path {
+      gap: 0.5rem;
+      min-block-size: 2rem;
+    }
+    .keys {
+      max-block-size: 10rem;
       overflow: auto;
+      gap: 0.25rem;
+    }
+    .keys button {
+      padding-inline: 0.5rem;
+    }
+    .actions {
+      justify-content: end;
+      gap: 0.75rem;
+    }
+    .actions button:first-child {
+      margin-inline-end: auto;
     }
     button {
       max-inline-size: 100%;
-      white-space: normal;
       overflow-wrap: anywhere;
+      white-space: normal;
+    }
+    neu-textarea {
+      --neu-font-sans: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    @container (max-width:26rem) {
+      .actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+      .actions button {
+        padding-inline: 0.375rem;
+        min-block-size: 2.625rem;
+      }
+      .actions button:first-child {
+        margin: 0;
+      }
+      .actions button:nth-child(3) {
+        grid-column: 1/-1;
+      }
+      .tree {
+        gap: 0.25rem;
+      }
     }
   `,
 })

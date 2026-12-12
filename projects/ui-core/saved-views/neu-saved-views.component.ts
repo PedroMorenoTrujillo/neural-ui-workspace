@@ -23,7 +23,13 @@ export interface NeuSavedView<T> {
   imports: [NeuInputComponent, NeuButtonComponent],
   template: `
     <div class="row">
-      <neu-input [floatingLabel]="false" [label]="label()" [(value)]="name" [disabled]="disabled()" />
+      <neu-input
+        [floatingLabel]="false"
+        [label]="label()"
+        [(value)]="name"
+        (keydown.enter)="$event.preventDefault(); save()"
+        [disabled]="disabled()"
+      />
       <button
         type="button"
         neu-button
@@ -37,15 +43,28 @@ export interface NeuSavedView<T> {
       <span role="status">{{ es ? 'Ese nombre ya existe.' : 'This name is in use.' }}</span>
     }
     @for (view of views(); track $index) {
-      <div class="row">
+      <div class="view">
         <button
           type="button"
           neu-button
-          variant="outline"
+          variant="ghost"
           [disabled]="disabled()"
           (click)="applied.emit(view)"
         >
-          {{ view.name }}
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M6 4h12v17l-6-4-6 4z" /></svg
+          >{{ view.name }}
         </button>
         @if (shareable()) {
           <button
@@ -53,10 +72,24 @@ export interface NeuSavedView<T> {
             neu-button
             variant="ghost"
             [disabled]="disabled()"
+            [title]="es ? 'Compartir vista' : 'Share view'"
             [ariaLabel]="(es ? 'Compartir ' : 'Share ') + view.name"
             (click)="shared.emit(view)"
           >
-            {{ es ? 'Compartir' : 'Share' }}
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M12 15V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2" />
+            </svg>
           </button>
         }
         <button
@@ -64,10 +97,24 @@ export interface NeuSavedView<T> {
           neu-button
           variant="ghost"
           [disabled]="disabled()"
+          [title]="es ? 'Eliminar vista' : 'Remove view'"
           [ariaLabel]="(es ? 'Eliminar ' : 'Remove ') + view.name"
           (click)="remove($index)"
         >
-          {{ es ? 'Eliminar' : 'Remove' }}
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M4 6h16M6 6l1 15h10l1-15M9 6V3h6v3m-5 4v7m4-7v7" />
+          </svg>
         </button>
       </div>
     }
@@ -75,24 +122,57 @@ export interface NeuSavedView<T> {
   styles: `
     :host {
       display: grid;
-      min-inline-size: 0;
-      gap: var(--neu-space-4);
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+      container-type: inline-size;
     }
     .row {
       display: flex;
       align-items: end;
-      gap: var(--neu-space-3);
+      gap: 0.75rem;
       flex-wrap: wrap;
       min-inline-size: 0;
     }
     neu-input {
-      flex: 1 1 12rem;
+      flex: 1 1 11rem;
       min-inline-size: 0;
+    }
+    .row:first-child button {
+      min-block-size: 3rem;
     }
     button {
       max-inline-size: 100%;
       overflow-wrap: anywhere;
       white-space: normal;
+    }
+    .view {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-inline-size: 0;
+      border-bottom: 1px solid var(--neu-border);
+      padding-block-end: 0.625rem;
+    }
+    .view button:first-child {
+      margin-inline-end: auto;
+      min-inline-size: 0;
+      justify-content: start;
+      padding-inline: 0.375rem;
+    }
+    .view button:not(:first-child) {
+      padding: 0;
+      inline-size: 2.5rem;
+      min-block-size: 2.5rem;
+      flex-shrink: 0;
+    }
+    @container (max-width:22rem) {
+      .row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .row:first-child button {
+        min-block-size: 2.625rem;
+      }
     }
   `,
 })
