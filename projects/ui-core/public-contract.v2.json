@@ -318,6 +318,14 @@
       ]
     },
     {
+      "entrypoint": "./data-importer",
+      "types": "./types/neural-ui-core-data-importer.d.ts",
+      "exports": [
+        "./data-importer#NeuDataImporterComponent",
+        "./data-importer#NeuImportColumn"
+      ]
+    },
+    {
       "entrypoint": "./data-view",
       "types": "./types/neural-ui-core-data-view.d.ts",
       "exports": [
@@ -416,6 +424,15 @@
         "./empty-state#NeuEmptyStateComponent",
         "./empty-state#NeuEmptyStateSize",
         "./empty-state#NeuEmptyStateTone"
+      ]
+    },
+    {
+      "entrypoint": "./file-manager",
+      "types": "./types/neural-ui-core-file-manager.d.ts",
+      "exports": [
+        "./file-manager#NeuFileEntry",
+        "./file-manager#NeuFileManagerComponent",
+        "./file-manager#NeuFileRequest"
       ]
     },
     {
@@ -684,6 +701,7 @@
         "./internal#normalizeNeuOptionGroups",
         "./internal#normalizeNeuOptionLazyWindow",
         "./internal#normalizeNeuOptionRows",
+        "./internal#parseNeuDelimitedRows",
         "./internal#resolveNeuMenuAction",
         "./internal#walkNeuTreeDepthFirst"
       ]
@@ -982,6 +1000,13 @@
       ]
     },
     {
+      "entrypoint": "./qr-code",
+      "types": "./types/neural-ui-core-qr-code.d.ts",
+      "exports": [
+        "./qr-code#NeuQrCodeComponent"
+      ]
+    },
+    {
       "entrypoint": "./radio",
       "types": "./types/neural-ui-core-radio.d.ts",
       "exports": [
@@ -1086,6 +1111,15 @@
       "types": "./types/neural-ui-core-sidebar.d.ts",
       "exports": [
         "./sidebar#NeuSidebarComponent"
+      ]
+    },
+    {
+      "entrypoint": "./signature-pad",
+      "types": "./types/neural-ui-core-signature-pad.d.ts",
+      "exports": [
+        "./signature-pad#NeuSignature",
+        "./signature-pad#NeuSignaturePadComponent",
+        "./signature-pad#NeuSignaturePoint"
       ]
     },
     {
@@ -1243,6 +1277,7 @@
         "./table#NeuTablePaginationOptions",
         "./table#NeuTablePaginatorContext",
         "./table#NeuTablePaginatorDirective",
+        "./table#NeuTablePasteResult",
         "./table#NeuTableQuery",
         "./table#NeuTableRange",
         "./table#NeuTableRangeChange",
@@ -9809,6 +9844,125 @@
       ]
     },
     {
+      "id": "./data-importer#NeuDataImporterComponent",
+      "entrypoint": "./data-importer",
+      "name": "NeuDataImporterComponent",
+      "kind": "component",
+      "status": "SUPPORTED",
+      "selector": "neu-data-importer",
+      "signature": "export declare class NeuDataImporterComponent {\n}",
+      "members": [
+        {
+          "id": "./data-importer#NeuDataImporterComponent.input:columns",
+          "name": "columns",
+          "kind": "input",
+          "publicName": "columns",
+          "required": true,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly columns: import(\"@angular/core\").InputSignal<readonly NeuImportColumn[]>;"
+        },
+        {
+          "id": "./data-importer#NeuDataImporterComponent.input:confirmLabel",
+          "name": "confirmLabel",
+          "kind": "input",
+          "publicName": "confirmLabel",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly confirmLabel: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./data-importer#NeuDataImporterComponent.input:disabled",
+          "name": "disabled",
+          "kind": "input",
+          "publicName": "disabled",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly disabled: import(\"@angular/core\").InputSignal<boolean>;"
+        },
+        {
+          "id": "./data-importer#NeuDataImporterComponent.input:label",
+          "name": "label",
+          "kind": "input",
+          "publicName": "label",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly label: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./data-importer#NeuDataImporterComponent.output:imported",
+          "name": "imported",
+          "kind": "output",
+          "publicName": "imported",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly imported: import(\"@angular/core\").OutputEmitterRef<readonly Readonly<Record<string, string>>[]>;"
+        },
+        {
+          "id": "./data-importer#NeuDataImporterComponent.property:ɵcmp",
+          "name": "ɵcmp",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuDataImporterComponent, \"neu-data-importer\", never, {\n    \"columns\": {\n        \"alias\": \"columns\";\n        \"required\": true;\n        \"isSignal\": true;\n    };\n    \"label\": {\n        \"alias\": \"label\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"confirmLabel\": {\n        \"alias\": \"confirmLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"disabled\": {\n        \"alias\": \"disabled\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {\n    \"imported\": \"imported\";\n}, never, never, true, never>;"
+        },
+        {
+          "id": "./data-importer#NeuDataImporterComponent.property:ɵfac",
+          "name": "ɵfac",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵfac: i0.ɵɵFactoryDeclaration<NeuDataImporterComponent, never>;"
+        }
+      ]
+    },
+    {
+      "id": "./data-importer#NeuImportColumn",
+      "entrypoint": "./data-importer",
+      "name": "NeuImportColumn",
+      "kind": "interface",
+      "status": "SUPPORTED",
+      "signature": "export interface NeuImportColumn {\n}",
+      "members": [
+        {
+          "id": "./data-importer#NeuImportColumn.property:key",
+          "name": "key",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly key: string;"
+        },
+        {
+          "id": "./data-importer#NeuImportColumn.property:label",
+          "name": "label",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly label: string;"
+        },
+        {
+          "id": "./data-importer#NeuImportColumn.property:required",
+          "name": "required",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly required?: boolean;"
+        },
+        {
+          "id": "./data-importer#NeuImportColumn.property:validate",
+          "name": "validate",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly validate?: (value: string) => string | null;"
+        }
+      ]
+    },
+    {
       "id": "./data-view#NeuDataViewComponent",
       "entrypoint": "./data-view",
       "name": "NeuDataViewComponent",
@@ -13311,6 +13465,143 @@
       "kind": "type",
       "status": "SUPPORTED",
       "signature": "export type NeuEmptyStateTone = 'neutral' | 'info' | 'warning' | 'danger' | 'success';",
+      "members": []
+    },
+    {
+      "id": "./file-manager#NeuFileEntry",
+      "entrypoint": "./file-manager",
+      "name": "NeuFileEntry",
+      "kind": "interface",
+      "status": "SUPPORTED",
+      "signature": "export interface NeuFileEntry {\n}",
+      "members": [
+        {
+          "id": "./file-manager#NeuFileEntry.property:id",
+          "name": "id",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly id: string;"
+        },
+        {
+          "id": "./file-manager#NeuFileEntry.property:kind",
+          "name": "kind",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly kind: 'file' | 'folder';"
+        },
+        {
+          "id": "./file-manager#NeuFileEntry.property:name",
+          "name": "name",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly name: string;"
+        },
+        {
+          "id": "./file-manager#NeuFileEntry.property:parentId",
+          "name": "parentId",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly parentId: string | null;"
+        },
+        {
+          "id": "./file-manager#NeuFileEntry.property:readonly",
+          "name": "readonly",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly readonly?: boolean;"
+        }
+      ]
+    },
+    {
+      "id": "./file-manager#NeuFileManagerComponent",
+      "entrypoint": "./file-manager",
+      "name": "NeuFileManagerComponent",
+      "kind": "component",
+      "status": "SUPPORTED",
+      "selector": "neu-file-manager",
+      "signature": "export declare class NeuFileManagerComponent {\n}",
+      "members": [
+        {
+          "id": "./file-manager#NeuFileManagerComponent.input:entries",
+          "name": "entries",
+          "kind": "input",
+          "publicName": "entries",
+          "required": true,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly entries: import(\"@angular/core\").InputSignal<readonly NeuFileEntry[]>;"
+        },
+        {
+          "id": "./file-manager#NeuFileManagerComponent.input:readonly",
+          "name": "readonly",
+          "kind": "input",
+          "publicName": "readonly",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly readonly: import(\"@angular/core\").InputSignal<boolean>;"
+        },
+        {
+          "id": "./file-manager#NeuFileManagerComponent.input:rootLabel",
+          "name": "rootLabel",
+          "kind": "input",
+          "publicName": "rootLabel",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly rootLabel: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./file-manager#NeuFileManagerComponent.model:folderId",
+          "name": "folderId",
+          "kind": "model",
+          "publicName": "folderId",
+          "changePublicName": "folderIdChange",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly folderId: import(\"@angular/core\").ModelSignal<string | null>;"
+        },
+        {
+          "id": "./file-manager#NeuFileManagerComponent.output:request",
+          "name": "request",
+          "kind": "output",
+          "publicName": "request",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly request: import(\"@angular/core\").OutputEmitterRef<NeuFileRequest>;"
+        },
+        {
+          "id": "./file-manager#NeuFileManagerComponent.property:ɵcmp",
+          "name": "ɵcmp",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuFileManagerComponent, \"neu-file-manager\", never, {\n    \"entries\": {\n        \"alias\": \"entries\";\n        \"required\": true;\n        \"isSignal\": true;\n    };\n    \"folderId\": {\n        \"alias\": \"folderId\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"readonly\": {\n        \"alias\": \"readonly\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"rootLabel\": {\n        \"alias\": \"rootLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {\n    \"folderId\": \"folderIdChange\";\n    \"request\": \"request\";\n}, never, never, true, never>;"
+        },
+        {
+          "id": "./file-manager#NeuFileManagerComponent.property:ɵfac",
+          "name": "ɵfac",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵfac: i0.ɵɵFactoryDeclaration<NeuFileManagerComponent, never>;"
+        }
+      ]
+    },
+    {
+      "id": "./file-manager#NeuFileRequest",
+      "entrypoint": "./file-manager",
+      "name": "NeuFileRequest",
+      "kind": "type",
+      "status": "SUPPORTED",
+      "signature": "export type NeuFileRequest = {\n    kind: 'open' | 'remove';\n    entry: NeuFileEntry;\n} | {\n    kind: 'rename';\n    entry: NeuFileEntry;\n    name: string;\n} | {\n    kind: 'create';\n    parentId: string | null;\n    name: string;\n} | {\n    kind: 'upload';\n    parentId: string | null;\n    files: readonly File[];\n};",
       "members": []
     },
     {
@@ -21180,6 +21471,15 @@
       "kind": "function",
       "status": "INTERNAL/UNSUPPORTED",
       "signature": "export declare function normalizeNeuOptionRows<T>(options: readonly T[], disabledAccessor?: NeuOptionDisabledAccessor<T> | null, logicalOffset?: number): InternalNeuOptionRow<T>[];",
+      "members": []
+    },
+    {
+      "id": "./internal#parseNeuDelimitedRows",
+      "entrypoint": "./internal",
+      "name": "parseNeuDelimitedRows",
+      "kind": "function",
+      "status": "INTERNAL/UNSUPPORTED",
+      "signature": "export declare function parseNeuDelimitedRows(text: string, separator: string, maxRows: number, maxColumns: number): string[][];",
       "members": []
     },
     {
@@ -30626,6 +30926,91 @@
       "members": []
     },
     {
+      "id": "./qr-code#NeuQrCodeComponent",
+      "entrypoint": "./qr-code",
+      "name": "NeuQrCodeComponent",
+      "kind": "component",
+      "status": "SUPPORTED",
+      "selector": "neu-qr-code",
+      "signature": "export declare class NeuQrCodeComponent {\n}",
+      "members": [
+        {
+          "id": "./qr-code#NeuQrCodeComponent.input:correction",
+          "name": "correction",
+          "kind": "input",
+          "publicName": "correction",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly correction: import(\"@angular/core\").InputSignal<\"L\" | \"M\" | \"Q\" | \"H\">;"
+        },
+        {
+          "id": "./qr-code#NeuQrCodeComponent.input:errorLabel",
+          "name": "errorLabel",
+          "kind": "input",
+          "publicName": "errorLabel",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly errorLabel: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./qr-code#NeuQrCodeComponent.input:label",
+          "name": "label",
+          "kind": "input",
+          "publicName": "label",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly label: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./qr-code#NeuQrCodeComponent.input:size",
+          "name": "size",
+          "kind": "input",
+          "publicName": "size",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly size: import(\"@angular/core\").InputSignal<number>;"
+        },
+        {
+          "id": "./qr-code#NeuQrCodeComponent.input:value",
+          "name": "value",
+          "kind": "input",
+          "publicName": "value",
+          "required": true,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly value: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./qr-code#NeuQrCodeComponent.method:toSvg",
+          "name": "toSvg",
+          "kind": "method",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "toSvg(): string | null;"
+        },
+        {
+          "id": "./qr-code#NeuQrCodeComponent.property:ɵcmp",
+          "name": "ɵcmp",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuQrCodeComponent, \"neu-qr-code\", never, {\n    \"value\": {\n        \"alias\": \"value\";\n        \"required\": true;\n        \"isSignal\": true;\n    };\n    \"label\": {\n        \"alias\": \"label\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"errorLabel\": {\n        \"alias\": \"errorLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"size\": {\n        \"alias\": \"size\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"correction\": {\n        \"alias\": \"correction\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {}, never, never, true, never>;"
+        },
+        {
+          "id": "./qr-code#NeuQrCodeComponent.property:ɵfac",
+          "name": "ɵfac",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵfac: i0.ɵɵFactoryDeclaration<NeuQrCodeComponent, never>;"
+        }
+      ]
+    },
+    {
       "id": "./radio#NeuRadioComponent",
       "entrypoint": "./radio",
       "name": "NeuRadioComponent",
@@ -35401,6 +35786,163 @@
       ]
     },
     {
+      "id": "./signature-pad#NeuSignature",
+      "entrypoint": "./signature-pad",
+      "name": "NeuSignature",
+      "kind": "type",
+      "status": "SUPPORTED",
+      "signature": "export type NeuSignature = readonly (readonly NeuSignaturePoint[])[];",
+      "members": []
+    },
+    {
+      "id": "./signature-pad#NeuSignaturePadComponent",
+      "entrypoint": "./signature-pad",
+      "name": "NeuSignaturePadComponent",
+      "kind": "component",
+      "status": "SUPPORTED",
+      "selector": "neu-signature-pad",
+      "signature": "export declare class NeuSignaturePadComponent implements FormValueControl<NeuSignature> {\n}",
+      "members": [
+        {
+          "id": "./signature-pad#NeuSignaturePadComponent.input:clearLabel",
+          "name": "clearLabel",
+          "kind": "input",
+          "publicName": "clearLabel",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly clearLabel: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./signature-pad#NeuSignaturePadComponent.input:disabled",
+          "name": "disabled",
+          "kind": "input",
+          "publicName": "disabled",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly disabled: import(\"@angular/core\").InputSignal<boolean>;"
+        },
+        {
+          "id": "./signature-pad#NeuSignaturePadComponent.input:label",
+          "name": "label",
+          "kind": "input",
+          "publicName": "label",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly label: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./signature-pad#NeuSignaturePadComponent.input:readonly",
+          "name": "readonly",
+          "kind": "input",
+          "publicName": "readonly",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly readonly: import(\"@angular/core\").InputSignal<boolean>;"
+        },
+        {
+          "id": "./signature-pad#NeuSignaturePadComponent.input:undoLabel",
+          "name": "undoLabel",
+          "kind": "input",
+          "publicName": "undoLabel",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly undoLabel: import(\"@angular/core\").InputSignal<string>;"
+        },
+        {
+          "id": "./signature-pad#NeuSignaturePadComponent.method:clear",
+          "name": "clear",
+          "kind": "method",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "clear(): void;"
+        },
+        {
+          "id": "./signature-pad#NeuSignaturePadComponent.method:toPng",
+          "name": "toPng",
+          "kind": "method",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "toPng(): string | null;"
+        },
+        {
+          "id": "./signature-pad#NeuSignaturePadComponent.method:undo",
+          "name": "undo",
+          "kind": "method",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "undo(): void;"
+        },
+        {
+          "id": "./signature-pad#NeuSignaturePadComponent.model:value",
+          "name": "value",
+          "kind": "model",
+          "publicName": "value",
+          "changePublicName": "valueChange",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly value: import(\"@angular/core\").ModelSignal<NeuSignature>;"
+        },
+        {
+          "id": "./signature-pad#NeuSignaturePadComponent.output:touch",
+          "name": "touch",
+          "kind": "output",
+          "publicName": "touch",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly touch: import(\"@angular/core\").OutputEmitterRef<void>;"
+        },
+        {
+          "id": "./signature-pad#NeuSignaturePadComponent.property:ɵcmp",
+          "name": "ɵcmp",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuSignaturePadComponent, \"neu-signature-pad\", never, {\n    \"value\": {\n        \"alias\": \"value\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"disabled\": {\n        \"alias\": \"disabled\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"readonly\": {\n        \"alias\": \"readonly\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"label\": {\n        \"alias\": \"label\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"undoLabel\": {\n        \"alias\": \"undoLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"clearLabel\": {\n        \"alias\": \"clearLabel\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {\n    \"value\": \"valueChange\";\n    \"touch\": \"touch\";\n}, never, never, true, never>;"
+        },
+        {
+          "id": "./signature-pad#NeuSignaturePadComponent.property:ɵfac",
+          "name": "ɵfac",
+          "kind": "property",
+          "static": true,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "static ɵfac: i0.ɵɵFactoryDeclaration<NeuSignaturePadComponent, never>;"
+        }
+      ]
+    },
+    {
+      "id": "./signature-pad#NeuSignaturePoint",
+      "entrypoint": "./signature-pad",
+      "name": "NeuSignaturePoint",
+      "kind": "interface",
+      "status": "SUPPORTED",
+      "signature": "export interface NeuSignaturePoint {\n}",
+      "members": [
+        {
+          "id": "./signature-pad#NeuSignaturePoint.property:x",
+          "name": "x",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly x: number;"
+        },
+        {
+          "id": "./signature-pad#NeuSignaturePoint.property:y",
+          "name": "y",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly y: number;"
+        }
+      ]
+    },
+    {
       "id": "./skeleton#NeuSkeletonComponent",
       "entrypoint": "./skeleton",
       "name": "NeuSkeletonComponent",
@@ -38517,6 +39059,16 @@
           "signature": "readonly layoutChange: OutputEmitterRef<NeuTableLayoutChange>;"
         },
         {
+          "id": "./table#NeuTableComponent.output:pasteResult",
+          "name": "pasteResult",
+          "kind": "output",
+          "publicName": "pasteResult",
+          "required": false,
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly pasteResult: OutputEmitterRef<NeuTablePasteResult<T, K, F>>;"
+        },
+        {
           "id": "./table#NeuTableComponent.output:queryChange",
           "name": "queryChange",
           "kind": "output",
@@ -38580,7 +39132,7 @@
           "kind": "property",
           "static": true,
           "status": "INTERNAL/UNSUPPORTED",
-          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuTableComponent<any, any, any>, \"neu-table\", never, {\n    \"dataMode\": {\n        \"alias\": \"dataMode\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"data\": {\n        \"alias\": \"data\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"metadata\": {\n        \"alias\": \"metadata\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"columns\": {\n        \"alias\": \"columns\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"query\": {\n        \"alias\": \"query\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"rowKey\": {\n        \"alias\": \"rowKey\";\n        \"required\": true;\n        \"isSignal\": true;\n    };\n    \"rowTrackBy\": {\n        \"alias\": \"rowTrackBy\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"selection\": {\n        \"alias\": \"selection\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"layout\": {\n        \"alias\": \"layout\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"expandedKeys\": {\n        \"alias\": \"expandedKeys\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"editState\": {\n        \"alias\": \"editState\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"grouping\": {\n        \"alias\": \"grouping\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"sortOptions\": {\n        \"alias\": \"sortOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"filterOptions\": {\n        \"alias\": \"filterOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"paginationOptions\": {\n        \"alias\": \"paginationOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"selectionOptions\": {\n        \"alias\": \"selectionOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"virtualizationOptions\": {\n        \"alias\": \"virtualizationOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"editingOptions\": {\n        \"alias\": \"editingOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"expansionOptions\": {\n        \"alias\": \"expansionOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"groupingOptions\": {\n        \"alias\": \"groupingOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"columnOptions\": {\n        \"alias\": \"columnOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"rowOptions\": {\n        \"alias\": \"rowOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"appearance\": {\n        \"alias\": \"appearance\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"labels\": {\n        \"alias\": \"labels\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"interactionOptions\": {\n        \"alias\": \"interactionOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {\n    \"queryChange\": \"queryChange\";\n    \"selectionChange\": \"selectionChange\";\n    \"layoutChange\": \"layoutChange\";\n    \"expandedKeysChange\": \"expandedKeysChange\";\n    \"editStateChange\": \"editStateChange\";\n    \"groupingChange\": \"groupingChange\";\n    \"dataRequest\": \"dataRequest\";\n    \"rangeChange\": \"rangeChange\";\n    \"rowAction\": \"rowAction\";\n    \"editCommit\": \"editCommit\";\n    \"editCancel\": \"editCancel\";\n    \"rowReorder\": \"rowReorder\";\n    \"exportRequest\": \"exportRequest\";\n    \"featureError\": \"featureError\";\n}, [\n    \"captionDirectives\",\n    \"toolbarDirectives\",\n    \"headerDirectives\",\n    \"cellDirectives\",\n    \"footerDirectives\",\n    \"summaryDirectives\",\n    \"emptyDirectives\",\n    \"loadingDirectives\",\n    \"errorDirectives\",\n    \"rowDetailDirectives\",\n    \"editorDirectives\",\n    \"groupHeaderDirectives\",\n    \"groupFooterDirectives\",\n    \"filterDirectives\",\n    \"paginatorDirectives\"\n], never, true, never>;"
+          "signature": "static ɵcmp: i0.ɵɵComponentDeclaration<NeuTableComponent<any, any, any>, \"neu-table\", never, {\n    \"dataMode\": {\n        \"alias\": \"dataMode\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"data\": {\n        \"alias\": \"data\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"metadata\": {\n        \"alias\": \"metadata\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"columns\": {\n        \"alias\": \"columns\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"query\": {\n        \"alias\": \"query\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"rowKey\": {\n        \"alias\": \"rowKey\";\n        \"required\": true;\n        \"isSignal\": true;\n    };\n    \"rowTrackBy\": {\n        \"alias\": \"rowTrackBy\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"selection\": {\n        \"alias\": \"selection\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"layout\": {\n        \"alias\": \"layout\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"expandedKeys\": {\n        \"alias\": \"expandedKeys\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"editState\": {\n        \"alias\": \"editState\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"grouping\": {\n        \"alias\": \"grouping\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"sortOptions\": {\n        \"alias\": \"sortOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"filterOptions\": {\n        \"alias\": \"filterOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"paginationOptions\": {\n        \"alias\": \"paginationOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"selectionOptions\": {\n        \"alias\": \"selectionOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"virtualizationOptions\": {\n        \"alias\": \"virtualizationOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"editingOptions\": {\n        \"alias\": \"editingOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"expansionOptions\": {\n        \"alias\": \"expansionOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"groupingOptions\": {\n        \"alias\": \"groupingOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"columnOptions\": {\n        \"alias\": \"columnOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"rowOptions\": {\n        \"alias\": \"rowOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"appearance\": {\n        \"alias\": \"appearance\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"labels\": {\n        \"alias\": \"labels\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n    \"interactionOptions\": {\n        \"alias\": \"interactionOptions\";\n        \"required\": false;\n        \"isSignal\": true;\n    };\n}, {\n    \"queryChange\": \"queryChange\";\n    \"selectionChange\": \"selectionChange\";\n    \"layoutChange\": \"layoutChange\";\n    \"expandedKeysChange\": \"expandedKeysChange\";\n    \"editStateChange\": \"editStateChange\";\n    \"groupingChange\": \"groupingChange\";\n    \"dataRequest\": \"dataRequest\";\n    \"rangeChange\": \"rangeChange\";\n    \"rowAction\": \"rowAction\";\n    \"editCommit\": \"editCommit\";\n    \"pasteResult\": \"pasteResult\";\n    \"editCancel\": \"editCancel\";\n    \"rowReorder\": \"rowReorder\";\n    \"exportRequest\": \"exportRequest\";\n    \"featureError\": \"featureError\";\n}, [\n    \"captionDirectives\",\n    \"toolbarDirectives\",\n    \"headerDirectives\",\n    \"cellDirectives\",\n    \"footerDirectives\",\n    \"summaryDirectives\",\n    \"emptyDirectives\",\n    \"loadingDirectives\",\n    \"errorDirectives\",\n    \"rowDetailDirectives\",\n    \"editorDirectives\",\n    \"groupHeaderDirectives\",\n    \"groupFooterDirectives\",\n    \"filterDirectives\",\n    \"paginatorDirectives\"\n], never, true, never>;"
         },
         {
           "id": "./table#NeuTableComponent.property:ɵfac",
@@ -38746,6 +39298,14 @@
           "signature": "readonly field: F;"
         },
         {
+          "id": "./table#NeuTableEditColumn.property:parsePaste",
+          "name": "parsePaste",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly parsePaste?: (text: string, row: T) => unknown;"
+        },
+        {
           "id": "./table#NeuTableEditColumn.property:read",
           "name": "read",
           "kind": "property",
@@ -38837,7 +39397,7 @@
       "name": "NeuTableEditingOptions",
       "kind": "type",
       "status": "SUPPORTED",
-      "signature": "export type NeuTableEditingOptions<T, K extends NeuTableKey, F extends string> = {\n    readonly mode: 'none';\n} | {\n    readonly mode: 'cell' | 'row';\n    readonly activation: 'click' | 'double-click' | 'enter' | 'f2';\n    readonly validate?: NeuTableEditValidation<T, K, F>;\n    readonly commitOnBlur: boolean;\n};",
+      "signature": "export type NeuTableEditingOptions<T, K extends NeuTableKey, F extends string> = {\n    readonly mode: 'none';\n} | {\n    readonly mode: 'cell' | 'row';\n    readonly paste?: boolean;\n    readonly activation: 'click' | 'double-click' | 'enter' | 'f2';\n    readonly validate?: NeuTableEditValidation<T, K, F>;\n    readonly commitOnBlur: boolean;\n};",
       "members": []
     },
     {
@@ -40428,6 +40988,15 @@
           "signature": "readonly template: TemplateRef<NeuTablePaginatorContext>;"
         }
       ]
+    },
+    {
+      "id": "./table#NeuTablePasteResult",
+      "entrypoint": "./table",
+      "name": "NeuTablePasteResult",
+      "kind": "type",
+      "status": "SUPPORTED",
+      "signature": "export type NeuTablePasteResult<T, K extends NeuTableKey, F extends string> = {\n    readonly ok: true;\n    readonly commits: readonly NeuTableEditCommit<T, K, F>[];\n} | {\n    readonly ok: false;\n    readonly reason: 'range' | 'readonly' | 'format' | 'validation' | 'stale';\n    readonly key?: K;\n    readonly columnId?: string;\n    readonly errors?: readonly NeuTableEditError[];\n};",
+      "members": []
     },
     {
       "id": "./table#NeuTableQuery",
@@ -55047,6 +55616,66 @@
       "signature": "readonly orderChange: import(\"@angular/core\").OutputEmitterRef<readonly NeuDashboardTileConfig[]>;"
     },
     {
+      "id": "./data-importer#NeuDataImporterComponent.input:columns",
+      "entrypoint": "./data-importer",
+      "declaration": "NeuDataImporterComponent",
+      "selector": "neu-data-importer",
+      "propertyName": "columns",
+      "publicName": "columns",
+      "kind": "input",
+      "required": true,
+      "status": "SUPPORTED",
+      "signature": "readonly columns: import(\"@angular/core\").InputSignal<readonly NeuImportColumn[]>;"
+    },
+    {
+      "id": "./data-importer#NeuDataImporterComponent.input:confirmLabel",
+      "entrypoint": "./data-importer",
+      "declaration": "NeuDataImporterComponent",
+      "selector": "neu-data-importer",
+      "propertyName": "confirmLabel",
+      "publicName": "confirmLabel",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly confirmLabel: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
+      "id": "./data-importer#NeuDataImporterComponent.input:disabled",
+      "entrypoint": "./data-importer",
+      "declaration": "NeuDataImporterComponent",
+      "selector": "neu-data-importer",
+      "propertyName": "disabled",
+      "publicName": "disabled",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly disabled: import(\"@angular/core\").InputSignal<boolean>;"
+    },
+    {
+      "id": "./data-importer#NeuDataImporterComponent.input:label",
+      "entrypoint": "./data-importer",
+      "declaration": "NeuDataImporterComponent",
+      "selector": "neu-data-importer",
+      "propertyName": "label",
+      "publicName": "label",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly label: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
+      "id": "./data-importer#NeuDataImporterComponent.output:imported",
+      "entrypoint": "./data-importer",
+      "declaration": "NeuDataImporterComponent",
+      "selector": "neu-data-importer",
+      "propertyName": "imported",
+      "publicName": "imported",
+      "kind": "output",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly imported: import(\"@angular/core\").OutputEmitterRef<readonly Readonly<Record<string, string>>[]>;"
+    },
+    {
       "id": "./data-view#NeuDataViewComponent.input:currentPage",
       "entrypoint": "./data-view",
       "declaration": "NeuDataViewComponent",
@@ -56655,6 +57284,67 @@
       "required": false,
       "status": "SUPPORTED",
       "signature": "action: import(\"@angular/core\").OutputEmitterRef<void>;"
+    },
+    {
+      "id": "./file-manager#NeuFileManagerComponent.input:entries",
+      "entrypoint": "./file-manager",
+      "declaration": "NeuFileManagerComponent",
+      "selector": "neu-file-manager",
+      "propertyName": "entries",
+      "publicName": "entries",
+      "kind": "input",
+      "required": true,
+      "status": "SUPPORTED",
+      "signature": "readonly entries: import(\"@angular/core\").InputSignal<readonly NeuFileEntry[]>;"
+    },
+    {
+      "id": "./file-manager#NeuFileManagerComponent.input:readonly",
+      "entrypoint": "./file-manager",
+      "declaration": "NeuFileManagerComponent",
+      "selector": "neu-file-manager",
+      "propertyName": "readonly",
+      "publicName": "readonly",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly readonly: import(\"@angular/core\").InputSignal<boolean>;"
+    },
+    {
+      "id": "./file-manager#NeuFileManagerComponent.input:rootLabel",
+      "entrypoint": "./file-manager",
+      "declaration": "NeuFileManagerComponent",
+      "selector": "neu-file-manager",
+      "propertyName": "rootLabel",
+      "publicName": "rootLabel",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly rootLabel: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
+      "id": "./file-manager#NeuFileManagerComponent.model:folderId",
+      "entrypoint": "./file-manager",
+      "declaration": "NeuFileManagerComponent",
+      "selector": "neu-file-manager",
+      "propertyName": "folderId",
+      "publicName": "folderId",
+      "changePublicName": "folderIdChange",
+      "kind": "model",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly folderId: import(\"@angular/core\").ModelSignal<string | null>;"
+    },
+    {
+      "id": "./file-manager#NeuFileManagerComponent.output:request",
+      "entrypoint": "./file-manager",
+      "declaration": "NeuFileManagerComponent",
+      "selector": "neu-file-manager",
+      "propertyName": "request",
+      "publicName": "request",
+      "kind": "output",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly request: import(\"@angular/core\").OutputEmitterRef<NeuFileRequest>;"
     },
     {
       "id": "./filter-bar#NeuFilterBarComponent.input:ariaLabel",
@@ -63472,6 +64162,66 @@
       "signature": "value: import(\"@angular/core\").InputSignal<number>;"
     },
     {
+      "id": "./qr-code#NeuQrCodeComponent.input:correction",
+      "entrypoint": "./qr-code",
+      "declaration": "NeuQrCodeComponent",
+      "selector": "neu-qr-code",
+      "propertyName": "correction",
+      "publicName": "correction",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly correction: import(\"@angular/core\").InputSignal<\"L\" | \"M\" | \"Q\" | \"H\">;"
+    },
+    {
+      "id": "./qr-code#NeuQrCodeComponent.input:errorLabel",
+      "entrypoint": "./qr-code",
+      "declaration": "NeuQrCodeComponent",
+      "selector": "neu-qr-code",
+      "propertyName": "errorLabel",
+      "publicName": "errorLabel",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly errorLabel: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
+      "id": "./qr-code#NeuQrCodeComponent.input:label",
+      "entrypoint": "./qr-code",
+      "declaration": "NeuQrCodeComponent",
+      "selector": "neu-qr-code",
+      "propertyName": "label",
+      "publicName": "label",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly label: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
+      "id": "./qr-code#NeuQrCodeComponent.input:size",
+      "entrypoint": "./qr-code",
+      "declaration": "NeuQrCodeComponent",
+      "selector": "neu-qr-code",
+      "propertyName": "size",
+      "publicName": "size",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly size: import(\"@angular/core\").InputSignal<number>;"
+    },
+    {
+      "id": "./qr-code#NeuQrCodeComponent.input:value",
+      "entrypoint": "./qr-code",
+      "declaration": "NeuQrCodeComponent",
+      "selector": "neu-qr-code",
+      "propertyName": "value",
+      "publicName": "value",
+      "kind": "input",
+      "required": true,
+      "status": "SUPPORTED",
+      "signature": "readonly value: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
       "id": "./radio#NeuRadioComponent.input:disabled",
       "entrypoint": "./radio",
       "declaration": "NeuRadioComponent",
@@ -65576,6 +66326,91 @@
       "signature": "readonly opened: import(\"@angular/core\").OutputEmitterRef<void>;"
     },
     {
+      "id": "./signature-pad#NeuSignaturePadComponent.input:clearLabel",
+      "entrypoint": "./signature-pad",
+      "declaration": "NeuSignaturePadComponent",
+      "selector": "neu-signature-pad",
+      "propertyName": "clearLabel",
+      "publicName": "clearLabel",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly clearLabel: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
+      "id": "./signature-pad#NeuSignaturePadComponent.input:disabled",
+      "entrypoint": "./signature-pad",
+      "declaration": "NeuSignaturePadComponent",
+      "selector": "neu-signature-pad",
+      "propertyName": "disabled",
+      "publicName": "disabled",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly disabled: import(\"@angular/core\").InputSignal<boolean>;"
+    },
+    {
+      "id": "./signature-pad#NeuSignaturePadComponent.input:label",
+      "entrypoint": "./signature-pad",
+      "declaration": "NeuSignaturePadComponent",
+      "selector": "neu-signature-pad",
+      "propertyName": "label",
+      "publicName": "label",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly label: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
+      "id": "./signature-pad#NeuSignaturePadComponent.input:readonly",
+      "entrypoint": "./signature-pad",
+      "declaration": "NeuSignaturePadComponent",
+      "selector": "neu-signature-pad",
+      "propertyName": "readonly",
+      "publicName": "readonly",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly readonly: import(\"@angular/core\").InputSignal<boolean>;"
+    },
+    {
+      "id": "./signature-pad#NeuSignaturePadComponent.input:undoLabel",
+      "entrypoint": "./signature-pad",
+      "declaration": "NeuSignaturePadComponent",
+      "selector": "neu-signature-pad",
+      "propertyName": "undoLabel",
+      "publicName": "undoLabel",
+      "kind": "input",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly undoLabel: import(\"@angular/core\").InputSignal<string>;"
+    },
+    {
+      "id": "./signature-pad#NeuSignaturePadComponent.model:value",
+      "entrypoint": "./signature-pad",
+      "declaration": "NeuSignaturePadComponent",
+      "selector": "neu-signature-pad",
+      "propertyName": "value",
+      "publicName": "value",
+      "changePublicName": "valueChange",
+      "kind": "model",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly value: import(\"@angular/core\").ModelSignal<NeuSignature>;"
+    },
+    {
+      "id": "./signature-pad#NeuSignaturePadComponent.output:touch",
+      "entrypoint": "./signature-pad",
+      "declaration": "NeuSignaturePadComponent",
+      "selector": "neu-signature-pad",
+      "propertyName": "touch",
+      "publicName": "touch",
+      "kind": "output",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly touch: import(\"@angular/core\").OutputEmitterRef<void>;"
+    },
+    {
       "id": "./skeleton#NeuSkeletonComponent.input:borderRadius",
       "entrypoint": "./skeleton",
       "declaration": "NeuSkeletonComponent",
@@ -67160,6 +67995,18 @@
       "required": false,
       "status": "SUPPORTED",
       "signature": "readonly layoutChange: OutputEmitterRef<NeuTableLayoutChange>;"
+    },
+    {
+      "id": "./table#NeuTableComponent.output:pasteResult",
+      "entrypoint": "./table",
+      "declaration": "NeuTableComponent",
+      "selector": "neu-table",
+      "propertyName": "pasteResult",
+      "publicName": "pasteResult",
+      "kind": "output",
+      "required": false,
+      "status": "SUPPORTED",
+      "signature": "readonly pasteResult: OutputEmitterRef<NeuTablePasteResult<T, K, F>>;"
     },
     {
       "id": "./table#NeuTableComponent.output:queryChange",
@@ -70516,33 +71363,33 @@
     "--neu-z-toast"
   ],
   "summary": {
-    "entrypoints": 108,
-    "exportedDeclarations": 922,
+    "entrypoints": 112,
+    "exportedDeclarations": 933,
     "declarationKinds": {
       "class": 23,
-      "component": 106,
+      "component": 110,
       "directive": 122,
-      "function": 59,
-      "interface": 296,
+      "function": 60,
+      "interface": 299,
       "reexport": 48,
       "service": 12,
       "token": 5,
-      "type": 204,
+      "type": 207,
       "variable": 47
     },
-    "publicSymbols": 5616,
+    "publicSymbols": 5674,
     "statuses": {
-      "SUPPORTED": 3558,
+      "SUPPORTED": 3607,
       "COMPATIBILITY": 0,
       "DEPRECATED": 0,
-      "INTERNAL/UNSUPPORTED": 2013,
+      "INTERNAL/UNSUPPORTED": 2022,
       "REVIEW": 45
     },
     "bindings": {
-      "input": 1294,
-      "output": 246,
-      "model": 27,
-      "total": 1567
+      "input": 1311,
+      "output": 250,
+      "model": 29,
+      "total": 1590
     },
     "designTokens": 251
   }

@@ -56,6 +56,7 @@ import {
   projectNeuTableVirtualWindow,
   type NeuTableViewportGeometry,
 } from '../internal/virtualization/neu-table-virtualization';
+import { prepareTablePaste } from '../internal/editing/neu-table-paste';
 import {
   buildNeuTableEditCommit,
   createNeuTableEditSession,
@@ -96,6 +97,7 @@ import type {
   NeuTableEditCancel,
   NeuTableEditChange,
   NeuTableEditCommit,
+  NeuTablePasteResult,
   NeuTableEditingOptions,
   NeuTableEditState,
   NeuTableExpandedKeysChange,
@@ -287,6 +289,7 @@ export class NeuTableComponent<T extends object, K extends NeuTableKey, F extend
   readonly rangeChange: OutputEmitterRef<NeuTableRangeChange> = output();
   readonly rowAction: OutputEmitterRef<NeuTableRowAction<T, K>> = output();
   readonly editCommit: OutputEmitterRef<NeuTableEditCommit<T, K, F>> = output();
+  readonly pasteResult: OutputEmitterRef<NeuTablePasteResult<T, K, F>> = output();
   readonly editCancel: OutputEmitterRef<NeuTableEditCancel<T, K>> = output();
   readonly rowReorder: OutputEmitterRef<NeuTableRowMove<K>> = output();
   readonly exportRequest: OutputEmitterRef<NeuTableExportRequest<F>> = output();
@@ -594,6 +597,31 @@ export class NeuTableComponent<T extends object, K extends NeuTableKey, F extend
     });
   });
   protected readonly activeEditSession = signal<NeuTableEditSession<T, K, F> | null>(null);
+  #pasteGeneration = 0;
+  protected readonly pasteCells = async (key: K, columnId: string, event: ClipboardEvent): Promise<void> => {
+    const options = this.editingOptions();
+    if (options.mode === 'none' || !options.paste || event.defaultPrevented ||
+      event.target !== event.currentTarget || this.activeEditSession()) return;
+    const text = event.clipboardData?.getData('text/plain');
+    if (!text) return;
+    event.preventDefault();
+    const rows = this.renderRows();
+    const columns = this.visibleColumns();
+    const generation = ++this.#pasteGeneration;
+    if (this.grouping()?.by.length) {
+      this.pasteResult.emit({ok: false, reason: 'range'});
+      return;
+    }
+    const result = await prepareTablePaste(rows, columns, key, columnId, text, options.validate);
+    if (this.#destroyRef.destroyed || generation !== this.#pasteGeneration) return;
+    if (rows !== this.renderRows() || columns !== this.visibleColumns() ||
+      options !== this.editingOptions() || this.activeEditSession() || this.grouping()?.by.length) {
+      this.pasteResult.emit({ok: false, reason: 'stale'});
+    } else {
+      this.pasteResult.emit(result);
+    }
+  };
+
   protected readonly proposeEdit = (
     next: NeuTableEditState<K>,
     source: NeuTableEditChange<K>['source'],
