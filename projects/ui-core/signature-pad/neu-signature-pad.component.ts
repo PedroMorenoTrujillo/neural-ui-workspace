@@ -2,11 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
   model,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import type { FormValueControl } from '@angular/forms/signals';
@@ -28,6 +30,8 @@ export type NeuSignature = readonly (readonly NeuSignaturePoint[])[];
     <div role="group" [attr.aria-label]="label()">
       <strong>{{ label() }}</strong>
       <svg
+        #surface
+        tabindex="-1"
         viewBox="0 0 600 200"
         role="img"
         [attr.aria-label]="label()"
@@ -100,6 +104,10 @@ export type NeuSignature = readonly (readonly NeuSignaturePoint[])[];
       touch-action: none;
       user-select: none;
     }
+    svg:focus-visible {
+      outline: 2px solid var(--neu-primary);
+      outline-offset: 2px;
+    }
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -133,6 +141,7 @@ export class NeuSignaturePadComponent implements FormValueControl<NeuSignature> 
   readonly undoLabel = input(this.es ? 'Deshacer' : 'Undo');
   readonly clearLabel = input(this.es ? 'Borrar' : 'Clear');
   private active: number | null = null;
+  private readonly surface = viewChild<ElementRef<SVGSVGElement>>('surface');
   private readonly draft = signal<readonly NeuSignaturePoint[]>([]);
   protected readonly paths = computed(() => this.value().map(pathFor));
   protected readonly draftPath = computed(() => pathFor(this.draft()));
@@ -171,6 +180,15 @@ export class NeuSignaturePadComponent implements FormValueControl<NeuSignature> 
 
   protected cancel(event: PointerEvent): void {
     if (this.active !== event.pointerId) return;
+    this.reset();
+  }
+
+  focus(options?: FocusOptions): void {
+    if (!this.disabled()) this.surface()?.nativeElement.focus(options);
+  }
+
+  /** Signal Forms owns the committed value. Discard only the unfinished stroke. */
+  reset(): void {
     this.active = null;
     this.draft.set([]);
   }

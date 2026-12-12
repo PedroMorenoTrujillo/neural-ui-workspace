@@ -35862,6 +35862,22 @@
           "signature": "clear(): void;"
         },
         {
+          "id": "./signature-pad#NeuSignaturePadComponent.method:focus",
+          "name": "focus",
+          "kind": "method",
+          "static": false,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "focus(options?: FocusOptions): void;"
+        },
+        {
+          "id": "./signature-pad#NeuSignaturePadComponent.method:reset",
+          "name": "reset",
+          "kind": "method",
+          "static": false,
+          "status": "INTERNAL/UNSUPPORTED",
+          "signature": "reset(): void;"
+        },
+        {
           "id": "./signature-pad#NeuSignaturePadComponent.method:toPng",
           "name": "toPng",
           "kind": "method",
@@ -71377,12 +71393,12 @@
       "type": 207,
       "variable": 47
     },
-    "publicSymbols": 5674,
+    "publicSymbols": 5676,
     "statuses": {
       "SUPPORTED": 3607,
       "COMPATIBILITY": 0,
       "DEPRECATED": 0,
-      "INTERNAL/UNSUPPORTED": 2022,
+      "INTERNAL/UNSUPPORTED": 2024,
       "REVIEW": 45
     },
     "bindings": {

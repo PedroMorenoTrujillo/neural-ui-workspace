@@ -56,7 +56,6 @@ import {
   projectNeuTableVirtualWindow,
   type NeuTableViewportGeometry,
 } from '../internal/virtualization/neu-table-virtualization';
-import { prepareTablePaste } from '../internal/editing/neu-table-paste';
 import {
   buildNeuTableEditCommit,
   createNeuTableEditSession,
@@ -612,7 +611,17 @@ export class NeuTableComponent<T extends object, K extends NeuTableKey, F extend
       this.pasteResult.emit({ok: false, reason: 'range'});
       return;
     }
-    const result = await prepareTablePaste(rows, columns, key, columnId, text, options.validate);
+    let result: NeuTablePasteResult<T, K, F>;
+    try {
+      const { prepareTablePaste } = await import('../internal/editing/neu-table-paste');
+      if (this.#destroyRef.destroyed || generation !== this.#pasteGeneration) return;
+      result = await prepareTablePaste(rows, columns, key, columnId, text, options.validate);
+    } catch (cause) {
+      if (!this.#destroyRef.destroyed && generation === this.#pasteGeneration) {
+        this.featureError.emit({ feature: 'editing', cause, recoverable: true });
+      }
+      return;
+    }
     if (this.#destroyRef.destroyed || generation !== this.#pasteGeneration) return;
     if (rows !== this.renderRows() || columns !== this.visibleColumns() ||
       options !== this.editingOptions() || this.activeEditSession() || this.grouping()?.by.length) {

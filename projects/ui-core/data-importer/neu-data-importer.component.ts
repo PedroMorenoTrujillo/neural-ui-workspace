@@ -127,7 +127,10 @@ type RecordRow = Readonly<Record<string, string>>;
       }
     }
     [role='alert'] {
-      color: var(--neu-danger, currentColor);
+      color: var(--neu-error-text);
+      background: var(--neu-error-bg);
+      padding: var(--neu-space-3);
+      border-radius: var(--neu-radius-md);
       overflow-wrap: anywhere;
     }
   `,

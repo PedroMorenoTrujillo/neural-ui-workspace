@@ -15,12 +15,12 @@ import {
 } from './n2-table-contract-manifest.mjs';
 import { validateLegacyLedger, validateTargetContracts } from './lib/n2-table-contracts.mjs';
 
-test('freezes the exact 82-symbol target and 24/14/4 member surface', () => {
-  assert.equal(targetTypes.length, 70);
+test('freezes the Table contract including the atomic paste result', () => {
+  assert.equal(targetTypes.length, 71);
   assert.equal(targetFilterRules.length, 17);
   assert.equal(targetDirectives.length, 15);
   assert.equal(targetInputs.length, 25);
-  assert.equal(targetOutputs.length, 14);
+  assert.equal(targetOutputs.length, 15);
   assert.equal(targetMethods.length, 4);
   assert.deepEqual(validateTargetContracts(), []);
 });
@@ -33,9 +33,10 @@ test('classifies every output once and keeps the six controlled owners unique', 
         targetOutputs.filter((output) => output.category === category).length,
       ]),
     ),
-    { PROPOSAL: 6, 'DOMAIN EVENT': 7, LIFECYCLE: 1 },
+    { PROPOSAL: 6, 'DOMAIN EVENT': 8, LIFECYCLE: 1 },
   );
-  assert.equal(new Set(targetOutputs.map((output) => output.name)).size, 14);
+  assert.equal(new Set(targetOutputs.map((output) => output.name)).size, 15);
+  assert.equal(targetOutputs.find(item => item.name === 'pasteResult')?.type, 'OutputEmitterRef<NeuTablePasteResult<T, K, F>>');
   assert.equal(controlledSlices.length, 6);
   assert.equal(targetOutputs.filter((output) => output.name === 'dataRequest').length, 1);
 });

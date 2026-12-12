@@ -231,6 +231,7 @@ describe('NeuTable H editing, expansion and grouping integration', () => {
     expect(paste(cell(), '')).toBe(false);
     expect(paste(cell())).toBe(true);
     await render(fixture);
+    await expect.poll(() => batches.length).toBe(1);
     expect(batches).toMatchObject([{ ok: true, commits: [{ key: 1, changes: [{value:'Kim'}, {value:'QA'}] }] }]);
     expect(host.rows()[0].name).toBe('Ada');
     let finish!: () => void;
@@ -242,7 +243,7 @@ describe('NeuTable H editing, expansion and grouping integration', () => {
     await render(fixture);
     finish();
     await render(fixture);
-    expect(batches[1]).toEqual({ ok: false, reason: 'stale' });
+    await expect.poll(() => batches[1]).toEqual({ ok: false, reason: 'stale' });
   });
 
   it('opens row editing with one explicit action and never restarts an active draft', async () => {
