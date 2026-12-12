@@ -1,3 +1,4 @@
+import { NEURAL_LOCALE } from '@neural-ui/core/foundation';
 import { TestBed } from '@angular/core/testing';
 import { NeuSavedViewsComponent } from './neu-saved-views.component';
 it('stores named snapshots, rejects duplicates, applies and removes views', () => {
@@ -23,3 +24,25 @@ it('stores named snapshots, rejects duplicates, applies and removes views', () =
   c['remove'](0);
   expect(c.views()).toHaveLength(0);
 });
+
+for (const locale of ['es', 'en']) {
+  it('announces duplicate view names and hides sharing until enabled in ' + locale, () => {
+    TestBed.overrideProvider(NEURAL_LOCALE, { useValue: locale });
+    const f = TestBed.createComponent(NeuSavedViewsComponent);
+    f.componentRef.setInput('value', 1);
+    f.detectChanges();
+    const c = f.componentInstance;
+    c['name'].set('Pendientes');
+    c['save']();
+    c['name'].set(' pendientes ');
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain(
+      locale === 'es' ? 'Ese nombre ya existe' : 'This name is in use',
+    );
+    expect(f.nativeElement.querySelectorAll('button')).toHaveLength(3);
+    f.componentRef.setInput('shareable', true);
+    f.detectChanges();
+    expect(f.nativeElement.querySelectorAll('button')).toHaveLength(4);
+    expect(c.views()).toHaveLength(1);
+  });
+}

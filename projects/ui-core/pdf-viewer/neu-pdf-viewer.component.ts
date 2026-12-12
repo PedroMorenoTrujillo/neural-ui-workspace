@@ -375,7 +375,9 @@ export class NeuPdfViewerComponent {
   private readonly injector = inject(Injector);
   protected readonly searchOpen = signal(false);
   private readonly field = viewChild<NeuInputComponent>('field');
-  private readonly toggle = viewChild<ElementRef<HTMLButtonElement>>('toggle');
+  private readonly toggle = viewChild('toggle', {
+    read: ElementRef,
+  });
   protected toggleSearch(): void {
     this.searchOpen.update((open) => !open);
     if (!this.searchOpen()) {

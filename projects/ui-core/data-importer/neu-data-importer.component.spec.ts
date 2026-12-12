@@ -1,3 +1,4 @@
+import { NEURAL_LOCALE } from '@neural-ui/core/foundation';
 import { TestBed } from '@angular/core/testing';
 import { NeuDataImporterComponent } from './neu-data-importer.component';
 
@@ -96,3 +97,49 @@ describe('Data importer', () => {
     expect(c['loading']()).toBe(false);
   });
 });
+
+for (const locale of ['es', 'en']) {
+  it('guides mapping and correction in ' + locale, async () => {
+    TestBed.overrideProvider(NEURAL_LOCALE, { useValue: locale });
+    const es = locale === 'es';
+    const f = TestBed.createComponent(NeuDataImporterComponent);
+    f.componentRef.setInput('columns', [
+      { key: 'name', label: 'Name', required: true },
+      { key: 'code', label: 'Code' },
+    ]);
+    f.componentRef.setInput('editable', true);
+    f.detectChanges();
+    const c = f.componentInstance;
+    const source = { name: 'rows.tsv', size: 30, text: async () => 'name\tcode\n\t123' } as File;
+    const pending = c['load']([source]);
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain(es ? 'Leyendo' : 'Reading');
+    await pending;
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain(es ? 'Aplicar corrección' : 'Apply correction');
+    c['map'](0, null);
+    expect(c['result']().issue).toContain(es ? 'obligatorias' : 'required');
+    c['map'](0, 1);
+    expect(c['result']().issue).toContain(es ? 'distinta' : 'only once');
+    c['map'](0, 0);
+    c['map'](1, null);
+    c['correct']();
+    expect(c['result']().invalidCell).toBeTruthy();
+    c['correction'].set('Madrid');
+    f.componentRef.setInput('disabled', true);
+    c['correct']();
+    expect(c['result']().invalidCell).toBeTruthy();
+    f.componentRef.setInput('disabled', false);
+    c['correct']();
+    f.detectChanges();
+    expect(c['result']().rows).toEqual([{ name: 'Madrid', code: '' }]);
+    expect(f.nativeElement.textContent).not.toContain(
+      es ? 'Aplicar corrección' : 'Apply correction',
+    );
+    await c['load']([{ name: 'a.csv', size: 3 * 1024 * 1024 } as File]);
+    f.detectChanges();
+    expect(f.nativeElement.textContent).toContain('2 MB');
+    await c['load']([{ name: 'bad.csv', size: 3, text: async () => ';\n1;2' } as File]);
+    expect(c['error']()).toContain(es ? 'cabecera' : 'header');
+  });
+}
