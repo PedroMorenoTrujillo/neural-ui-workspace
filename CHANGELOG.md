@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+## [2.5.0] - 2026-12-12
+
 ### Added
 
 - PDF Viewer displays a local PDF with page search, zoom, download and printing. Configure a same-origin PDF.js worker.
