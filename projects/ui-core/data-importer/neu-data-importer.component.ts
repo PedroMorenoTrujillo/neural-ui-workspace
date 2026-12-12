@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { NEURAL_LOCALE } from '@neural-ui/core/foundation';
+import { NeuInputComponent } from '@neural-ui/core/input';
 import { NeuUploaderComponent } from '@neural-ui/core/uploader';
 import { NeuSelectComponent } from '@neural-ui/core/select';
 import { NeuButtonComponent } from '@neural-ui/core/button';
@@ -26,7 +27,13 @@ type RecordRow = Readonly<Record<string, string>>;
 
 @Component({
   selector: 'neu-data-importer',
-  imports: [NeuUploaderComponent, NeuSelectComponent, NeuButtonComponent, NeuTableComponent],
+  imports: [
+    NeuInputComponent,
+    NeuUploaderComponent,
+    NeuSelectComponent,
+    NeuButtonComponent,
+    NeuTableComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <neu-uploader
@@ -73,6 +80,26 @@ type RecordRow = Readonly<Record<string, string>>;
         <span role="status">{{ es ? 'Filas' : 'Rows' }} · {{ preview.rows.length }}</span>
         @if (preview.issue) {
           <span role="alert">{{ preview.issue }}</span>
+          @if (editable() && preview.invalidCell; as cell) {
+            <div class="mapping">
+              <neu-input
+                [floatingLabel]="false"
+                [label]="(es ? 'Corregir ' : 'Correct ') + cell.label + ' · ' + (cell.row + 1)"
+                [disabled]="disabled()"
+                [(value)]="correction"
+                (keydown.enter)="correct()"
+              />
+              <button
+                type="button"
+                neu-button
+                variant="outline"
+                [disabled]="disabled() || correction() === cell.value"
+                (click)="correct()"
+              >
+                {{ es ? 'Aplicar corrección' : 'Apply correction' }}
+              </button>
+            </div>
+          }
         }
         @if (preview.rows.length) {
           <span>{{
@@ -141,6 +168,7 @@ export class NeuDataImporterComponent {
   readonly label = input(this.es ? 'Importar datos' : 'Import data');
   readonly confirmLabel = input(this.es ? 'Importar' : 'Import');
   readonly disabled = input(false);
+  readonly editable = input(false);
   readonly imported = output<readonly RecordRow[]>();
   protected readonly files = signal<readonly File[]>([]);
   protected readonly sheet = signal<readonly (readonly string[])[]>([]);
@@ -168,7 +196,14 @@ export class NeuDataImporterComponent {
     })),
   );
 
+  private readonly edits = linkedSignal(() => {
+    this.sheet();
+    return new Map<number, string>();
+  });
+
   protected readonly result = computed(() => {
+    const edits = this.edits();
+    let invalidCell: { row: number; column: number; label: string; value: string } | null = null;
     const columns = this.columns();
     const mapping = this.mapping();
     const rows: RecordRow[] = [];
@@ -186,8 +221,9 @@ export class NeuDataImporterComponent {
       for (const [index, raw] of this.sheet().entries()) {
         if (!index) continue;
         const row: Record<string, string> = Object.create(null);
-        columns.forEach((column, i) => {
-          const value = raw[mapping[i]] ?? '';
+        for (const [i, column] of columns.entries()) {
+          const value =
+            mapping[i] < 0 ? '' : (edits.get(index * 100 + mapping[i]) ?? raw[mapping[i]] ?? '');
           row[column.key] = value;
           if (!issue && mapping[i] >= 0) {
             const message =
@@ -197,18 +233,28 @@ export class NeuDataImporterComponent {
                   : 'Required'
                 : column.validate?.(value);
             if (message) {
+              invalidCell = { row: index, column: mapping[i], label: column.label, value };
               if (index > 5) start = index - 1;
               issue =
                 (this.es ? 'Fila ' : 'Row ') + (index + 1) + ' · ' + column.label + ' · ' + message;
             }
           }
-        });
+        }
         rows.push(row);
       }
     }
     const sample = rows.slice(start, start + 5).map((data, index) => ({ id: start + index, data }));
-    return { rows, issue, start, sample };
+    return { rows, issue, start, sample, invalidCell };
   });
+
+  protected readonly correction = linkedSignal(() => this.result().invalidCell?.value ?? '');
+  protected correct(): void {
+    const cell = this.result().invalidCell;
+    if (!this.editable() || this.disabled() || !cell || this.correction() === cell.value) return;
+    this.edits.update((previous) =>
+      new Map(previous).set(cell.row * 100 + cell.column, this.correction()),
+    );
+  }
 
   protected map(index: number, value: number | null): void {
     this.mapping.update((current) => current.map((v, i) => (i === index ? (value ?? -1) : v)));

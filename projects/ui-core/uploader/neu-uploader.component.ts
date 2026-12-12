@@ -1,6 +1,8 @@
 import {
   Component,
   ElementRef,
+  DestroyRef,
+  effect,
   TemplateRef,
   ViewEncapsulation,
   computed,
@@ -12,11 +14,16 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { ChunkTransfer } from './chunk-transfer';
+import type { NeuChunkTransport } from './neu-uploader.types';
 import { NgTemplateOutlet } from '@angular/common';
 import type { FormValueControl, ValidationError } from '@angular/forms/signals';
 import { NeuButtonComponent } from '@neural-ui/core/button';
 import { NEURAL_LOCALE } from '@neural-ui/core/foundation';
-import { InternalNeuIconOutletComponent, neuSemanticIconText } from '@neural-ui/core/icon-outlet-internal';
+import {
+  InternalNeuIconOutletComponent,
+  neuSemanticIconText,
+} from '@neural-ui/core/icon-outlet-internal';
 import { neuIconUpload as iconUpload } from '@neural-ui/core/internal';
 import { NeuProgressBarComponent } from '@neural-ui/core/progress-bar';
 import { NeuIdGenerator } from '@neural-ui/core/internal';
@@ -35,13 +42,30 @@ export type {
 } from './neu-uploader.types';
 
 const FILE_STATUS_LABELS: Record<'en' | 'es', Record<NeuUploaderFileStatus, string>> = {
-  en: { idle: 'Selected', uploading: 'Uploading', success: 'Uploaded', error: 'Error' },
-  es: { idle: 'Seleccionado', uploading: 'Subiendo', success: 'Subido', error: 'Error' },
+  en: {
+    idle: 'Selected',
+    paused: 'Paused',
+    uploading: 'Uploading',
+    success: 'Uploaded',
+    error: 'Error',
+  },
+  es: {
+    idle: 'Seleccionado',
+    paused: 'En pausa',
+    uploading: 'Subiendo',
+    success: 'Subido',
+    error: 'Error',
+  },
 };
 
 @Component({
   selector: 'neu-uploader',
-  imports: [NgTemplateOutlet, NeuButtonComponent, NeuProgressBarComponent, InternalNeuIconOutletComponent],
+  imports: [
+    NgTemplateOutlet,
+    NeuButtonComponent,
+    NeuProgressBarComponent,
+    InternalNeuIconOutletComponent,
+  ],
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'neu-uploader-host',
@@ -109,40 +133,44 @@ const FILE_STATUS_LABELS: Record<'en' | 'es', Record<NeuUploaderFileStatus, stri
           </div>
 
           <div class="neu-uploader__copy">
-            <p class="neu-uploader__headline">{{ headlineText() }}</p>
+            @if (headlineText() && headlineText() !== chooseLabel()) {
+              <p class="neu-uploader__headline">{{ headlineText() }}</p>
+            }
             <p class="neu-uploader__description">{{ descriptionText() }}</p>
           </div>
-
         </div>
-          <div class="neu-uploader__actions">
+        <div class="neu-uploader__actions">
+          <button
+            neu-button
+            type="button"
+            tone="brand"
+            variant="solid"
+            size="sm"
+            [disabled]="isInteractionBlocked()"
+            (click)="openFilePicker(); $event.stopPropagation()"
+          >
+            {{ chooseLabel() }}
+          </button>
+          @if (fileItems().length > 0) {
             <button
               neu-button
               type="button"
-              tone="brand" variant="solid"
+              tone="brand"
+              variant="outline"
               size="sm"
               [disabled]="isInteractionBlocked()"
-              (click)="openFilePicker(); $event.stopPropagation()"
+              (click)="clearFiles($event)"
             >
-              {{ chooseLabel() }}
+              {{ clearLabel() }}
             </button>
-            @if (fileItems().length > 0) {
-              <button
-                neu-button
-                type="button"
-                tone="brand" variant="outline"
-                size="sm"
-                [disabled]="isInteractionBlocked()"
-                (click)="clearFiles($event)"
-              >
-                {{ clearLabel() }}
-              </button>
-            }
-          </div>
+          }
+        </div>
       } @else {
         <button
           neu-button
           type="button"
-          tone="brand" variant="solid"
+          tone="brand"
+          variant="solid"
           size="sm"
           class="neu-uploader__picker-trigger"
           [disabled]="isInteractionBlocked()"
@@ -150,7 +178,12 @@ const FILE_STATUS_LABELS: Record<'en' | 'es', Record<NeuUploaderFileStatus, stri
           [attr.aria-describedby]="describedBy()"
           (click)="openFilePicker()"
         >
-          <neu-icon-outlet [icon]="iconUpload" [fallbackText]="iconFallbackText(iconUpload)" size="1em" aria-hidden="true" />
+          <neu-icon-outlet
+            [icon]="iconUpload"
+            [fallbackText]="iconFallbackText(iconUpload)"
+            size="1em"
+            aria-hidden="true"
+          />
           @if (showPickerText() && chooseLabel()) {
             {{ chooseLabel() }}
           }
@@ -202,6 +235,21 @@ const FILE_STATUS_LABELS: Record<'en' | 'es', Record<NeuUploaderFileStatus, stri
                   />
                 }
               </div>
+              @if (uploadChunk() && (item.status === 'uploading' || item.status === 'paused')) {
+                <button
+                  type="button"
+                  neu-button
+                  size="sm"
+                  variant="outline"
+                  [disabled]="isInteractionBlocked()"
+                  [ariaLabel]="
+                    (item.status === 'paused' ? resumeLabel() : pauseLabel()) + ' ' + item.name
+                  "
+                  (click)="toggleTransfer(item, $event)"
+                >
+                  {{ item.status === 'paused' ? resumeLabel() : pauseLabel() }}
+                </button>
+              }
               @if (item.status === 'error') {
                 <button
                   class="neu-uploader__retry"
@@ -296,14 +344,45 @@ export class NeuUploaderComponent implements FormValueControl<readonly File[]> {
   fileStates = input<
     Record<string, { status?: NeuUploaderFileStatus; progress?: number | null; error?: string }>
   >({});
-  previewTemplate = input<TemplateRef<{ $implicit: NeuUploaderFileItem; item: NeuUploaderFileItem }> | null>(
-    null,
-  );
+  previewTemplate = input<TemplateRef<{
+    $implicit: NeuUploaderFileItem;
+    item: NeuUploaderFileItem;
+  }> | null>(null);
   retryLabel = input<string>('Retry');
   retryAriaLabel = input<string>('Retry upload for');
 
   readonly filesSelected = output<readonly File[]>();
   readonly fileRemoved = output<File>();
+  readonly uploadChunk = input<NeuChunkTransport>();
+  readonly chunkSize = input(1024 * 1024);
+  readonly pauseLabel = input(
+    inject(NEURAL_LOCALE).toLowerCase().startsWith('es') ? 'Pausar' : 'Pause',
+  );
+  readonly resumeLabel = input(
+    inject(NEURAL_LOCALE).toLowerCase().startsWith('es') ? 'Reanudar' : 'Resume',
+  );
+  readonly uploaded = output<File>();
+  private readonly transfers = new Map<File, ChunkTransfer>();
+
+  constructor() {
+    effect(() => this.reconcileTransfers(this.value() ?? []));
+    inject(DestroyRef).onDestroy(() => this.reconcileTransfers([]));
+  }
+  private reconcileTransfers(files: readonly File[]): void {
+    for (const [file, transfer] of this.transfers) {
+      if (!files.includes(file)) {
+        transfer.pause();
+        this.transfers.delete(file);
+      }
+    }
+  }
+  protected toggleTransfer(item: NeuUploaderFileItem, event: Event): void {
+    event.stopPropagation();
+    if (this.isInteractionBlocked()) return;
+    const transfer = this.transfers.get(item.file);
+    if (item.status === 'paused') void transfer?.resume();
+    else transfer?.pause();
+  }
   readonly fileRetry = output<NeuUploaderFileItem>();
   readonly filesRejected = output<NeuUploaderError[]>();
   readonly cleared = output<void>();
@@ -311,7 +390,8 @@ export class NeuUploaderComponent implements FormValueControl<readonly File[]> {
 
   readonly inputId = input<string>(inject(NeuIdGenerator).getId('neu-uploader-'));
 
-  protected readonly fileStatusLabels = FILE_STATUS_LABELS[/^es(?:-|$)/i.test(inject(NEURAL_LOCALE)) ? 'es' : 'en'];
+  protected readonly fileStatusLabels =
+    FILE_STATUS_LABELS[/^es(?:-|$)/i.test(inject(NEURAL_LOCALE)) ? 'es' : 'en'];
   protected readonly isDragOver = signal(false);
   protected readonly internalErrors = linkedSignal<readonly File[], readonly NeuUploaderError[]>({
     source: () => this.value(),
@@ -454,6 +534,7 @@ export class NeuUploaderComponent implements FormValueControl<readonly File[]> {
 
     const next = this.value().filter((file) => file !== match.file);
     this.internalErrors.set([]);
+    this.reconcileTransfers(next);
     this.value.set(next);
     this.removeInternalState(id);
     this.fileRemoved.emit(match.file);
@@ -466,6 +547,7 @@ export class NeuUploaderComponent implements FormValueControl<readonly File[]> {
     const item = this.fileItems().find((current) => current.id === id);
     if (!item) return;
     this.setFileState(id, { status: 'uploading', error: undefined });
+    void this.transfers.get(item.file)?.resume();
     this.fileRetry.emit(item);
     this.markTouched();
   }
@@ -483,6 +565,7 @@ export class NeuUploaderComponent implements FormValueControl<readonly File[]> {
   clearFiles(event?: Event): void {
     event?.stopPropagation();
     if (this.isInteractionBlocked() || this.value().length === 0) return;
+    this.reconcileTransfers([]);
     this.value.set([]);
     this.internalErrors.set([]);
     this.internalFileStates.set({});
@@ -570,7 +653,20 @@ export class NeuUploaderComponent implements FormValueControl<readonly File[]> {
 
     this.internalErrors.set(errors);
     if (accepted.length > 0) {
+      this.reconcileTransfers(nextFiles);
       this.value.set([...nextFiles]);
+      const upload = this.uploadChunk();
+      if (upload) {
+        const size =
+          Number.isSafeInteger(this.chunkSize()) && this.chunkSize() > 0
+            ? this.chunkSize()
+            : 1024 * 1024;
+        for (const file of accepted) {
+          const transfer = new ChunkTransfer(file, size, upload, () => this.uploaded.emit(file));
+          this.transfers.set(file, transfer);
+          void transfer.resume();
+        }
+      }
       this.filesSelected.emit(accepted);
       this.markTouched();
     }
@@ -597,6 +693,7 @@ export class NeuUploaderComponent implements FormValueControl<readonly File[]> {
       ...item,
       ...(this.internalFileStates()[item.id] ?? {}),
       ...(this.fileStates()[item.id] ?? {}),
+      ...this.transfers.get(item.file)?.state(),
     };
   }
 

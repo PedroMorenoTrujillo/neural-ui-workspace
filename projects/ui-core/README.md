@@ -42,8 +42,8 @@ Neural UI implements its own components, state contracts and design tokens. Its 
 ## Quality Snapshot
 
 <!-- neural-ui-metrics:start -->
-- **Version:** 2.4.0
-- **Automated tests:** 3549
+- **Version:** 2.5.0
+- **Automated tests:** 3572
 - **Minimum tested coverage:** 95.01% for statements, branches, functions and lines
 <!-- neural-ui-metrics:end -->
 
@@ -62,7 +62,7 @@ The exact-count coverage gate is enforced by `npm run test:coverage` and the rel
 ## Installation
 
 ```bash
-npm install @neural-ui/core@2.4.0 @angular/cdk@22
+npm install @neural-ui/core@2.5.0 @angular/cdk@22
 ```
 
 ---
@@ -76,7 +76,7 @@ External icon packages are optional, not peer dependencies of Core.
 Automated, additive setup / Configuración automática y aditiva:
 
 ```bash
-ng add @neural-ui/core@2.4.0
+ng add @neural-ui/core@2.5.0
 ng generate @neural-ui/core:theme --density=comfortable --theme=high-contrast
 ng generate @neural-ui/core:layout app-shell
 ng generate @neural-ui/core:dashboard sales
@@ -521,6 +521,10 @@ the [theming guide](https://ui.neuralui.org/v2/en/foundations/theming).
 
 ## Peer dependencies
 
+Watermark uses `--neu-watermark-color` (default `currentColor`) and `--neu-watermark-size` (default `1rem`). Override them on `neu-watermark` to style a single document.
+
+For PDF Viewer, install `pdfjs-dist@6.5.438` and serve its `build/pdf.worker.min.mjs` on your origin. Pass that URL to `workerSrc`. Barcode Scanner uses `@zxing/library@0.21.3`. Camera capture requires HTTPS or localhost. Both packages are optional.
+
 | Package            | Required version   |
 | ------------------ | ------------------ |
 | `@angular/core`    | `>=22.0.0 <23.0.0` |
@@ -564,6 +568,10 @@ package separately in the application.
 
 ## Español
 
+La marca de agua usa `--neu-watermark-color` (por defecto `currentColor`) y `--neu-watermark-size` (por defecto `1rem`). Puedes cambiarlas en `neu-watermark` para personalizar un solo documento.
+
+Para el visor PDF instala `pdfjs-dist@6.5.438`, sirve `build/pdf.worker.min.mjs` desde el mismo origen y pasa la URL a `workerSrc`. El lector de códigos utiliza `@zxing/library@0.21.3`. La cámara requiere HTTPS o localhost. Ambos paquetes son opcionales.
+
 ### Datos y documentos en la versión 2.4
 
 - Signature Pad captura trazos y exporta PNG. Añade un botón con `neuSignatureAction` dentro del componente para agrupar la descarga con Deshacer y Borrar.
@@ -577,8 +585,8 @@ Neural UI Core ofrece componentes standalone para formularios, navegación, dato
 Para empezar, usa Angular 22 y Node.js `^22.22.3 || ^24.15.0 || >=26.0.0`. Mantén Angular y Angular CDK en versiones compatibles.
 
 ```sh
-npm install @neural-ui/core@2.4.0 @angular/cdk@22
-ng add @neural-ui/core@2.4.0
+npm install @neural-ui/core@2.5.0 @angular/cdk@22
+ng add @neural-ui/core@2.5.0
 ```
 
 Importa `NeuButtonComponent` en tu componente standalone y usa la directiva `neu-button` en la plantilla.

@@ -261,6 +261,8 @@ export type NeuTokenName =
   | '--neu-warning'
   | '--neu-warning-bg'
   | '--neu-warning-text'
+  | '--neu-watermark-color'
+  | '--neu-watermark-size'
   | '--neu-z-base'
   | '--neu-z-dropdown'
   | '--neu-z-modal'

@@ -42,6 +42,8 @@ const COMPONENT_LOCAL_TOKENS = new Set([
 // of use. Declaring these aliases at :root would resolve them too early and
 // prevent a local semantic override from flowing through the cascade.
 const PUBLIC_COMPONENT_FALLBACKS = new Map([
+  ['--neu-watermark-color', 'currentColor'],
+  ['--neu-watermark-size', '1rem'],
   ['--neu-button-background', 'var(--neu-primary-solid)'],
   ['--neu-button-foreground', 'var(--neu-primary-solid-fg)'],
   ['--neu-button-border', 'var(--neu-primary-solid)'],

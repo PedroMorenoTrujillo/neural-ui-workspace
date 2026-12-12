@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "generatedFrom": "projects/ui-core/styles/_tokens.scss",
-  "tokenCount": 292,
-  "publicTokenCount": 268,
+  "tokenCount": 294,
+  "publicTokenCount": 270,
   "tokens": [
     {
       "token": "--neu-accent",
@@ -490,6 +490,7 @@
         "projects/ui-core/alert/neu-alert.component.scss",
         "projects/ui-core/autocomplete/neu-autocomplete.component.scss",
         "projects/ui-core/badge/neu-badge.component.scss",
+        "projects/ui-core/barcode-scanner/neu-barcode-scanner.component.ts",
         "projects/ui-core/bottom-sheet/neu-bottom-sheet.component.scss",
         "projects/ui-core/calendar/neu-calendar.component.scss",
         "projects/ui-core/card/neu-card.component.scss",
@@ -523,8 +524,10 @@
         "projects/ui-core/pagination/neu-pagination.component.scss",
         "projects/ui-core/panel/neu-panel.component.scss",
         "projects/ui-core/password/neu-password.component.scss",
+        "projects/ui-core/pdf-viewer/neu-pdf-viewer.component.ts",
         "projects/ui-core/pick-list/neu-pick-list.component.scss",
         "projects/ui-core/rich-text-editor/neu-rich-text-editor.component.scss",
+        "projects/ui-core/saved-views/neu-saved-views.component.ts",
         "projects/ui-core/scheduler/neu-scheduler.component.ts",
         "projects/ui-core/select/neu-select.component.scss",
         "projects/ui-core/sidebar/neu-sidebar.component.scss",
@@ -555,6 +558,7 @@
         "projects/ui-core/alert/neu-alert.component.scss",
         "projects/ui-core/autocomplete/neu-autocomplete.component.scss",
         "projects/ui-core/badge/neu-badge.component.scss",
+        "projects/ui-core/barcode-scanner/neu-barcode-scanner.component.ts",
         "projects/ui-core/bottom-sheet/neu-bottom-sheet.component.scss",
         "projects/ui-core/calendar/neu-calendar.component.scss",
         "projects/ui-core/card/neu-card.component.scss",
@@ -588,8 +592,10 @@
         "projects/ui-core/pagination/neu-pagination.component.scss",
         "projects/ui-core/panel/neu-panel.component.scss",
         "projects/ui-core/password/neu-password.component.scss",
+        "projects/ui-core/pdf-viewer/neu-pdf-viewer.component.ts",
         "projects/ui-core/pick-list/neu-pick-list.component.scss",
         "projects/ui-core/rich-text-editor/neu-rich-text-editor.component.scss",
+        "projects/ui-core/saved-views/neu-saved-views.component.ts",
         "projects/ui-core/scheduler/neu-scheduler.component.ts",
         "projects/ui-core/select/neu-select.component.scss",
         "projects/ui-core/sidebar/neu-sidebar.component.scss",
@@ -2116,6 +2122,7 @@
         "projects/ui-core/autocomplete/neu-autocomplete.component.scss",
         "projects/ui-core/avatar/neu-avatar.component.scss",
         "projects/ui-core/badge/neu-badge.component.scss",
+        "projects/ui-core/barcode-scanner/neu-barcode-scanner.component.ts",
         "projects/ui-core/button/neu-button.component.scss",
         "projects/ui-core/calendar/neu-calendar.component.scss",
         "projects/ui-core/color-picker/neu-color-picker.component.scss",
@@ -2149,6 +2156,7 @@
         "projects/ui-core/autocomplete/neu-autocomplete.component.scss",
         "projects/ui-core/avatar/neu-avatar.component.scss",
         "projects/ui-core/badge/neu-badge.component.scss",
+        "projects/ui-core/barcode-scanner/neu-barcode-scanner.component.ts",
         "projects/ui-core/button/neu-button.component.scss",
         "projects/ui-core/calendar/neu-calendar.component.scss",
         "projects/ui-core/color-picker/neu-color-picker.component.scss",
@@ -3848,6 +3856,7 @@
       "defaultSource": "root",
       "consumedIn": [
         "projects/ui-core/autocomplete/neu-autocomplete.component.scss",
+        "projects/ui-core/barcode-scanner/neu-barcode-scanner.component.ts",
         "projects/ui-core/block-ui/neu-block-ui.component.scss",
         "projects/ui-core/breadcrumb/neu-breadcrumb.component.scss",
         "projects/ui-core/button/neu-button.component.scss",
@@ -3871,6 +3880,7 @@
         "projects/ui-core/input-otp/neu-input-otp.component.scss",
         "projects/ui-core/input-tags/neu-input-tags.component.scss",
         "projects/ui-core/input/neu-input.component.scss",
+        "projects/ui-core/json-editor/neu-json-editor.component.ts",
         "projects/ui-core/kanban/neu-kanban.component.scss",
         "projects/ui-core/kanban/neu-kanban.component.ts",
         "projects/ui-core/knob/neu-knob.component.scss",
@@ -3913,6 +3923,7 @@
       ],
       "cssConsumedIn": [
         "projects/ui-core/autocomplete/neu-autocomplete.component.scss",
+        "projects/ui-core/barcode-scanner/neu-barcode-scanner.component.ts",
         "projects/ui-core/block-ui/neu-block-ui.component.scss",
         "projects/ui-core/breadcrumb/neu-breadcrumb.component.scss",
         "projects/ui-core/button/neu-button.component.scss",
@@ -3936,6 +3947,7 @@
         "projects/ui-core/input-otp/neu-input-otp.component.scss",
         "projects/ui-core/input-tags/neu-input-tags.component.scss",
         "projects/ui-core/input/neu-input.component.scss",
+        "projects/ui-core/json-editor/neu-json-editor.component.ts",
         "projects/ui-core/kanban/neu-kanban.component.scss",
         "projects/ui-core/kanban/neu-kanban.component.ts",
         "projects/ui-core/knob/neu-knob.component.scss",
@@ -4627,18 +4639,24 @@
       "declaredIn": [],
       "defaultSource": "component-fallback",
       "consumedIn": [
+        "projects/ui-core/barcode-scanner/neu-barcode-scanner.component.ts",
         "projects/ui-core/data-importer/neu-data-importer.component.ts",
         "projects/ui-core/file-manager/neu-file-manager.component.ts",
         "projects/ui-core/form-field/neu-form-error-summary.component.ts",
         "projects/ui-core/image-cropper/neu-image-cropper.component.css",
+        "projects/ui-core/json-editor/neu-json-editor.component.ts",
+        "projects/ui-core/pdf-viewer/neu-pdf-viewer.component.ts",
         "projects/ui-core/pick-list/neu-pick-list.component.scss",
         "projects/ui-core/signature-pad/neu-signature-pad.component.ts"
       ],
       "cssConsumedIn": [
+        "projects/ui-core/barcode-scanner/neu-barcode-scanner.component.ts",
         "projects/ui-core/data-importer/neu-data-importer.component.ts",
         "projects/ui-core/file-manager/neu-file-manager.component.ts",
         "projects/ui-core/form-field/neu-form-error-summary.component.ts",
         "projects/ui-core/image-cropper/neu-image-cropper.component.css",
+        "projects/ui-core/json-editor/neu-json-editor.component.ts",
+        "projects/ui-core/pdf-viewer/neu-pdf-viewer.component.ts",
         "projects/ui-core/pick-list/neu-pick-list.component.scss",
         "projects/ui-core/signature-pad/neu-signature-pad.component.ts"
       ],
@@ -5398,6 +5416,7 @@
       "defaultSource": "root",
       "consumedIn": [
         "projects/ui-core/accordion/neu-accordion.component.scss",
+        "projects/ui-core/barcode-scanner/neu-barcode-scanner.component.ts",
         "projects/ui-core/block-ui/neu-block-ui.component.scss",
         "projects/ui-core/calendar/neu-calendar.component.scss",
         "projects/ui-core/card/neu-card.component.scss",
@@ -5425,6 +5444,7 @@
       ],
       "cssConsumedIn": [
         "projects/ui-core/accordion/neu-accordion.component.scss",
+        "projects/ui-core/barcode-scanner/neu-barcode-scanner.component.ts",
         "projects/ui-core/block-ui/neu-block-ui.component.scss",
         "projects/ui-core/calendar/neu-calendar.component.scss",
         "projects/ui-core/card/neu-card.component.scss",
@@ -5473,6 +5493,7 @@
         "projects/ui-core/data-importer/neu-data-importer.component.ts",
         "projects/ui-core/empty-state/neu-empty-state.component.scss",
         "projects/ui-core/file-manager/neu-file-manager.component.ts",
+        "projects/ui-core/json-editor/neu-json-editor.component.ts",
         "projects/ui-core/modal/neu-modal.component.scss",
         "projects/ui-core/rich-text-editor/neu-rich-text-editor.component.scss",
         "projects/ui-core/sidebar/neu-sidebar.component.scss",
@@ -5490,6 +5511,7 @@
         "projects/ui-core/data-importer/neu-data-importer.component.ts",
         "projects/ui-core/empty-state/neu-empty-state.component.scss",
         "projects/ui-core/file-manager/neu-file-manager.component.ts",
+        "projects/ui-core/json-editor/neu-json-editor.component.ts",
         "projects/ui-core/modal/neu-modal.component.scss",
         "projects/ui-core/rich-text-editor/neu-rich-text-editor.component.scss",
         "projects/ui-core/sidebar/neu-sidebar.component.scss",
@@ -8359,6 +8381,46 @@
         "projects/ui-core/nav/neu-nav.component.scss",
         "projects/ui-core/rating/neu-rating.component.scss",
         "projects/ui-core/tag/neu-tag.component.scss"
+      ],
+      "typescriptConsumedIn": [],
+      "public": true,
+      "documented": true,
+      "status": "canonical"
+    },
+    {
+      "token": "--neu-watermark-color",
+      "category": "semantic",
+      "owner": "semantic",
+      "description": "Semantic token for watermark color.",
+      "default": "currentColor",
+      "fallback": [],
+      "declaredIn": [],
+      "defaultSource": "component-fallback",
+      "consumedIn": [
+        "projects/ui-core/watermark/neu-watermark.component.ts"
+      ],
+      "cssConsumedIn": [
+        "projects/ui-core/watermark/neu-watermark.component.ts"
+      ],
+      "typescriptConsumedIn": [],
+      "public": true,
+      "documented": true,
+      "status": "canonical"
+    },
+    {
+      "token": "--neu-watermark-size",
+      "category": "semantic",
+      "owner": "semantic",
+      "description": "Semantic token for watermark size.",
+      "default": "1rem",
+      "fallback": [],
+      "declaredIn": [],
+      "defaultSource": "component-fallback",
+      "consumedIn": [
+        "projects/ui-core/watermark/neu-watermark.component.ts"
+      ],
+      "cssConsumedIn": [
+        "projects/ui-core/watermark/neu-watermark.component.ts"
       ],
       "typescriptConsumedIn": [],
       "public": true,
