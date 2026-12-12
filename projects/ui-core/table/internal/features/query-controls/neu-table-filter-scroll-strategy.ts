@@ -10,22 +10,22 @@ export class TableFilterScrollStrategy implements ScrollStrategy {
 
   enable(): void {
     if (this.listening || !this.overlay) return;
-    const document = this.overlay.overlayElement.ownerDocument;
-    this.viewportWidth = this.widthOf(document);
-    document.addEventListener('scroll', this.onScroll, true);
-    document.addEventListener('wheel', this.onOutsideGesture, { capture: true, passive: true });
-    document.addEventListener('touchmove', this.onOutsideGesture, { capture: true, passive: true });
-    document.defaultView?.addEventListener('resize', this.onResize);
+    const ownerDocument = this.overlay.overlayElement.ownerDocument;
+    this.viewportWidth = this.widthOf(ownerDocument);
+    ownerDocument.addEventListener('scroll', this.onScroll, true);
+    ownerDocument.addEventListener('wheel', this.onOutsideGesture, { capture: true, passive: true });
+    ownerDocument.addEventListener('touchmove', this.onOutsideGesture, { capture: true, passive: true });
+    ownerDocument.defaultView?.addEventListener('resize', this.onResize);
     this.listening = true;
   }
 
   disable(): void {
     if (!this.listening || !this.overlay) return;
-    const document = this.overlay.overlayElement.ownerDocument;
-    document.removeEventListener('scroll', this.onScroll, true);
-    document.removeEventListener('wheel', this.onOutsideGesture, true);
-    document.removeEventListener('touchmove', this.onOutsideGesture, true);
-    document.defaultView?.removeEventListener('resize', this.onResize);
+    const ownerDocument = this.overlay.overlayElement.ownerDocument;
+    ownerDocument.removeEventListener('scroll', this.onScroll, true);
+    ownerDocument.removeEventListener('wheel', this.onOutsideGesture, true);
+    ownerDocument.removeEventListener('touchmove', this.onOutsideGesture, true);
+    ownerDocument.defaultView?.removeEventListener('resize', this.onResize);
     this.listening = false;
   }
 
@@ -37,12 +37,12 @@ export class TableFilterScrollStrategy implements ScrollStrategy {
     const container = this.overlay?.overlayElement.closest('.cdk-overlay-container');
     const target = event.target;
     if ((target as Element | null)?.closest?.('.cdk-overlay-pane')) return;
-    const document = this.overlay?.overlayElement.ownerDocument;
-    const active = document?.activeElement;
+    const ownerDocument = this.overlay?.overlayElement.ownerDocument;
+    const active = ownerDocument?.activeElement;
     // Mobile keyboards can pan the document after focusing an editor. External
     // wheel/touch gestures still dismiss immediately; native table scrolling
     // remains a real anchor movement and is never ignored.
-    const rootScroll = target === document || target === document?.documentElement || target === document?.body;
+    const rootScroll = target === ownerDocument || target === ownerDocument?.documentElement || target === ownerDocument?.body;
     if (rootScroll && active && container?.contains(active) && active.matches('input,textarea,[contenteditable="true"]')) return;
     this.close();
   };
@@ -51,14 +51,14 @@ export class TableFilterScrollStrategy implements ScrollStrategy {
     if (!(event.target as Element | null)?.closest?.('.cdk-overlay-pane')) this.close();
   };
 
-  private widthOf(document: Document): number {
-    return document.defaultView?.visualViewport?.width ??
-      (document.documentElement.clientWidth || document.defaultView?.innerWidth || 0);
+  private widthOf(ownerDocument: Document): number {
+    return ownerDocument.defaultView?.visualViewport?.width ??
+      (ownerDocument.documentElement.clientWidth || ownerDocument.defaultView?.innerWidth || 0);
   }
 
   private readonly onResize = (): void => {
-    const document = this.overlay?.overlayElement.ownerDocument;
-    const width = document ? this.widthOf(document) : this.viewportWidth;
+    const ownerDocument = this.overlay?.overlayElement.ownerDocument;
+    const width = ownerDocument ? this.widthOf(ownerDocument) : this.viewportWidth;
     // Height-only changes include the on-screen keyboard. Keep typing possible.
     if (width !== this.viewportWidth) this.close();
   };

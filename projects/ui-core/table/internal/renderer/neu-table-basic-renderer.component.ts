@@ -314,6 +314,7 @@ export class NeuTableBasicRendererComponent<
   readonly proposeLayout: InputSignal<(change: NeuTableLayoutChange | null) => void> =
     input.required();
   readonly proposeQuery: InputSignal<(query: NeuTableQuery<F> | null) => void> = input.required();
+  readonly pasteCells = input<(key: K, columnId: string, event: ClipboardEvent) => void>();
   readonly proposeEdit: InputSignal<
     (next: NeuTableEditState<K>, source: NeuTableEditChange<K>['source']) => void
   > = input.required();

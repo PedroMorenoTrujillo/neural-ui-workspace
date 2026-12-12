@@ -11,6 +11,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+## [2.4.0] - 2026-12-12
+
+### Added
+
+- Signature Pad records pointer strokes and exports PNG images. QR Code generates scalable SVG symbols locally with the optional `uqr` peer.
+- File Manager supports folder navigation and controlled requests for file operations. Applications own persistence and permission checks.
+- Data Importer maps and previews CSV, TSV and XLSX columns before confirmation. Install the optional `read-excel-file` peer when using this entry point.
+- Table accepts a clipboard rectangle when `editingOptions.paste` is enabled. The new `pasteResult` output delivers one validated batch or a rejection without changing consumer data.
+
+### Fixed
+
+- Rejecting a replacement file invalidates the previous import and any pending read. The preview includes the first invalid row even beyond the initial sample.
+- File Manager focuses its editor and restores focus on close. Actions identify the file they affect.
+
 ## [2.3.6] - 2026-12-12
 
 ### Fixed

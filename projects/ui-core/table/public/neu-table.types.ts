@@ -112,6 +112,8 @@ export interface NeuTableFilterColumn<T, F extends string> {
 }
 
 export interface NeuTableEditColumn<T, F extends string> {
+  /** Convert a clipboard cell before running the normal row validator. */
+  readonly parsePaste?: (text: string, row: T) => unknown;
   readonly field: F;
   readonly read?: NeuTableValueAccessor<T>;
   /** Produces a consumer-owned replacement; Table never mutates T. */
@@ -363,6 +365,11 @@ export interface NeuTableEditCommit<T, K extends NeuTableKey, F extends string> 
   readonly changes: readonly NeuTableEditValueChange<F>[];
 }
 
+export type NeuTablePasteResult<T, K extends NeuTableKey, F extends string> =
+  | { readonly ok: true; readonly commits: readonly NeuTableEditCommit<T, K, F>[] }
+  | { readonly ok: false; readonly reason: 'range' | 'readonly' | 'format' | 'validation' | 'stale';
+      readonly key?: K; readonly columnId?: string; readonly errors?: readonly NeuTableEditError[] };
+
 export interface NeuTableEditCancel<T, K extends NeuTableKey> {
   readonly key: K;
   readonly row: T;
@@ -377,6 +384,8 @@ export type NeuTableEditingOptions<T, K extends NeuTableKey, F extends string> =
   | { readonly mode: 'none' }
   | {
       readonly mode: 'cell' | 'row';
+      /** Accept a TSV rectangle from a focused cell. The host applies pasteResult atomically. */
+      readonly paste?: boolean;
       readonly activation: 'click' | 'double-click' | 'enter' | 'f2';
       readonly validate?: NeuTableEditValidation<T, K, F>;
       readonly commitOnBlur: boolean;

@@ -4,18 +4,18 @@
   "newSchemaVersion": 2,
   "summary": {
     "oldBindings": 1167,
-    "declarationBindings": 1567,
-    "bindingDelta": 400,
+    "declarationBindings": 1590,
+    "bindingDelta": 423,
     "mapped": 618,
     "aliasCorrections": 3,
     "missingOldEntries": 543,
-    "newlyDiscovered": 943,
+    "newlyDiscovered": 966,
     "ambiguities": 6,
     "discoveryReasons": {
       "compound-declaration-collision-hidden-by-file-oriented-snapshot": 6,
-      "declaration-or-selector-was-not-recorded": 511,
-      "model-binding-was-not-supported": 27,
-      "multiline-annotated-or-compound-declaration-was-missed": 399
+      "declaration-or-selector-was-not-recorded": 531,
+      "model-binding-was-not-supported": 29,
+      "multiline-annotated-or-compound-declaration-was-missed": 400
     }
   },
   "mappings": [
@@ -3554,6 +3554,26 @@
       "reason": "declaration-or-selector-was-not-recorded"
     },
     {
+      "id": "./data-importer#NeuDataImporterComponent.input:columns",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./data-importer#NeuDataImporterComponent.input:confirmLabel",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./data-importer#NeuDataImporterComponent.input:disabled",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./data-importer#NeuDataImporterComponent.input:label",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./data-importer#NeuDataImporterComponent.output:imported",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
       "id": "./data-view#NeuDataViewComponent.input:currentPage",
       "reason": "declaration-or-selector-was-not-recorded"
     },
@@ -3904,6 +3924,26 @@
     {
       "id": "./empty-state#NeuEmptyStateComponent.input:density",
       "reason": "multiline-annotated-or-compound-declaration-was-missed"
+    },
+    {
+      "id": "./file-manager#NeuFileManagerComponent.input:entries",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./file-manager#NeuFileManagerComponent.input:readonly",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./file-manager#NeuFileManagerComponent.input:rootLabel",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./file-manager#NeuFileManagerComponent.model:folderId",
+      "reason": "model-binding-was-not-supported"
+    },
+    {
+      "id": "./file-manager#NeuFileManagerComponent.output:request",
+      "reason": "declaration-or-selector-was-not-recorded"
     },
     {
       "id": "./filter-builder#NeuFilterBuilderComponent.input:commit",
@@ -5394,6 +5434,26 @@
       "reason": "multiline-annotated-or-compound-declaration-was-missed"
     },
     {
+      "id": "./qr-code#NeuQrCodeComponent.input:correction",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./qr-code#NeuQrCodeComponent.input:errorLabel",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./qr-code#NeuQrCodeComponent.input:label",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./qr-code#NeuQrCodeComponent.input:size",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./qr-code#NeuQrCodeComponent.input:value",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
       "id": "./radio#NeuRadioComponent.input:inputId",
       "reason": "multiline-annotated-or-compound-declaration-was-missed"
     },
@@ -5740,6 +5800,34 @@
     {
       "id": "./sidebar#NeuSidebarComponent.output:opened",
       "reason": "multiline-annotated-or-compound-declaration-was-missed"
+    },
+    {
+      "id": "./signature-pad#NeuSignaturePadComponent.input:clearLabel",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./signature-pad#NeuSignaturePadComponent.input:disabled",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./signature-pad#NeuSignaturePadComponent.input:label",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./signature-pad#NeuSignaturePadComponent.input:readonly",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./signature-pad#NeuSignaturePadComponent.input:undoLabel",
+      "reason": "declaration-or-selector-was-not-recorded"
+    },
+    {
+      "id": "./signature-pad#NeuSignaturePadComponent.model:value",
+      "reason": "model-binding-was-not-supported"
+    },
+    {
+      "id": "./signature-pad#NeuSignaturePadComponent.output:touch",
+      "reason": "declaration-or-selector-was-not-recorded"
     },
     {
       "id": "./slider#NeuSliderComponent.input:ariaDescribedBy",
@@ -6119,6 +6207,10 @@
     },
     {
       "id": "./table#NeuTableComponent.output:groupingChange",
+      "reason": "multiline-annotated-or-compound-declaration-was-missed"
+    },
+    {
+      "id": "./table#NeuTableComponent.output:pasteResult",
       "reason": "multiline-annotated-or-compound-declaration-was-missed"
     },
     {

@@ -207,6 +207,45 @@ describe('NeuTable H editing, expansion and grouping integration', () => {
     }).compileComponents();
   });
 
+  it('opts into a single clipboard batch, protects nested controls and ignores stale validation', async () => {
+    const fixture = TestBed.createComponent(InteractionHostComponent);
+    const host = fixture.componentInstance;
+    await render(fixture);
+    const batches: unknown[] = [];
+    table(fixture).pasteResult.subscribe(batch => batches.push(batch));
+    const cell = () => fixture.nativeElement.querySelector('td[data-column-id="name"]') as HTMLElement;
+    const paste = (target: HTMLElement, value = 'Kim\tQA') => {
+      const event = new Event('paste', { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'clipboardData', { value: { getData: () => value } });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(paste(cell())).toBe(false);
+    const options = { mode: 'cell', activation: 'f2', commitOnBlur: false, paste: true } as const;
+    host.editingOptions.set(options);
+    await render(fixture);
+    const input = document.createElement('input');
+    cell().appendChild(input);
+    expect(paste(input)).toBe(false);
+    input.remove();
+    expect(paste(cell(), '')).toBe(false);
+    expect(paste(cell())).toBe(true);
+    await render(fixture);
+    await expect.poll(() => batches.length).toBe(1);
+    expect(batches).toMatchObject([{ ok: true, commits: [{ key: 1, changes: [{value:'Kim'}, {value:'QA'}] }] }]);
+    expect(host.rows()[0].name).toBe('Ada');
+    let finish!: () => void;
+    const pending = new Promise<void>(resolve => { finish = resolve; });
+    host.editingOptions.set({ ...options, validate: async () => { await pending; return []; } });
+    await render(fixture);
+    paste(cell());
+    host.rows.set(baseRows.slice(1));
+    await render(fixture);
+    finish();
+    await render(fixture);
+    await expect.poll(() => batches[1]).toEqual({ ok: false, reason: 'stale' });
+  });
+
   it('opens row editing with one explicit action and never restarts an active draft', async () => {
     const fixture = TestBed.createComponent(InteractionHostComponent);
     const host = fixture.componentInstance;

@@ -42,8 +42,8 @@ Neural UI implements its own components, state contracts and design tokens. Its 
 ## Quality Snapshot
 
 <!-- neural-ui-metrics:start -->
-- **Version:** 2.3.6
-- **Automated tests:** 3536
+- **Version:** 2.4.0
+- **Automated tests:** 3549
 - **Minimum tested coverage:** 95.01% for statements, branches, functions and lines
 <!-- neural-ui-metrics:end -->
 
@@ -62,7 +62,7 @@ The exact-count coverage gate is enforced by `npm run test:coverage` and the rel
 ## Installation
 
 ```bash
-npm install @neural-ui/core@2.3.6 @angular/cdk@22
+npm install @neural-ui/core@2.4.0 @angular/cdk@22
 ```
 
 ---
@@ -76,7 +76,7 @@ External icon packages are optional, not peer dependencies of Core.
 Automated, additive setup / Configuración automática y aditiva:
 
 ```bash
-ng add @neural-ui/core@2.3.6
+ng add @neural-ui/core@2.4.0
 ng generate @neural-ui/core:theme --density=comfortable --theme=high-contrast
 ng generate @neural-ui/core:layout app-shell
 ng generate @neural-ui/core:dashboard sales
@@ -457,6 +457,14 @@ mean the same thing.
 
 ## Components
 
+### Data and document workflows in 2.4
+
+- `@neural-ui/core/signature-pad` captures strokes and exports PNG. Put a button with `neuSignatureAction` inside the pad to group an export action with undo and clear.
+- `@neural-ui/core/qr-code` generates SVG locally. Install `uqr@^0.1.3` when using this entry point.
+- `@neural-ui/core/file-manager` emits requests. Your application checks permissions and persists the resulting changes.
+- `@neural-ui/core/data-importer` previews and validates CSV, TSV and XLSX. Install `read-excel-file@^9.3.26` for this entry point.
+- Enable `editingOptions.paste` in Table and apply the commits from `pasteResult` only when the entire batch succeeds.
+
 Representative entry points:
 
 Single-select and multiselect use `NeuSelectComponent` from
@@ -556,13 +564,21 @@ package separately in the application.
 
 ## Español
 
+### Datos y documentos en la versión 2.4
+
+- Signature Pad captura trazos y exporta PNG. Añade un botón con `neuSignatureAction` dentro del componente para agrupar la descarga con Deshacer y Borrar.
+- QR Code genera SVG en el navegador. Instala `uqr@^0.1.3` si usas ese componente.
+- File Manager emite solicitudes. La aplicación comprueba los permisos y guarda los cambios.
+- Data Importer permite revisar y validar CSV, TSV y XLSX antes de importar. Instala `read-excel-file@^9.3.26` para usarlo.
+- Para pegar en Table activa `editingOptions.paste` y aplica los cambios de `pasteResult` solo cuando se valide todo el lote.
+
 Neural UI Core ofrece componentes standalone para formularios, navegación, datos y overlays en Angular. Cada componente tiene su propio punto de entrada. La aplicación conserva el control del estado y del tema.
 
 Para empezar, usa Angular 22 y Node.js `^22.22.3 || ^24.15.0 || >=26.0.0`. Mantén Angular y Angular CDK en versiones compatibles.
 
 ```sh
-npm install @neural-ui/core@2.3.6 @angular/cdk@22
-ng add @neural-ui/core@2.3.6
+npm install @neural-ui/core@2.4.0 @angular/cdk@22
+ng add @neural-ui/core@2.4.0
 ```
 
 Importa `NeuButtonComponent` en tu componente standalone y usa la directiva `neu-button` en la plantilla.

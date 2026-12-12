@@ -323,6 +323,7 @@
                 (click)="onCellClick(renderRow, column, $event)"
                 (dblclick)="onCellDoubleClick(renderRow, column, $event)"
                 (keydown)="onCellKeydown(renderRow, column, $event)"
+                (paste)="pasteCells()?.(renderRow.key, column.id, $event)"
               >
                 @if (isCellEditing(renderRow, column)) {
                   @if (editorContext(renderRow, column); as context) {

@@ -46,3 +46,4 @@ export type {
   InternalNeuConnectedOverlayCloseReason,
   InternalNeuOptionActiveRowResult,
 } from './neu-option-interaction-foundations';
+export { parseNeuDelimitedRows } from './neu-delimited-rows';

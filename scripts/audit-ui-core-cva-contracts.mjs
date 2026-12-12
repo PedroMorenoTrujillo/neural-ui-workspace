@@ -28,6 +28,7 @@ function componentFiles(dir) {
 
 const requiredMethods = ['writeValue', 'registerOnChange', 'registerOnTouched', 'setDisabledState'];
 const expectedSignalControls = new Map([
+  ['projects/ui-core/signature-pad/neu-signature-pad.component.ts', /readonly\s+value\s*=\s*model<NeuSignature>\(\[\]\)/],
   ['projects/ui-core/mention/neu-mention.component.ts', /readonly\s+value\s*=\s*model<string>\(''\)/],
   ['projects/ui-core/input/neu-input.component.ts', /readonly\s+value\s*=\s*model<string>\(''\)/],
   [
