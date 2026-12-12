@@ -44,8 +44,8 @@ Neural UI implements its own components, state contracts and design tokens. Its 
 ## Quality Snapshot
 
 <!-- neural-ui-metrics:start -->
-- **Version:** 2.3.5
-- **Automated tests:** 3533
+- **Version:** 2.3.6
+- **Automated tests:** 3536
 - **Minimum tested coverage:** 95.01% for statements, branches, functions and lines
 <!-- neural-ui-metrics:end -->
 
@@ -65,7 +65,7 @@ The exact-count coverage gate is enforced by `npm run test:coverage` and the rel
 ## Installation
 
 ```bash
-npm install @neural-ui/core@2.3.5 @angular/cdk@22
+npm install @neural-ui/core@2.3.6 @angular/cdk@22
 ```
 
 ---
@@ -79,7 +79,7 @@ External icon packages are optional, not peer dependencies of Core.
 Automated setup is additive and idempotent:
 
 ```bash
-ng add @neural-ui/core@2.3.5
+ng add @neural-ui/core@2.3.6
 ng generate @neural-ui/core:theme --density=comfortable --theme=high-contrast
 ng generate @neural-ui/core:layout app-shell
 ng generate @neural-ui/core:dashboard sales
@@ -590,8 +590,8 @@ Neural UI Core ofrece componentes standalone para formularios, navegación, dato
 Para empezar, usa Angular 22 y Node.js `^22.22.3 || ^24.15.0 || >=26.0.0`. Mantén Angular y Angular CDK en versiones compatibles.
 
 ```sh
-npm install @neural-ui/core@2.3.5 @angular/cdk@22
-ng add @neural-ui/core@2.3.5
+npm install @neural-ui/core@2.3.6 @angular/cdk@22
+ng add @neural-ui/core@2.3.6
 ```
 
 Importa `NeuButtonComponent` en tu componente standalone y usa la directiva `neu-button` en la plantilla.

@@ -6,10 +6,16 @@ import { TestBed } from '@angular/core/testing';
 import { NEURAL_LOCALE } from '@neural-ui/core/foundation';
 import { NeuTourComponent } from './neu-tour.component';
 
+function buttonTarget(document: Document): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.getBoundingClientRect = () => button.hidden ? new DOMRect() : new DOMRect(20, 30, 50, 40);
+  return button;
+}
+
 describe('NeuTourComponent', () => {
   it('does not open a client-only tour during server rendering', async () => {
     TestBed.overrideProvider(PLATFORM_ID, { useValue: 'server' });
-    const target = document.createElement('button');
+    const target = buttonTarget(document);
     target.id = 'tour-server-target';
     const scroll = vi.fn();
     target.scrollIntoView = scroll;
@@ -27,7 +33,7 @@ describe('NeuTourComponent', () => {
   it('lets a keyboard-activated Skip propose dismissal without changing the owner state', async () => {
     const fixture = TestBed.createComponent(NeuTourComponent);
     const overlay = TestBed.inject(OverlayContainer).getContainerElement();
-    const target = document.createElement('button');
+    const target = buttonTarget(document);
     target.id = 'tour-test-skip-target';
     document.body.append(target);
     try {
@@ -51,7 +57,7 @@ describe('NeuTourComponent', () => {
     const fixture = TestBed.createComponent(NeuTourComponent);
     const document = TestBed.inject(DOCUMENT);
     const overlay = TestBed.inject(OverlayContainer).getContainerElement();
-    const target = document.createElement('button');
+    const target = buttonTarget(document);
     target.id = 'tour-test-target';
     fixture.componentRef.setInput('steps', [
       { title: 'First step', description: 'Explore the first action.', targetId: target.id },
@@ -98,7 +104,7 @@ describe('NeuTourComponent localized lifecycle', () => {
     const fixture = TestBed.createComponent(NeuTourComponent);
     const document = TestBed.inject(DOCUMENT);
     const overlay = TestBed.inject(OverlayContainer).getContainerElement();
-    const trigger = document.createElement('button');
+    const trigger = buttonTarget(document);
     trigger.id = 'tour-localized-target';
     document.body.append(trigger);
     trigger.focus();
@@ -141,7 +147,7 @@ describe('NeuTourComponent localized lifecycle', () => {
     const fixture = TestBed.createComponent(NeuTourComponent);
     const document = TestBed.inject(DOCUMENT);
     const overlay = TestBed.inject(OverlayContainer).getContainerElement();
-    const target = document.createElement('button');
+    const target = buttonTarget(document);
     target.id = 'tour-replaced-target';
     document.body.append(target);
     fixture.componentRef.setInput('steps', [
@@ -170,6 +176,41 @@ describe('NeuTourComponent localized lifecycle', () => {
 });
 
 describe('NeuTourComponent target resizing', () => {
+  it('pauses and reports a hidden target, then reanchors when it becomes visible', async () => {
+    const fixture = TestBed.createComponent(NeuTourComponent);
+    const overlay = TestBed.inject(OverlayContainer).getContainerElement();
+    const target = buttonTarget(document);
+    target.id = 'tour-hidden-target';
+    document.body.append(target);
+    fixture.componentRef.setInput('open', true);
+    fixture.componentRef.setInput('steps', [{ title: 'Target', description: 'Description', targetId: target.id }]);
+    const missing = vi.fn();
+    fixture.componentInstance.targetMissing.subscribe(missing);
+    const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+    try {
+      await fixture.whenStable();
+      expect(overlay.querySelector('[role=dialog]')).not.toBeNull();
+      target.hidden = true;
+      await frame();
+      await fixture.whenStable();
+      expect(overlay.querySelector('[role=dialog]')).toBeNull();
+      expect(overlay.querySelector('.neu-tour__marker')).toBeNull();
+      expect(missing).toHaveBeenCalledExactlyOnceWith(target.id);
+      await frame();
+      expect(missing).toHaveBeenCalledOnce();
+
+      target.hidden = false;
+      await frame();
+      await fixture.whenStable();
+      expect(overlay.querySelector('[role=dialog]')).not.toBeNull();
+      expect(overlay.querySelector<HTMLElement>('.neu-tour__marker')?.style.left).toBe('20px');
+      expect(fixture.componentInstance.open()).toBe(true);
+    } finally {
+      fixture.destroy();
+      target.remove();
+    }
+  });
+
   it('moves the highlight with an unchanged target and stops tracking it on close', async () => {
     const fixture = TestBed.createComponent(NeuTourComponent);
     const overlay = TestBed.inject(OverlayContainer).getContainerElement();

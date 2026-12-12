@@ -61,6 +61,30 @@ function create(date: string, timeZone: string) {
 }
 
 describe('Scheduler agenda candidate', () => {
+  it('reports an invalid display zone and renders again once the owner corrects it', () => {
+    const { fixture, element, button, proposals } = create('2026-03-28', 'Europe/Madrid');
+    expect(button('Add appointment')).toBeDefined();
+    fixture.componentRef.setInput('timeZone', 'Europe/Madird');
+    fixture.detectChanges();
+    expect(element.querySelector('[role=status]')?.textContent).toContain('Configure a valid time zone');
+    expect(button('Add appointment')).toBeUndefined();
+    expect(proposals).toEqual([]);
+
+    fixture.componentRef.setInput('timeZone', 'Europe/Madrid');
+    fixture.detectChanges();
+    expect(element.querySelector('[role=status]')).toBeNull();
+    expect(button('Add appointment')).toBeDefined();
+  });
+
+  it('uses the consuming locale for duration controls', () => {
+    TestBed.overrideProvider(NEURAL_LOCALE, { useValue: 'es-ES' });
+    const { fixture, element, button } = create('2026-03-28', 'Europe/Madrid');
+    button('Añadir cita').click();
+    fixture.detectChanges();
+    expect(element.querySelector('neu-number-input button[aria-label="Aumentar"]')).not.toBeNull();
+    expect(element.querySelector('neu-number-input button[aria-label="Disminuir"]')).not.toBeNull();
+  });
+
   it('lets an inner control consume Escape before closing the editor on a subsequent Escape', () => {
     const { fixture, element, button, proposals } = create('2026-03-28', 'UTC');
     const add = button('Add appointment');

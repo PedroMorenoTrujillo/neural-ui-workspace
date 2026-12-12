@@ -5,7 +5,9 @@
   <button neu-button size="sm" variant="outline" type="button" [attr.aria-pressed]="view() === 'week'" (click)="viewChange.emit('week')">{{ labels.week }}</button>
 </div>
 
-@if (draft(); as form) {
+@if (!clock()) {
+  <div class="neu-scheduler__notice" role="status">{{ labels.invalidZone }}</div>
+} @else if (draft(); as form) {
   @if (!readonly()) {
     <form class="neu-scheduler__editor" (submit)="save($event)" (keydown.escape)="onEditorEscape($event)">
       @if (form.occurrence) {
