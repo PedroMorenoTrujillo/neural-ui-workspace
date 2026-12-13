@@ -682,6 +682,9 @@ describe('NeuTreeComponent controlled C6', () => {
     viewport.dispatchEvent(new Event('scroll'));
     fixture.detectChanges();
     expect(rows(fixture).at(-1)?.textContent).toContain('Item 43');
+    const tabStops = rows(fixture).filter(row => row.tabIndex === 0);
+    expect(tabStops).toHaveLength(1);
+    expect(tabStops[0]?.textContent).toContain('Item 39');
     expect(extent()).toBe(many.length * 44);
 
     fixture.componentRef.setInput('virtualization', null);

@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Tree preserves the full scroll height of virtualized lists so the last node is reachable. Non-virtual trees retain their spacing.
+- Tree preserves the full scroll height of virtualized lists so the last node is reachable. A visible node stays reachable with Tab after scrolling. Non-virtual trees retain their spacing.
 
 ## [2.5.0] - 2026-12-12
 

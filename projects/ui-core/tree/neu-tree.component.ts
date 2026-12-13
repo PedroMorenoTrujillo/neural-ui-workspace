@@ -114,6 +114,13 @@ export class NeuTreeComponent<T, K extends NeuTreeKey = string> {
   protected readonly selectedTokens = computed(() => treeSelectedTokens(this.selection()));
   protected readonly checkboxStates = computed(() => deriveTreeCheckboxStates(this.model(), this.selection()));
   protected readonly virtualItemSize = computed(() => Math.max(1, this.virtualization()?.itemSize ?? 1));
+  private readonly firstVisibleIndex = computed(() => {
+    const options = this.virtualization();
+    if (!options) return 0;
+    const size = this.virtualItemSize();
+    const maxTop = this.visibleNodes().length * size - Math.max(1, options.viewportHeight);
+    return Math.floor(Math.max(0, Math.min(this.scrollTop(), maxTop)) / size);
+  });
   protected readonly virtualRange = computed(() => {
     const total = this.visibleNodes().length;
     const options = this.virtualization();
@@ -121,7 +128,7 @@ export class NeuTreeComponent<T, K extends NeuTreeKey = string> {
     const itemSize = Math.max(1, options.itemSize);
     const buffer = Math.max(0, Math.floor(options.buffer ?? 3));
     const viewport = Math.max(1, options.viewportHeight);
-    const first = Math.floor(this.scrollTop() / itemSize);
+    const first = this.firstVisibleIndex();
     return { start: Math.max(0, first - buffer), end: Math.min(total, first + Math.ceil(viewport / itemSize) + buffer), total };
   });
   protected readonly renderedNodes = computed(() => {
@@ -131,8 +138,10 @@ export class NeuTreeComponent<T, K extends NeuTreeKey = string> {
   protected readonly tabbableKey = computed(() => {
     const visible = this.visibleNodes();
     const active = this.activeKey();
-    if (active !== null && visible.some((entry) => treeToken(entry.key) === treeToken(active))) return active;
-    return visible[0]?.key ?? null;
+    const mounted = this.virtualization() ? this.renderedNodes() : visible;
+    if (active !== null && mounted.some((entry) => treeToken(entry.key) === treeToken(active))) return active;
+    // Keep a tab stop in the viewport when scrolling unmounts the active row.
+    return visible[this.firstVisibleIndex()]?.key ?? null;
   });
 
   private readonly host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
