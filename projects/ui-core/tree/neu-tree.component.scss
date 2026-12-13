@@ -78,7 +78,8 @@
   padding: 0;
 }
 
-.neu-tree__list--root {
+// Flex shrinking and gaps would change the virtual spacers and row offsets.
+.neu-tree__list--root:not(.neu-tree__virtual) {
   display: flex;
   flex-direction: column;
   gap: 0.375rem;

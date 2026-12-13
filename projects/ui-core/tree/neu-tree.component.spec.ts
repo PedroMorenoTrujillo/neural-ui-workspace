@@ -667,6 +667,29 @@ describe('NeuTreeComponent controlled C6', () => {
     expect(frozenHierarchy.roots).toEqual(['root', 'disabled']);
   });
 
+  it('keeps virtual spacers in normal block flow and restores the nested layout when disabled', () => {
+    const many = Array.from({ length: 44 }, (_, index) => ({ key: String(index), data: { id: String(index) }, label: 'Item ' + index }));
+    const fixture = create({ nodes: many, hierarchy: { revision: 1, roots: many.map(node => node.key), children: [] } });
+    const viewport = fixture.nativeElement.querySelector('[role="tree"]') as HTMLElement;
+    expect(getComputedStyle(viewport).display).toBe('flex');
+    fixture.componentRef.setInput('virtualization', { itemSize: 44, viewportHeight: 220, buffer: 2 });
+    fixture.detectChanges();
+    expect(getComputedStyle(viewport).display).toBe('block');
+    const extent = () => Array.from(viewport.children).reduce((sum, child) => sum + parseFloat((child as HTMLElement).style.height), 0);
+    expect(extent()).toBe(many.length * 44);
+
+    viewport.scrollTop = many.length * 44 - 220;
+    viewport.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+    expect(rows(fixture).at(-1)?.textContent).toContain('Item 43');
+    expect(extent()).toBe(many.length * 44);
+
+    fixture.componentRef.setInput('virtualization', null);
+    fixture.detectChanges();
+    expect(getComputedStyle(viewport).display).toBe('flex');
+    expect(rows(fixture)).toHaveLength(many.length);
+  });
+
   it('virtualizes the visible loaded sequence without changing the logical count', () => {
     const many = Array.from({ length: 1000 }, (_, index) => ({ key: `${index}`, data: { id: `${index}` }, label: `Item ${index}` }));
     const fixture = create({ nodes: many, hierarchy: { revision: 1, roots: many.map((node) => node.key), children: [] } });

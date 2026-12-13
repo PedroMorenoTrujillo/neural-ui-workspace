@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+## [2.5.1] - 2026-12-13
+
+### Fixed
+
+- Tree preserves the full scroll height of virtualized lists so the last node is reachable. Non-virtual trees retain their spacing.
+
 ## [2.5.0] - 2026-12-12
 
 ### Added
