@@ -156,7 +156,7 @@ interface NeuInlineEditorValueCommitEvent<V> {
           {{ displayValue() }}
         </span>
         @if (!readonly()) {
-          <neu-icon-outlet [icon]="iconEdit" [fallbackPath]="iconFallbackPath(iconEdit)" [fallbackText]="iconFallbackText(iconEdit)" size="14px" aria-hidden="true" />
+          <neu-icon-outlet [icon]="iconEdit" [fallbackPath]="iconFallbackPath(iconEdit)" [strokeWidth]="1.75" size="14px" aria-hidden="true" />
         }
       </button>
     }

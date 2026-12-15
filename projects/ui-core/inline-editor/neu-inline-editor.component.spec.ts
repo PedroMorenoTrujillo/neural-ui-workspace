@@ -1,6 +1,7 @@
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { iconEdit } from '@neural-icons/core/icons/edit';
 import { NeuSelectComponent } from '@neural-ui/core/select';
 import { NeuDateInputComponent, civilDate } from '@neural-ui/core/date-input';
 import { vi } from 'vitest';
@@ -71,6 +72,11 @@ describe('NeuInlineEditorComponent N2-009', () => {
     const fixture = await setup({ value: 'Atlas', editLabel: 'Edit customer' });
     const trigger = fixture.nativeElement.querySelector('.neu-inline-editor__display') as HTMLButtonElement;
     expect(trigger.getAttribute('aria-label')).toBe('Edit customer');
+    const pencil = trigger.querySelector('neu-icon-outlet svg')!;
+    expect(pencil.getAttribute('viewBox')).toBe('0 0 24 24');
+    expect(pencil.getAttribute('stroke-width')).toBe('1.75');
+    expect(pencil.querySelector('path')?.getAttribute('d')).toBe(iconEdit.paths[0]);
+    expect(pencil.parentElement?.style.width).toBe('14px');
     fixture.componentRef.setInput('editLabel', 'Editar cliente');
     await detectStableChanges(fixture);
     expect(trigger.getAttribute('aria-label')).toBe('Editar cliente');
