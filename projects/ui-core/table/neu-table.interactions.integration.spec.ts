@@ -1,6 +1,7 @@
 import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { iconEdit } from '@neural-icons/core/icons/edit';
 import { NeuTableComponent } from './public/neu-table.component-contract';
 import {
   NeuTableFooterDirective,
@@ -254,7 +255,12 @@ describe('NeuTable H editing, expansion and grouping integration', () => {
     await fixture.whenStable();
     const native = fixture.nativeElement as HTMLElement;
     const row = native.querySelector<HTMLElement>('tr[data-row-key="1"]')!;
-    row.querySelector<HTMLButtonElement>('.neu-table2__edit-actions button')!.click();
+    const editButton = row.querySelector<HTMLButtonElement>('.neu-table2__edit-actions button')!;
+    const pencil = editButton.querySelector('svg')!;
+    expect(pencil.getAttribute('stroke-width')).toBe('1.75');
+    expect(pencil.querySelector('path')?.getAttribute('d')).toBe(iconEdit.paths[0]);
+    expect(pencil.parentElement?.style.width).toBe('1rem');
+    editButton.click();
     await fixture.whenStable();
     expect(host.editChanges).toHaveLength(1);
     expect(host.editChanges[0]?.next).toEqual({ kind: 'row', key: 1 });

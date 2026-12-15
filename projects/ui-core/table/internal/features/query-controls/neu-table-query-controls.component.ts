@@ -3,6 +3,8 @@ import { NgTemplateOutlet } from '@angular/common';
 import { CdkConnectedOverlay, CdkOverlayOrigin, type ConnectedPosition, type FlexibleConnectedPositionStrategy } from '@angular/cdk/overlay';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { NeuButtonComponent } from '@neural-ui/core/button';
+import { InternalNeuIconOutletComponent, neuStructuralIconPath } from '@neural-ui/core/icon-outlet-internal';
+import { neuIconEdit } from '@neural-ui/core/internal';
 import { NeuInputComponent } from '@neural-ui/core/input';
 import { NeuNumberInputComponent, type NeuNumberInputFormatOptions } from '@neural-ui/core/number-input';
 import { NeuSelectComponent } from '@neural-ui/core/select';
@@ -96,7 +98,7 @@ export interface TableQueryControls {
 /** Optional query UI. Kept out of the basic Table's initial dependency closure. */
 @Component({
   selector: 'neu-table-query-controls',
-  imports: [NeuButtonComponent, NeuInputComponent, NeuNumberInputComponent, NeuSelectComponent, CdkConnectedOverlay, CdkOverlayOrigin, CdkTrapFocus, NgTemplateOutlet],
+  imports: [NeuButtonComponent, InternalNeuIconOutletComponent, NeuInputComponent, NeuNumberInputComponent, NeuSelectComponent, CdkConnectedOverlay, CdkOverlayOrigin, CdkTrapFocus, NgTemplateOutlet],
   host: { '[class.pagination]': '!!controls().pagination' },
   template: `
     @let config = controls();
@@ -321,7 +323,7 @@ export interface TableQueryControls {
           <button neu-button size="sm" variant="outline" type="button" (click)="state.cancel()">{{ text('cancel') }}</button>
         } @else {
           <button neu-button size="sm" variant="ghost" type="button" [disabled]="state.disabled" [ariaLabel]="state.label" (click)="state.begin($event)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1L20 7l-4-4L4 15Z" /></svg>
+            <neu-icon-outlet [icon]="editIcon" [fallbackPath]="editPath" [strokeWidth]="1.75" size="1rem" aria-hidden="true" />
             {{ text('edit', '') }}
           </button>
         }
@@ -450,6 +452,8 @@ export interface TableQueryControls {
   `,
 })
 export class NeuTableQueryControlsComponent {
+  protected readonly editIcon = neuIconEdit;
+  protected readonly editPath = neuStructuralIconPath(neuIconEdit);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private resizeGesture: {
     readonly controls: NonNullable<TableColumnControls['resize']>;

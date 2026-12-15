@@ -1,6 +1,7 @@
 import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { iconEyeOff } from '@neural-icons/core/icons/eye-off';
 import { NeuPasswordComponent } from './neu-password.component';
 
 @Component({
@@ -87,11 +88,26 @@ describe('NeuPasswordComponent Signal Forms contract', () => {
     component.value.subscribe(changed);
     const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
     expect(button.getAttribute('aria-label')).toBe('Show it');
+    const openEye = button.querySelector('svg')!.outerHTML;
+    expect(button.querySelector('circle')).not.toBeNull();
     button.click();
     fixture.detectChanges();
     expect(input.type).toBe('text');
     expect(button.getAttribute('aria-pressed')).toBe('true');
     expect(button.getAttribute('aria-label')).toBe('Hide it');
+    const hiddenEye = button.querySelector('svg')!;
+    expect(hiddenEye.getAttribute('stroke-width')).toBe('1.75');
+    expect(hiddenEye.getAttribute('aria-hidden')).toBe('true');
+    // Keep the eye-off outline and slash, but use a complete iris instead of two partial arcs.
+    const outline = iconEyeOff.paths[0]!.split('M').slice(0, 4).join('M');
+    expect(hiddenEye.querySelector('path')?.getAttribute('d')).toBe(outline);
+    const iris = hiddenEye.querySelector('circle')!;
+    expect(['cx', 'cy', 'r'].map(attr => iris.getAttribute(attr))).toEqual(['12', '12', '3']);
+    button.click();
+    fixture.detectChanges();
+    expect(input.type).toBe('password');
+    expect(button.getAttribute('aria-label')).toBe('Show it');
+    expect(button.querySelector('svg')!.outerHTML).toBe(openEye);
     expect(component.value()).toBe('Secret1!');
     expect(changed).not.toHaveBeenCalled();
   });

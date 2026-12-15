@@ -28,7 +28,7 @@ describe('Core icon outlet without an icon provider', () => {
 
   it.each([
     'close', 'previous', 'next', 'disclosure-up', 'disclosure-down',
-    'move-left', 'move-right', 'move-up', 'move-down', 'confirm', 'add', 'neutral-trend',
+    'move-left', 'move-right', 'move-up', 'move-down', 'confirm', 'edit', 'add', 'neutral-trend',
     'zoom-in', 'zoom-out', 'rotate-clockwise', 'rotate-counterclockwise',
     'flip-horizontal', 'flip-vertical', 'download', 'reset-transform',
   ])('renders the %s structural intent without a provider', (key) => {
@@ -42,7 +42,7 @@ describe('Core icon outlet without an icon provider', () => {
 
   it.each([
     'status-success', 'status-error', 'status-info', 'status-warning',
-    'validation-error', 'notifications', 'empty-inbox', 'edit', 'upload', 'download',
+    'validation-error', 'notifications', 'empty-inbox', 'upload', 'download',
     'zoom-in', 'zoom-out', 'rotate-clockwise', 'rotate-counterclockwise',
     'flip-horizontal', 'flip-vertical', 'drag-handle', 'format-bold',
     'format-italic', 'format-underline', 'list-unordered', 'list-ordered',
@@ -89,13 +89,13 @@ describe('Core icon outlet without an icon provider', () => {
 });
 
 describe('optional application-owned Neural Icons integration', () => {
-  it('renders a selectively supplied Neural icon without a Core package dependency', async () => {
+  it.each(['save', 'edit'])('prefers the application resolver over the %s fallback', async (intent) => {
     await TestBed.configureTestingModule({
       imports: [InternalNeuIconOutletComponent],
       providers: [
         provideZonelessChangeDetection(),
         provideNeuIconResolver(({ key, size, strokeWidth }) =>
-          key === 'save'
+          key === intent
             ? { component: NeuralIcon, inputs: { icon: iconSave, size, strokeWidth } }
             : null,
         ),
@@ -103,13 +103,13 @@ describe('optional application-owned Neural Icons integration', () => {
     }).compileComponents();
 
     const fixture = TestBed.createComponent(InternalNeuIconOutletComponent);
-    fixture.componentRef.setInput('icon', 'save');
-    fixture.componentRef.setInput('fallbackPath', 'M2 2L8 8');
+    fixture.componentRef.setInput('icon', intent);
+    fixture.componentRef.setInput('fallbackPath', neuStructuralIconPath(intent) ?? 'M2 2L8 8');
     fixture.componentRef.setInput('fallbackText', 'Save');
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect(fixture.nativeElement.querySelector('neural-icon svg')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('neural-icon svg path')?.getAttribute('d')).toBe(iconSave.paths[0]);
     expect(fixture.nativeElement.querySelector(':scope > svg, :scope > span')).toBeNull();
   });
 });

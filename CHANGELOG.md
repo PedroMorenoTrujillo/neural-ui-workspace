@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+## [2.5.2] - 2026-12-15
+
+### Fixed
+
+- InlineEditor and Table now use the same outlined edit icon and respect the optional icon resolver.
+- Password now draws a complete iris in the crossed-out eye for Hide. The Show icon is unchanged.
+
 ## [2.5.1] - 2026-12-13
 
 ### Fixed

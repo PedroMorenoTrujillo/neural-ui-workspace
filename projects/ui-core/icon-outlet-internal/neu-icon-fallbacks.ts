@@ -1,4 +1,4 @@
-/** Original Core control strokes; imported only by components that need them. */
+/** Local control strokes keep Core independent of external icon packages. */
 export const neuCloseIconPath = 'M5 5l14 14M19 5L5 19';
 export const neuMoveLeftIconPath = 'M19 12H5m6-6-6 6 6 6';
 export const neuMoveRightIconPath = 'M5 12h14m-6-6 6 6-6 6';
@@ -17,6 +17,7 @@ export function neuStructuralIconPath(key: string): string | null {
     case 'move-up': return neuMoveUpIconPath;
     case 'move-down': return neuMoveDownIconPath;
     case 'confirm': return 'M4 12l5 5L20 6';
+    case 'edit': return 'M4.25 19.75 5 15.5 15.9 4.6a1.9 1.9 0 0 1 2.7 0l.8.8a1.9 1.9 0 0 1 0 2.7L8.5 19l-4.25.75ZM14.5 6l3.5 3.5M4.75 15.75 8.25 19.25';
     case 'add': return 'M12 4v16M4 12h16';
     case 'notifications': return 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4';
     case 'neutral-trend': return 'M5 12h14';
@@ -43,7 +44,6 @@ export function neuSemanticIconText(key: string): string | null {
     case 'notifications':
     case 'list-unordered': return '•';
     case 'empty-inbox': return '—';
-    case 'edit': return '✎';
     case 'upload': return '↑';
     case 'download': return '↓';
     case 'zoom-in': return '+';
