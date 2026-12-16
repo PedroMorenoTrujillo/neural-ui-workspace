@@ -6,13 +6,21 @@ on:
   pull_request:
     branches: [main]
 
+# Only superseded PR runs may be cancelled. Every push to main can back a tag.
+concurrency:
+  group: core-ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
+  actions: read
 
 jobs:
   verify-release:
     name: Verify release gate
     runs-on: ubuntu-24.04
+    env:
+      NEURAL_UI_BUNDLE_PROFILE: release
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -25,17 +33,53 @@ jobs:
           node-version: 24.15.0
           cache: npm
 
+      - name: Check release policies
+        run: node --test scripts/npm-release-channel.spec.mjs scripts/ci-evidence.spec.mjs
+
+      - name: Find a successful PR for the exact merge tree
+        if: github.event_name == 'push'
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci-evidence.mjs find-pr
+
       - name: Install dependencies
         run: npm ci
 
-      - name: Run release verification
-        run: |
-          node --test scripts/npm-release-channel.spec.mjs
-          npm run verify:release
+      - name: Rebuild locally and compare with the tested PR
+        if: steps.pr.outputs.stamp != ''
+        id: compare
         env:
-          NEURAL_UI_BUNDLE_PROFILE: ${{ github.event_name == 'pull_request' && 'pr' || 'main' }}
+          PR_STAMP: ${{ steps.pr.outputs.stamp }}
+          PR_ATTEMPT: ${{ steps.pr.outputs.attempt }}
+        run: |
+          npm run build
+          npm run prepare:release-artifacts
+          npm run verify:release-artifacts
+          node scripts/ci-evidence.mjs compare
+
+      - name: Run release verification
+        if: steps.compare.outputs.reuse != 'true'
+        run: npm run verify:release
+
+      - name: Verify Angular 22 consumer before staging on main
+        if: github.event_name == 'push'
+        run: npm run test:angular-22-consumer
+
+      - name: Record verified source and build
+        id: evidence
+        run: node scripts/ci-evidence.mjs record
+
+      - name: Retain verification evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ steps.evidence.outputs.stamp }}
+          path: dist/release/release-manifest.json
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Upload compiled package
+        if: github.event_name == 'push'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: neural-ui-core-dist
@@ -43,6 +87,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload npm artifact
+        if: github.event_name == 'push'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: neural-ui-core-npm
@@ -53,6 +98,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload source-map artifact
+        if: github.event_name == 'push'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: neural-ui-core-sourcemaps
