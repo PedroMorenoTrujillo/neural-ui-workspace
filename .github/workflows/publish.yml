@@ -10,6 +10,9 @@ permissions:
 
 jobs:
   verify-release:
+    permissions:
+      contents: read
+      actions: read
     if: github.repository == 'PedroMorenoTrujillo/neural-ui-workspace' && github.actor == 'PedroMorenoTrujillo' && github.triggering_actor == 'PedroMorenoTrujillo'
     name: Verify release gate
     runs-on: ubuntu-24.04
@@ -26,13 +29,26 @@ jobs:
           cache: npm
           registry-url: https://registry.npmjs.org
 
+      - name: Check release policies
+        run: node --test scripts/npm-release-channel.spec.mjs scripts/ci-evidence.spec.mjs
+
+      - name: Retrieve verified archives from the tagged main commit
+        id: verified
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci-evidence.mjs restore
+
+      - name: Check downloaded archives
+        if: steps.verified.outputs.reuse == 'true'
+        run: npm run verify:release-artifacts -- --archives-only
+
       - name: Install dependencies
+        if: steps.verified.outputs.reuse != 'true'
         run: npm ci
 
       - name: Run release verification
-        run: |
-          node --test scripts/npm-release-channel.spec.mjs
-          npm run verify:release
+        if: steps.verified.outputs.reuse != 'true'
+        run: npm run verify:release
         env:
           NEURAL_UI_BUNDLE_PROFILE: release
           NEURAL_UI_ANGULAR_22_CONSUMER: '1'
