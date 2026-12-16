@@ -1,3 +1,5 @@
+$timeline-edge: 24px;
+
 neu-timeline-grid {
   display: block;
   max-inline-size: 100%;
@@ -6,7 +8,6 @@ neu-timeline-grid {
 
 .neu-timeline-grid {
   container: neu-timeline-grid / inline-size;
-  --neu-timeline-grid-edge: 24px;
   display: grid;
   gap: var(--neu-space-4);
   width: 100%;
@@ -142,7 +143,7 @@ neu-timeline-grid {
 .neu-timeline-grid__edge {
   position: absolute;
   inset-inline: 0;
-  block-size: var(--neu-timeline-grid-edge);
+  block-size: $timeline-edge;
 
   &:first-child {
     inset-block-start: 0;
@@ -187,7 +188,7 @@ neu-timeline-grid {
   gap: 4px;
   min-width: 0;
   /* Leave an accessible 24px slot target above and below occupied columns. */
-  margin: var(--neu-timeline-grid-edge) 0;
+  margin: $timeline-edge 0;
   padding: 10px 12px;
   border: 1px solid transparent;
   border-radius: var(--neu-radius-lg);
