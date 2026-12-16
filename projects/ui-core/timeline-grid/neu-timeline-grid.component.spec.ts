@@ -45,6 +45,29 @@ describe('NeuTimelineGridComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('.neu-timeline-grid__row').length).toBe(2);
   });
 
+  it('separates the hover targets across an item span without adding keyboard stops', () => {
+    const fixture = TestBed.createComponent(NeuTimelineGridComponent);
+    fixture.componentRef.setInput('columns', COLUMNS);
+    fixture.componentRef.setInput('rows', ROWS);
+    fixture.detectChanges();
+
+    const cell = (day: string): HTMLButtonElement =>
+      fixture.nativeElement.querySelector('[data-slot-key="design:' + day + '"]');
+    expect(cell('mon').children.length).toBe(2);
+    expect(cell('tue').children.length).toBe(2);
+    expect(cell('wed').children.length).toBe(0);
+    const emitted: string[] = [];
+    fixture.componentInstance.slotClick.subscribe((slot) => emitted.push(slot.columnId));
+    for (const edge of Array.from(cell('mon').children)) {
+      expect(edge.getAttribute('aria-hidden')).toBe('true');
+      (edge as HTMLElement).click();
+    }
+    expect(emitted).toEqual(['mon', 'mon']);
+    fixture.componentRef.setInput('rows', [{ ...ROWS[0], items: [] }]);
+    fixture.detectChanges();
+    expect(cell('mon').children.length).toBe(0);
+  });
+
   it('falls back to a single column for a nonfinite event span', () => {
     const fixture = TestBed.createComponent(NeuTimelineGridComponent);
     fixture.componentRef.setInput('columns', COLUMNS);

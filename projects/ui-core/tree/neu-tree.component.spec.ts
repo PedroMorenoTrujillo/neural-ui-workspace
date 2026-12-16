@@ -605,6 +605,37 @@ describe('NeuTreeComponent controlled C6', () => {
     }
   });
 
+  it('checks a parent after the last child is selected, then restores partial and empty states', () => {
+    const fixture = create({
+      hierarchy: { revision: 1, roots: ['root', 'disabled'], children: [
+        { parentKey: 'root', state: 'loaded', keys: ['child', 'grandchild'] },
+      ] },
+      selection: { mode: 'checkbox', keys: [] },
+      expandedKeys: ['root'],
+    });
+    fixture.componentInstance.selectionChange.subscribe(({ selection }) => {
+      fixture.componentRef.setInput('selection', selection);
+    });
+    const toggle = (index: number) => {
+      rows(fixture)[index]!.querySelector<HTMLElement>('.neu-checkbox__box')!.click();
+      fixture.detectChanges();
+    };
+    const parent = () => rows(fixture)[0]!;
+    const input = () => parent().querySelector<HTMLInputElement>('input[type=checkbox]')!;
+    toggle(1);
+    expect(parent().getAttribute('aria-checked')).toBe('mixed');
+    expect(input().indeterminate).toBe(true);
+    toggle(2);
+    expect(parent().getAttribute('aria-checked')).toBe('true');
+    expect(input().checked).toBe(true);
+    expect(input().indeterminate).toBe(false);
+    toggle(1);
+    expect(parent().getAttribute('aria-checked')).toBe('mixed');
+    toggle(2);
+    expect(parent().getAttribute('aria-checked')).toBe('false');
+    expect(input().checked).toBe(false);
+  });
+
   it('renders checkbox mixed for a selected known node with unloaded descendants', () => {
     const fixture = create({ selection: { mode: 'checkbox', keys: ['disabled'] } });
     expect(rows(fixture)[1]?.getAttribute('aria-checked')).toBe('mixed');
@@ -712,15 +743,15 @@ describe('NeuTreeComponent controlled C6', () => {
     expect(internal.visibleNodes()).toBe(visibleBeforeScroll);
   });
 
-  it('keeps checked and mixed ARIA states while applying a zero-buffer virtual window', () => {
+  it('keeps fully selected ancestors checked while applying a zero-buffer virtual window', () => {
     const fixture = create({
       expandedKeys: ['root', 'child'],
       selection: { mode: 'checkbox', keys: ['grandchild'] },
     });
     const rowFor = (label: string) => rows(fixture).find((row) => row.querySelector('.neu-tree__row')?.textContent?.includes(label));
     expect(rowFor('Admin portal')?.getAttribute('aria-checked')).toBe('true');
-    expect(rowFor('Design')?.getAttribute('aria-checked')).toBe('mixed');
-    expect(rowFor('Workspace')?.getAttribute('aria-checked')).toBe('mixed');
+    expect(rowFor('Design')?.getAttribute('aria-checked')).toBe('true');
+    expect(rowFor('Workspace')?.getAttribute('aria-checked')).toBe('true');
 
     const viewport = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[role="tree"]')!;
     fixture.componentRef.setInput('virtualization', { itemSize: 20, viewportHeight: 20, buffer: 0 });

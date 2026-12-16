@@ -225,26 +225,25 @@ export function deriveTreeCheckboxStates<T, K extends NeuTreeKey>(
 ): ReadonlyMap<unknown, TreeCheckboxState> {
   const selected = treeSelectedTokens(selection);
   const states = new Map<unknown, TreeCheckboxState>();
-  const aggregates = new Map<unknown, { selected: number; total: number; unknown: boolean }>();
+  // The model is depth-first. Visit children before their parent, including
+  // collapsed and filtered rows. A parent is not an extra selectable leaf.
   for (let index = model.entries.length - 1; index >= 0; index -= 1) {
     const entry = model.entries[index]!;
     const token = treeToken(entry.key);
-    const aggregate = {
-      selected: selected.has(token) ? 1 : 0,
-      total: 1,
-      unknown: entry.relation != null && entry.relation.state !== 'loaded',
-    };
+    let hasEnabledChild = false;
+    let any = selected.has(token);
+    let all = true;
     for (const key of entry.loadedChildren) {
-      const child = model.byKey.get(treeToken(key))!;
-      if (child.node.disabled) continue;
-      const childAggregate = aggregates.get(treeToken(key))!;
-      aggregate.selected += childAggregate.selected;
-      aggregate.total += childAggregate.total;
-      aggregate.unknown ||= childAggregate.unknown;
+      const childToken = treeToken(key);
+      if (model.byKey.get(childToken)!.node.disabled) continue;
+      hasEnabledChild = true;
+      const child = states.get(childToken);
+      any ||= child !== 'unchecked';
+      all &&= child === 'checked';
     }
-    aggregates.set(token, aggregate);
-    states.set(token, aggregate.selected === 0 ? 'unchecked' :
-      aggregate.selected === aggregate.total && !aggregate.unknown ? 'checked' : 'mixed');
+    const loaded = entry.relation == null || entry.relation.state === 'loaded';
+    const checked = loaded && (hasEnabledChild ? all : selected.has(token));
+    states.set(token, checked ? 'checked' : any ? 'mixed' : 'unchecked');
   }
   return states;
 }
@@ -264,6 +263,7 @@ export function proposeTreeSelection<T, K extends NeuTreeKey>(
   selection: NeuTreeSelection<K>,
   key: K,
   source: NeuTreeInteractionSource,
+  appliedStates?: ReadonlyMap<unknown, TreeCheckboxState>,
 ): NeuTreeSelectionChange<K> | null {
   const entry = model.byKey.get(treeToken(key));
   if (!entry || entry.node.disabled || selection.mode === 'none') return null;
@@ -271,25 +271,53 @@ export function proposeTreeSelection<T, K extends NeuTreeKey>(
   if (selection.mode === 'single') {
     return { selection: { mode: 'single', key: selection.key !== null && treeToken(selection.key) === token ? null : key }, key, source };
   }
-  const next = [...selection.keys];
-  const selected = new Set(next.map(treeToken));
-  const checking = !selected.has(token);
+  const selected = treeSelectedTokens(selection);
+  if (selection.mode === 'multiple') {
+    const keys = selected.has(token)
+      ? selection.keys.filter((candidate) => treeToken(candidate) !== token)
+      : [...selection.keys, key];
+    return { selection: { mode: 'multiple', keys }, key, source };
+  }
+
+  const states = appliedStates ?? deriveTreeCheckboxStates(model, selection);
   const targets: K[] = [];
-  if (selection.mode === 'checkbox') {
-    const work = [key];
-    while (work.length) {
-      const candidate = work.pop()!;
-      const current = model.byKey.get(treeToken(candidate))!;
-      if (current.node.disabled) continue;
-      targets.push(candidate);
-      for (let index = current.loadedChildren.length - 1; index >= 0; index -= 1) work.push(current.loadedChildren[index]!);
-    }
-  } else targets.push(key);
-  const targetTokens = new Set(targets.map(treeToken));
-  const keys = checking
-    ? [...next, ...targets.filter((candidate) => !selected.has(treeToken(candidate)))]
-    : next.filter((candidate) => !targetTokens.has(treeToken(candidate)));
-  return { selection: { mode: selection.mode, keys }, key, source };
+  const work = [key];
+  let fullyLoaded = true;
+  while (work.length) {
+    const candidate = work.pop()!;
+    const current = model.byKey.get(treeToken(candidate))!;
+    if (current.node.disabled) continue;
+    fullyLoaded &&= current.relation == null || current.relation.state === 'loaded';
+    targets.push(candidate);
+    for (let index = current.loadedChildren.length - 1; index >= 0; index -= 1) work.push(current.loadedChildren[index]!);
+  }
+  // An explicitly selected lazy subtree can still be cleared while mixed.
+  const checking = states.get(token) !== 'checked' && !targets.every((target) => selected.has(treeToken(target)));
+  const additions: K[] = [];
+  const removed = new Set<unknown>();
+  const update = (candidate: K, checked: boolean) => {
+    const id = treeToken(candidate);
+    if (!checked) removed.add(id);
+    else if (!selected.has(id)) additions.push(candidate);
+  };
+  for (const target of targets) update(target, checking);
+
+  // Only reconcile the affected path. Preserve unrelated and not-yet-loaded keys.
+  let complete = checking && fullyLoaded;
+  let current = entry;
+  while (current.parentKey !== null) {
+    const parent = model.byKey.get(treeToken(current.parentKey))!;
+    if (parent.node.disabled) break;
+    const changed = treeToken(current.key);
+    complete &&= parent.loadedChildren.every((sibling) => {
+      const id = treeToken(sibling);
+      return id === changed || model.byKey.get(id)!.node.disabled || states.get(id) === 'checked';
+    });
+    update(parent.key, complete);
+    current = parent;
+  }
+  const keys = [...selection.keys.filter((candidate) => !removed.has(treeToken(candidate))), ...additions];
+  return { selection: { mode: 'checkbox', keys }, key, source };
 }
 
 /** Returns one data-only same-tree movement proposal, or null for unsafe/no-op gestures. */

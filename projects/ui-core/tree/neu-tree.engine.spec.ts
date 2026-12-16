@@ -113,6 +113,37 @@ describe('NeuTree pure hierarchy engine', () => {
     expect(proposeTreeSelection(model, { mode: 'multiple', keys: ['a'] }, 'b', 'pointer')?.selection).toEqual({ mode: 'multiple', keys: ['a', 'b'] });
   });
 
+  it('propagates leaf clicks up the hierarchy and removes incomplete ancestors', () => {
+    const model = buildTreeModel(nodes, hierarchy);
+    const toggle = (keys: string[], key: string) =>
+      proposeTreeSelection(model, { mode: 'checkbox', keys }, key, 'pointer')!.selection;
+    expect(toggle([], 'leaf')).toEqual({ mode: 'checkbox', keys: ['leaf', 'a'] });
+    expect(toggle(['leaf', 'a'], 'b')).toEqual({ mode: 'checkbox', keys: ['leaf', 'a', 'b', 'root'] });
+    expect(toggle(['root', 'a', 'b', 'leaf'], 'leaf')).toEqual({ mode: 'checkbox', keys: ['b'] });
+    expect(toggle(['leaf', 'b'], 'root')).toEqual({ mode: 'checkbox', keys: [] });
+    expect(toggle(['root', 'a', 'leaf'], 'root')).toEqual({ mode: 'checkbox', keys: ['root', 'a', 'leaf', 'b'] });
+    expect(toggle(['b'], 'root')).toEqual({ mode: 'checkbox', keys: ['b', 'root', 'a', 'leaf'] });
+    expect(proposeTreeSelection(model, { mode: 'multiple', keys: [] }, 'leaf', 'pointer')?.selection)
+      .toEqual({ mode: 'multiple', keys: ['leaf'] });
+  });
+
+  it('uses the full enabled hierarchy for controlled leaf-only selections', () => {
+    const model = buildTreeModel(nodes, hierarchy);
+    const state = (keys: string[]) => deriveTreeCheckboxStates(model, { mode: 'checkbox', keys });
+    expect(state(['leaf']).get('a')).toBe('checked');
+    expect(state(['leaf']).get('root')).toBe('mixed');
+    expect(state(['leaf', 'b']).get('root')).toBe('checked');
+    expect(state([]).get('root')).toBe('unchecked');
+    const disabled = buildTreeModel(nodes.map(node => node.key === 'b' ? { ...node, disabled: true } : node), hierarchy);
+    expect(proposeTreeSelection(disabled, { mode: 'checkbox', keys: [] }, 'leaf', 'keyboard')?.selection)
+      .toEqual({ mode: 'checkbox', keys: ['leaf', 'a', 'root'] });
+    const lazy = buildTreeModel(nodes, { ...hierarchy, children: [...hierarchy.children, { parentKey: 'b', state: 'unloaded' }] });
+    expect(proposeTreeSelection(lazy, { mode: 'checkbox', keys: ['b'] }, 'leaf', 'keyboard')?.selection)
+      .toEqual({ mode: 'checkbox', keys: ['b', 'leaf', 'a'] });
+    expect(proposeTreeSelection(lazy, { mode: 'checkbox', keys: ['root', 'a', 'leaf', 'b'] }, 'root', 'pointer')?.selection)
+      .toEqual({ mode: 'checkbox', keys: [] });
+  });
+
   it('propagates checkbox only through loaded enabled descendants, without future keys', () => {
     const data = nodes.map((node) => node.key === 'b' ? { ...node, disabled: true } : node);
     const model = buildTreeModel(data, { ...hierarchy, children: [...hierarchy.children, { parentKey: 'b', state: 'unloaded' }] });
