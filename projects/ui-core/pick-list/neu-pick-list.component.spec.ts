@@ -24,6 +24,42 @@ class OrderListTemplateHostComponent {
   readonly items: NeuTransferItem[] = [{ value: 'a', label: 'Alpha' }];
 }
 
+describe('list drag handles', () => {
+  for (const kind of ['pick', 'order'] as const) {
+    it(`places the ${kind} handle before the option only when dragging is enabled`, () => {
+      const fixture = kind === 'pick'
+        ? TestBed.createComponent(NeuPickListComponent)
+        : TestBed.createComponent(NeuOrderListComponent);
+      const item = { value: 'a', label: 'Alpha' };
+      fixture.componentRef.setInput(kind === 'pick' ? 'source' : 'items', [item]);
+      if (kind === 'pick') fixture.componentRef.setInput('target', [{ value: 'b', label: 'Beta' }]);
+
+      const host: HTMLElement = fixture.nativeElement;
+      const prefix = '.neu-' + kind + '-list__';
+      for (const enabled of [false, true, false]) {
+        fixture.componentRef.setInput('dragDrop', enabled);
+        fixture.detectChanges();
+        const rows = host.querySelectorAll(prefix + 'item');
+        expect(rows.length).toBe(kind === 'pick' ? 2 : 1);
+        for (const row of Array.from(rows)) {
+          const option = row.querySelector(prefix + 'option')!;
+          const handle = row.querySelector<HTMLElement>(prefix + 'drag-handle');
+          if (enabled) {
+            expect(handle).toBe(row.firstElementChild);
+            expect(handle?.nextElementSibling).toBe(option);
+            expect(handle?.tabIndex).toBe(-1);
+            expect(handle?.getAttribute('aria-hidden')).toBe('true');
+          } else {
+            expect(handle).toBeNull();
+            expect(row.firstElementChild).toBe(option);
+          }
+          expect(option.nextElementSibling?.tagName).toBe('BUTTON');
+        }
+      }
+    });
+  }
+});
+
 describe('NeuPickListComponent', () => {
   let fixture: ComponentFixture<NeuPickListComponent>;
   const alpha: NeuTransferItem = { value: 'a', label: 'Alpha' };

@@ -41,13 +41,14 @@
   align-items: center;
 }
 
-.neu-pick-list__item--draggable {
-  grid-template-columns: minmax(0, 1fr) auto auto auto;
-}
-
 .neu-pick-list__item > .neu-pick-list__option {
   min-inline-size: 0;
   overflow-wrap: anywhere;
+}
+
+.neu-order-list__filter {
+  display: block;
+  margin-block-end: 0.5rem;
 }
 
 .neu-pick-list__filter,
@@ -147,13 +148,28 @@
   align-items: center;
 }
 
+.neu-pick-list__item--draggable,
 .neu-order-list__item--draggable {
-  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
 }
 
 .neu-pick-list__drag-handle,
 .neu-order-list__drag-handle {
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  align-self: stretch;
+  cursor: grab;
   touch-action: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  .neu-draggable--disabled > & {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
 }
 
 .neu-order-list__option {
@@ -163,6 +179,11 @@
 }
 
 @media (pointer: coarse) {
+  .neu-pick-list__drag-handle,
+  .neu-order-list__drag-handle {
+    inline-size: 2rem;
+  }
+
   .neu-pick-list__column button,
   .neu-pick-list__actions button,
   .neu-order-list__item button,
