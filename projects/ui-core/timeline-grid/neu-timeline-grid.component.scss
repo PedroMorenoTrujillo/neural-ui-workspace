@@ -5,6 +5,8 @@ neu-timeline-grid {
 }
 
 .neu-timeline-grid {
+  container: neu-timeline-grid / inline-size;
+  --neu-timeline-grid-edge: 24px;
   display: grid;
   gap: var(--neu-space-4);
   width: 100%;
@@ -18,7 +20,6 @@ neu-timeline-grid {
     }
 
     .neu-timeline-grid__item {
-      margin: 24px 0;
       padding: 8px 10px;
     }
   }
@@ -30,7 +31,6 @@ neu-timeline-grid {
     }
 
     .neu-timeline-grid__item {
-      margin: 24px 0;
       padding: 14px 16px;
     }
   }
@@ -127,6 +127,7 @@ neu-timeline-grid {
 }
 
 .neu-timeline-grid__slot-button {
+  position: relative;
   appearance: none;
   display: block;
   width: 100%;
@@ -138,7 +139,22 @@ neu-timeline-grid {
   cursor: pointer;
 }
 
-.neu-timeline-grid__slot-button:hover {
+.neu-timeline-grid__edge {
+  position: absolute;
+  inset-inline: 0;
+  block-size: var(--neu-timeline-grid-edge);
+
+  &:first-child {
+    inset-block-start: 0;
+  }
+
+  &:last-child {
+    inset-block-end: 0;
+  }
+}
+
+.neu-timeline-grid__slot-button:empty:hover,
+.neu-timeline-grid__edge:hover {
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--neu-primary) 7%, var(--neu-surface-2)),
@@ -171,7 +187,7 @@ neu-timeline-grid {
   gap: 4px;
   min-width: 0;
   /* Leave an accessible 24px slot target above and below occupied columns. */
-  margin: 24px 0;
+  margin: var(--neu-timeline-grid-edge) 0;
   padding: 10px 12px;
   border: 1px solid transparent;
   border-radius: var(--neu-radius-lg);
@@ -222,6 +238,19 @@ neu-timeline-grid {
   .neu-timeline-grid__row {
     grid-template-columns: minmax(140px, 180px) minmax(0, 1fr);
     gap: var(--neu-space-3);
+  }
+}
+
+/* Leave room for the first activity even inside a narrow configurator. */
+@container neu-timeline-grid (max-width: 540px) {
+  .neu-timeline-grid__header,
+  .neu-timeline-grid__row {
+    grid-template-columns: min(34cqi, 160px) minmax(0, 1fr);
+    gap: var(--neu-space-2);
+  }
+
+  .neu-timeline-grid__row-label {
+    overflow-wrap: anywhere;
   }
 }
 

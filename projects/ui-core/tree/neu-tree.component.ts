@@ -202,7 +202,7 @@ export class NeuTreeComponent<T, K extends NeuTreeKey = string> {
   }
 
   protected isSelected(key: K): boolean {
-    return this.selectedTokens().has(treeToken(key));
+    return this.selection().mode === 'checkbox' ? this.checkboxState(key) === 'checked' : this.selectedTokens().has(treeToken(key));
   }
 
   protected checkboxState(key: K): TreeCheckboxState {
@@ -386,7 +386,9 @@ export class NeuTreeComponent<T, K extends NeuTreeKey = string> {
   }
 
   private proposeSelection(key: K, source: 'pointer' | 'keyboard'): void {
-    const change = proposeTreeSelection(this.model(), this.selection(), key, source);
+    const selection = this.selection();
+    const states = selection.mode === 'checkbox' ? this.checkboxStates() : undefined;
+    const change = proposeTreeSelection(this.model(), selection, key, source, states);
     if (change) this.selectionChange.emit(change);
   }
 

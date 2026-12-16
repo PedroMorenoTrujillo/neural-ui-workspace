@@ -74,6 +74,7 @@ export interface NeuTimelineGridSlotSelection {
               class="neu-timeline-grid__track"
               [style.gridTemplateColumns]="gridTemplateColumns()"
             >
+              @let occupied = occupiedColumns().get(row.id);
               @for (column of columns(); track column.id) {
                 <button
                   type="button"
@@ -84,7 +85,12 @@ export interface NeuTimelineGridSlotSelection {
                   [attr.aria-pressed]="isSlotSelected(row.id, column.id)"
                   [attr.data-slot-key]="slotKey(row.id, column.id)"
                   (click)="onSlotClick(row.id, column.id)"
-                ></button>
+                >
+                  @if (occupied?.has($index + 1)) {
+                    <span class="neu-timeline-grid__edge" aria-hidden="true"></span>
+                    <span class="neu-timeline-grid__edge" aria-hidden="true"></span>
+                  }
+                </button>
               }
 
               @for (item of validItems(row); track item.id) {
@@ -145,6 +151,19 @@ export class NeuTimelineGridComponent {
     return projected;
   });
 
+  protected readonly occupiedColumns = computed(() => {
+    const byRow = new Map<string, Set<number>>();
+    for (const [rowId, items] of this._validItemsByRow()) {
+      const occupied = new Set<number>();
+      for (const item of items) {
+        const { start, span } = this.itemPlacement(item);
+        for (let column = start; column < start + span; column++) occupied.add(column);
+      }
+      byRow.set(rowId, occupied);
+    }
+    return byRow;
+  });
+
   readonly gridTemplateColumns = computed(
     () =>
       `repeat(${Math.max(this.columns().length, 1)}, minmax(var(--neu-timeline-grid-min-column-width), 1fr))`,
@@ -154,13 +173,18 @@ export class NeuTimelineGridComponent {
     return this._validItemsByRow().get(row.id) ?? [];
   }
 
-  itemGridColumn(item: NeuTimelineGridItem): string {
+  private itemPlacement(item: NeuTimelineGridItem): { start: number; span: number } {
     const start = this._columnIndexMap().get(item.start) ?? 1;
     const requested = item.span ?? 1;
     const span = Math.min(
       Math.max(1, Number.isFinite(requested) ? Math.floor(requested) : 1),
       Math.max(1, this.columns().length - start + 1),
     );
+    return { start, span };
+  }
+
+  itemGridColumn(item: NeuTimelineGridItem): string {
+    const { start, span } = this.itemPlacement(item);
     return `${start} / span ${span}`;
   }
 

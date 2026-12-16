@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+## [2.5.4] - 2026-12-16
+
+### Fixed
+
+- Tree checkboxes now reflect the selection of enabled children up to the root. Selecting the last child checks the parent, and clearing a child updates affected ancestors. Unloaded branches stay partial.
+- TimelineGrid highlights only the hovered 24px edge above or below a scheduled item. Sticky labels adapt to narrow containers so the first activity remains clickable.
+- Accordion applies equal top and bottom padding to expanded content and still collapses fully.
+
 ## [2.5.3] - 2026-12-16
 
 ### Fixed
