@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+## [2.5.3] - 2026-12-16
+
+### Fixed
+
+- PickList and OrderList now place the drag handle before the item label, with a larger touch target and a muted handle on disabled rows. Reorder buttons remain on the right.
+- OrderList separates the filter from the items and skips the pointer-only drag handle during keyboard navigation.
+
 ## [2.5.2] - 2026-12-15
 
 ### Fixed

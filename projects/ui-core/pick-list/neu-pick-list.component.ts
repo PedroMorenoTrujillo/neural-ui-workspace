@@ -199,6 +199,17 @@ export class NeuOrderListItemDirective<T = NeuTransferItem> {
                 [neuDragTabIndex]="-1"
                 neuDragRole="listitem"
               >
+                @if (dragDrop()) {
+                  <span neuDragHandle class="neu-pick-list__drag-handle" aria-hidden="true">
+                    <neu-icon-outlet
+                      [icon]="iconDrag"
+                      [fallbackPath]="iconFallbackPath(iconDrag)"
+                      [fallbackText]="iconFallbackText(iconDrag)"
+                      size="1em"
+                      aria-hidden="true"
+                    />
+                  </span>
+                }
                 <button
                   type="button"
                   class="neu-pick-list__option"
@@ -220,13 +231,6 @@ export class NeuOrderListItemDirective<T = NeuTransferItem> {
                     {{ optionLabelOf(item) }}
                   }
                 </button>
-                @if (dragDrop()) {
-                  <span
-                    neuDragHandle
-                    class="neu-pick-list__drag-handle"
-                    aria-hidden="true"
-                  ><neu-icon-outlet [icon]="iconDrag" [fallbackPath]="iconFallbackPath(iconDrag)" [fallbackText]="iconFallbackText(iconDrag)" size="1em" aria-hidden="true" /></span>
-                }
                 @for (direction of directions; track direction) {
                   <button
                     neu-button
@@ -812,6 +816,17 @@ export class NeuPickListComponent<T = NeuTransferItem, V = NeuOptionValue<T>> {
             [neuDragKeyboard]="false"
             [neuDragTabIndex]="-1"
           >
+            @if (dragDrop()) {
+              <span neuDragHandle class="neu-order-list__drag-handle" aria-hidden="true">
+                <neu-icon-outlet
+                  [icon]="iconDrag"
+                  [fallbackPath]="iconFallbackPath(iconDrag)"
+                  [fallbackText]="iconFallbackText(iconDrag)"
+                  size="1em"
+                  aria-hidden="true"
+                />
+              </span>
+            }
             <button
               class="neu-order-list__option"
               type="button"
@@ -832,20 +847,6 @@ export class NeuPickListComponent<T = NeuTransferItem, V = NeuOptionValue<T>> {
                 <span>{{ optionLabelOf(item) }}</span>
               }
             </button>
-            @if (dragDrop()) {
-              <button
-                neu-button
-                neuDragHandle
-                class="neu-order-list__drag-handle"
-                type="button"
-                tone="neutral"
-                variant="ghost"
-                size="sm"
-                [iconOnly]="true"
-                [ariaLabel]="'Drag ' + optionLabelOf(item)"
-                [disabled]="isOptionDisabled(item)"
-              ><neu-icon-outlet [icon]="iconDrag" [fallbackPath]="iconFallbackPath(iconDrag)" [fallbackText]="iconFallbackText(iconDrag)" size="1em" aria-hidden="true" /></button>
-            }
             @for (direction of directions; track direction) {
               <button
                 neu-button
