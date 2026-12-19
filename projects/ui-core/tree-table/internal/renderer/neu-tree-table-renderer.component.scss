@@ -90,6 +90,8 @@ tr:focus-visible, button:focus-visible, input:focus-visible {
 }
 
 .neu-tree-table2__virtual-spacer > td {
+  // Virtual offsets must update atomically, even under global transition rules.
+  transition-property: none;
   border: 0;
   padding: 0;
 }
