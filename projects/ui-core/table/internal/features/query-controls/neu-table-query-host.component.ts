@@ -1,5 +1,5 @@
 import { isPlatformServer } from '@angular/common';
-import { Component, inject, input, makeStateKey, PLATFORM_ID, TransferState } from '@angular/core';
+import { Component, Directive, inject, input, makeStateKey, PLATFORM_ID, TransferState } from '@angular/core';
 import { NeuTableCheckboxComponent } from '../selection/neu-table-checkbox.component';
 import {
   NeuTableQueryControlsComponent,
@@ -7,6 +7,15 @@ import {
 } from './neu-table-query-controls.component';
 
 const serverControls = makeStateKey<boolean>('neu-table-query-controls-ssr');
+
+// A server without incremental hydration renders only a placeholder.
+// Advertise hydration to the browser only when the deferred content actually ran.
+@Directive({ selector: '[neuTableSsrControl]' })
+class NeuTableSsrControlDirective {
+  constructor() {
+    if (isPlatformServer(inject(PLATFORM_ID))) inject(TransferState).set(serverControls, true);
+  }
+}
 
 export interface TableSelectionControls {
   readonly checked: boolean;
@@ -20,12 +29,12 @@ export interface TableSelectionControls {
 /** SSR renders the optional controls; CSR does not require hydration providers. */
 @Component({
   selector: 'neu-table-query-host',
-  imports: [NeuTableQueryControlsComponent, NeuTableCheckboxComponent],
+  imports: [NeuTableQueryControlsComponent, NeuTableCheckboxComponent, NeuTableSsrControlDirective],
   template: `
     @if (controls().selection; as selection) {
       @if (hydrate) {
         @defer (on immediate; hydrate on immediate) {
-          <neu-table-checkbox [controls]="selection"
+          <neu-table-checkbox neuTableSsrControl [controls]="selection"
             (activate)="selection.activate($event)" (keydown.enter)="selection.enter($event)" />
         }
       } @else {
@@ -36,7 +45,7 @@ export interface TableSelectionControls {
       }
     } @else if (hydrate) {
       @defer (on immediate; hydrate on immediate) {
-        <neu-table-query-controls [controls]="controls()" />
+        <neu-table-query-controls neuTableSsrControl [controls]="controls()" />
       }
     } @else {
       @defer (on immediate) {
@@ -52,7 +61,6 @@ export class NeuTableQueryHostComponent {
 
   constructor() {
     const state = inject(TransferState);
-    if (isPlatformServer(inject(PLATFORM_ID))) state.set(serverControls, true);
-    this.hydrate = state.get(serverControls, false);
+    this.hydrate = isPlatformServer(inject(PLATFORM_ID)) || state.get(serverControls, false);
   }
 }

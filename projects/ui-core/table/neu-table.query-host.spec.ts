@@ -68,12 +68,23 @@ describe('Table optional query controls', () => {
     expect(fixture.nativeElement.querySelector('neu-table-query-controls')).toBeNull();
   });
 
-  it('transfers the SSR rendering choice through Angular public state', () => {
-    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
-    const server = TestBed.runInInjectionContext(() => new NeuTableQueryHostComponent());
-    expect((server as unknown as { hydrate: boolean }).hydrate).toBe(true);
-    const state = TestBed.inject(TransferState).toJson();
-    expect(JSON.parse(state)['neu-table-query-controls-ssr']).toBe(true);
+  it('only transfers the hydration flag after SSR rendered a deferred control', async () => {
+    TestBed.configureTestingModule({
+      imports: [NeuTableQueryHostComponent],
+      providers: [{ provide: PLATFORM_ID, useValue: 'server' }],
+      deferBlockBehavior: DeferBlockBehavior.Manual,
+    });
+    const fixture = TestBed.createComponent(NeuTableQueryHostComponent);
+    fixture.componentRef.setInput('controls', {
+      toggle: { expanded: false, label: 'Expand', controls: null, activate: vi.fn() },
+    });
+    fixture.detectChanges();
+    const state = TestBed.inject(TransferState);
+    const key = makeStateKey<boolean>('neu-table-query-controls-ssr');
+    expect(state.hasKey(key)).toBe(false);
+    const [block] = await fixture.getDeferBlocks();
+    await block.render(DeferBlockState.Complete);
+    expect(state.get(key, false)).toBe(true);
   });
 
   it('keeps restored selection controls operable with a rejected selection', async () => {

@@ -89,6 +89,18 @@ beforeEach(() =>
 );
 
 describe('NeuAutocompleteComponent', () => {
+  it('omits empty form names and keeps explicit names', () => {
+    const f = setup();
+    const input = f.nativeElement.querySelector('input') as HTMLInputElement;
+    expect(input.hasAttribute('name')).toBe(false);
+    f.componentRef.setInput('name', 'destination');
+    f.detectChanges();
+    expect(input.name).toBe('destination');
+    f.componentRef.setInput('name', '');
+    f.detectChanges();
+    expect(input.hasAttribute('name')).toBe(false);
+  });
+
   it('keeps an unconfirmed query when consumer suggestions change, then clears it on blur', async () => {
     const f = setup();
     f.componentRef.setInput('floatingLabel', true);

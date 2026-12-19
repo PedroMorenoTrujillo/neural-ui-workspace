@@ -202,7 +202,7 @@ export class NeuMenuComponent {
   }
 
   activate(item: NeuMenuItem, originalEvent?: Event): void {
-    if (!item.disabled) {
+    if (!item.disabled && item.visible !== false && !item.separator) {
       if (item.children?.length) {
         this.toggleExpanded(item);
         return;

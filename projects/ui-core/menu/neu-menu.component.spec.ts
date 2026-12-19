@@ -123,6 +123,25 @@ describe('NeuMenuComponent', () => {
     expect(fixture.nativeElement.querySelector('neu-badge').textContent.trim()).toBe('0');
   });
 
+  it('skips unavailable direct activations without requiring membership in the model', () => {
+    const menu = fixture.componentInstance;
+    const command = vi.fn();
+    const clicked = vi.spyOn(menu.itemClick, 'emit');
+    const expanded = vi.spyOn(menu.expandedKeysChange, 'emit');
+    const item = { key: 'direct', label: 'Direct', command };
+    menu.activate({ ...item, visible: false });
+    menu.activate({ ...item, separator: true });
+    menu.activate({ ...item, disabled: true });
+    menu.activate({ ...item, visible: false, children: [{ key: 'child', label: 'Child' }] });
+    expect(command).not.toHaveBeenCalled();
+    expect(clicked).not.toHaveBeenCalled();
+    expect(expanded).not.toHaveBeenCalled();
+
+    menu.activate(item);
+    expect(command).toHaveBeenCalledOnce();
+    expect(clicked).toHaveBeenCalledWith(item);
+  });
+
   it('emits item clicks', () => {
     const spy = vi.spyOn(fixture.componentInstance.itemClick, 'emit');
     fixture.nativeElement.querySelector('button').click();

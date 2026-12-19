@@ -193,6 +193,9 @@ try {
   });
   assert.ok((await page.locator('#n2-tree-virtual tr[data-node-key]').count()) <= 20);
   const virtualViewport = page.locator('#n2-tree-virtual .neu-tree-table2__viewport');
+  const globalTransition = await page.addStyleTag({
+    content: '#n2-tree-virtual * { transition-duration: 0.01ms !important; }',
+  });
   await virtualViewport.evaluate((viewport) => {
     viewport.scrollTop = 3_200;
     viewport.dispatchEvent(new Event('scroll'));
@@ -203,6 +206,13 @@ try {
     );
     return events.some((event) => event.startsWith('scroll:'));
   });
+  await virtualViewport.evaluate(async () => {
+    for (let frame = 0; frame < 10; frame++) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+  });
+  assert.equal(await virtualViewport.evaluate((viewport) => viewport.scrollTop), 3_200);
+  await globalTransition.evaluate((style) => style.remove());
   assert.ok((await page.locator('#n2-tree-virtual tr[data-node-key]').count()) <= 30);
   assert.equal(
     await page.locator('#n2-tree-virtual tr[data-node-key]').first().getAttribute('aria-rowindex'),
