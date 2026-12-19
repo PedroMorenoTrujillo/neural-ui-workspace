@@ -1,7 +1,35 @@
 import { TestBed } from '@angular/core/testing';
+import { NEURAL_LOCALE } from '@neural-ui/core/foundation';
 import { NeuFileManagerComponent, type NeuFileRequest } from './neu-file-manager.component';
 
 describe('File manager requests', () => {
+  for (const locale of ['es', 'en']) {
+    it(`names each file action in ${locale} and hides read-only actions`, () => {
+      TestBed.overrideProvider(NEURAL_LOCALE, { useValue: locale });
+      const f = TestBed.createComponent(NeuFileManagerComponent);
+      const files = ['informe.pdf', 'notas.txt'].map((name, i) => ({
+        kind: 'file' as const,
+        id: String(i),
+        parentId: null,
+        name,
+      }));
+      const actions = locale === 'es' ? ['Renombrar', 'Eliminar'] : ['Rename', 'Remove'];
+      const labels = () =>
+        Array.from((f.nativeElement as HTMLElement).querySelectorAll('.entry .actions button'), (el) =>
+          el.getAttribute('aria-label'),
+        );
+      f.componentRef.setInput('entries', files);
+      f.detectChanges();
+      expect(labels()).toEqual(files.flatMap((file) => actions.map((a) => a + ' ' + file.name)));
+      f.componentRef.setInput('entries', [{ ...files[0], readonly: true }, files[1]]);
+      f.detectChanges();
+      expect(labels()).toEqual(actions.map((a) => a + ' notas.txt'));
+      f.componentRef.setInput('readonly', true);
+      f.detectChanges();
+      expect(labels()).toEqual([]);
+    });
+  }
+
   it('navigates controlled entries, validates names and waits for the host', () => {
     const f = TestBed.createComponent(NeuFileManagerComponent);
     const folder = { kind: 'folder', id: '1', parentId: null, name: 'Work' } as const;

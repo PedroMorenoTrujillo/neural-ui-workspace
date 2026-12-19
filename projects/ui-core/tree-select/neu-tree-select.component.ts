@@ -215,7 +215,7 @@ export class NeuTreeSelectEmptyDirective {
             [attr.aria-level]="item.level + 1"
             [attr.aria-expanded]="item.hasChildren || item.lazy ? isExpanded(item.value) : null"
             [attr.aria-selected]="isSelected(item.value)"
-            [attr.aria-checked]="isMultiple() ? selectionState(item) : null"
+            [attr.aria-checked]="isMultiple() ? (selectionState(item) === 'mixed' ? 'mixed' : selectionState(item) === 'checked') : null"
             [attr.aria-disabled]="item.disabled ? 'true' : null"
             (focus)="setActiveIndex(index)"
             (keydown)="onNodeKeydown(item, index, $event)"

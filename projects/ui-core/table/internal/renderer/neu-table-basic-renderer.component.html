@@ -391,6 +391,11 @@
 
       @let state = metadata().loading ? 'loading' : metadata().error !== null ? 'error' : rows().length === 0 ? 'empty' : null;
       @if (state) {
+        @if (virtualizationOptions().enabled && spacerBefore() > 0) {
+          <tr class="neu-table2__virtual-spacer" aria-hidden="true">
+            <td [attr.colspan]="columnCount()" [style.block-size.px]="spacerBefore()"></td>
+          </tr>
+        }
         <tr class="neu-table2__state-row" [attr.data-state]="state">
           <td [attr.colspan]="columnCount()">
             <div class="neu-table2__state" [attr.role]="state === 'error' ? 'alert' : 'status'"
@@ -412,6 +417,11 @@
             </div>
           </td>
         </tr>
+        @if (virtualizationOptions().enabled && spacerAfter() > 0) {
+          <tr class="neu-table2__virtual-spacer" aria-hidden="true">
+            <td [attr.colspan]="columnCount()" [style.block-size.px]="spacerAfter()"></td>
+          </tr>
+        }
       } @else {
         @for (renderRow of pinnedStartRows(); track renderRow.track) {
           <ng-container

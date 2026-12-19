@@ -106,6 +106,7 @@ $drum-item-h: 36px;
 
 // ---- Trigger ----
 .neu-date-input__trigger {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: var(--neu-space-2);
@@ -255,6 +256,13 @@ $drum-item-h: 36px;
   flex-direction: column; // tiempo siempre debajo
   overflow: hidden;
   animation: neu-datepicker-in 0.12s ease;
+
+  &:not(.neu-date-input__panel--inline) {
+    box-sizing: border-box;
+    max-block-size: calc(100dvh - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
 
   // Para type="time" puro, orientación horizontal (solo el drum)
   &--time-only {

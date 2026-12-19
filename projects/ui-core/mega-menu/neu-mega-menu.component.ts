@@ -169,7 +169,7 @@ interface ValidatedMegaMenu {
                 </a>
               } @else {
                 <a #rootAction class="neu-mega-menu__root-action" [href]="root.url"
-                  [target]="root.target" [rel]="root.rel" [attr.title]="root.tooltip ?? null"
+                  [attr.target]="root.target ?? null" [attr.rel]="root.rel ?? null" [attr.title]="root.tooltip ?? null"
                   [attr.aria-current]="root.active ? 'page' : null"
                   [class.neu-mega-menu__root-action--active]="root.active"
                   (click)="activate(root, $event)">
@@ -242,7 +242,7 @@ interface ValidatedMegaMenu {
                               </a>
                             } @else {
                               <a class="neu-mega-menu__item-action" [href]="leaf.url"
-                                [target]="leaf.target" [rel]="leaf.rel"
+                                [attr.target]="leaf.target ?? null" [attr.rel]="leaf.rel ?? null"
                                 [attr.title]="leaf.tooltip ?? null"
                                 [attr.aria-current]="leaf.active ? 'page' : null"
                                 [class.neu-mega-menu__item-action--active]="leaf.active"

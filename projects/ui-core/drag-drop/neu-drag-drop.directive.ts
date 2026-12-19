@@ -315,7 +315,7 @@ export class NeuDraggableDirective<T = unknown> implements OnChanges, OnInit {
   protected readonly _disabled = computed(
     () => this.disabled() || !!this.dragDropGroup?.disabled(),
   );
-  private pointerDropAccepted = false;
+  private pointerSession = { accepted: false };
 
   constructor() {
     this.cdkDrag.started
@@ -398,7 +398,7 @@ export class NeuDraggableDirective<T = unknown> implements OnChanges, OnInit {
       scope: normalizeScope(this.scope()),
       effect: this.effect(),
       markPointerDropAccepted: () => {
-        this.pointerDropAccepted = true;
+        this.pointerSession.accepted = true;
       },
     };
   }
@@ -423,7 +423,7 @@ export class NeuDraggableDirective<T = unknown> implements OnChanges, OnInit {
   }
 
   private onPointerStart(event: CdkDragStart<DragEnvelope<T>>): void {
-    this.pointerDropAccepted = false;
+    this.pointerSession = { accepted: false };
     this.pointerActive.set(true);
     const envelope = event.source.data;
     this.dragStart.emit(this.eventBase(envelope, 'pointer', event.event));
@@ -441,10 +441,15 @@ export class NeuDraggableDirective<T = unknown> implements OnChanges, OnInit {
   private onPointerEnd(event: CdkDragEnd<DragEnvelope<T>>): void {
     this.pointerActive.set(false);
     const envelope = event.source.data;
-    this.dragEnd.emit({
-      ...this.eventBase(envelope, 'pointer', event.event),
-      distance: event.distance,
-      cancelled: !this.pointerDropAccepted,
+    // CDK emits ended before the destination's dropped callback in the same turn.
+    const session = this.pointerSession;
+    queueMicrotask(() => {
+      if (this.destroyRef.destroyed) return;
+      this.dragEnd.emit({
+        ...this.eventBase(envelope, 'pointer', event.event),
+        distance: event.distance,
+        cancelled: !session.accepted,
+      });
     });
   }
 }

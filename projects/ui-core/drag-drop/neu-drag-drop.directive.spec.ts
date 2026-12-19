@@ -439,7 +439,7 @@ describe('DragDrop public directives', () => {
     expect(fixture.componentInstance.drops).toEqual([]);
   });
 
-  it('reports whether a pointer drag ended inside an accepting zone', () => {
+  it('reports whether a pointer drag ended inside an accepting zone', async () => {
     const fixture = setup();
     const dragDebug = fixture.debugElement.query(By.directive(NeuDraggableDirective));
     const targetDebug = fixture.debugElement.queryAll(By.directive(NeuDropZoneDirective))[1];
@@ -454,9 +454,18 @@ describe('DragDrop public directives', () => {
       dropPoint: { x: 10, y: 10 },
       event: pointerUp,
     });
+    await Promise.resolve();
     expect(fixture.componentInstance.ends.at(-1)?.cancelled).toBe(true);
 
     cdkDrag.started.emit({ source: cdkDrag, event: new MouseEvent('mousedown') });
+    cdkDrag.ended.emit({
+      source: cdkDrag,
+      distance: { x: 20, y: 10 },
+      dropPoint: { x: 20, y: 10 },
+      event: pointerUp,
+    });
+
+    expect(fixture.componentInstance.ends).toHaveLength(1);
     cdkTarget.dropped.emit({
       item: cdkDrag,
       container: cdkTarget,
@@ -468,13 +477,7 @@ describe('DragDrop public directives', () => {
       dropPoint: { x: 20, y: 10 },
       event: pointerUp,
     });
-    cdkDrag.ended.emit({
-      source: cdkDrag,
-      distance: { x: 20, y: 10 },
-      dropPoint: { x: 20, y: 10 },
-      event: pointerUp,
-    });
-
+    await Promise.resolve();
     expect(fixture.componentInstance.drops.at(-1)).toMatchObject({
       previousIndex: 0,
       currentIndex: 1,

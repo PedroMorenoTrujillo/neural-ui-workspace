@@ -106,6 +106,7 @@ interface NeuKanbanKeyboardMove {
             @for (card of column.cards; track card.id; let cardIndex = $index) {
               <div class="neu-kanban__card-shell" cdkDrag [cdkDragData]="card"
                    [cdkDragDisabled]="card.disabled === true">
+                @let detailsId = cardDetailsId(card.id);
                 <article
                   class="neu-kanban__card"
                   cdkDragHandle
@@ -113,7 +114,7 @@ interface NeuKanbanKeyboardMove {
                   tabindex="0"
                    [attr.aria-label]="cardAriaLabel(card, column, cardIndex)"
                    [attr.aria-disabled]="card.disabled ? 'true' : null"
-                  [attr.aria-describedby]="instructionsId"
+                  [attr.aria-describedby]="cardDescriptions(card, detailsId)"
                   [attr.aria-pressed]="isKeyboardMoving(card.id) ? 'true' : 'false'"
                   [attr.aria-expanded]="isMoveMenuOpen(card.id)"
                   [attr.aria-controls]="moveActionsId(card.id)"
@@ -128,7 +129,7 @@ interface NeuKanbanKeyboardMove {
                     </div>
                     @if (card.priority) {
                       <span
-                        class="neu-kanban__priority"
+                        class="neu-kanban__priority" [id]="detailsId + '-priority'"
                         [class]="'neu-kanban__priority neu-kanban__priority--' + card.priority"
                       >
                         {{ card.priority }}
@@ -137,11 +138,11 @@ interface NeuKanbanKeyboardMove {
                   </div>
 
                   @if (card.description) {
-                    <p class="neu-kanban__description">{{ card.description }}</p>
+                    <p class="neu-kanban__description" [id]="detailsId + '-description'">{{ card.description }}</p>
                   }
 
                   @if (card.tags?.length) {
-                    <div class="neu-kanban__tags">
+                    <div class="neu-kanban__tags" [id]="detailsId + '-tags'">
                       @for (tag of card.tags; track tag) {
                         <span class="neu-kanban__tag">{{ tag }}</span>
                       }
@@ -159,12 +160,12 @@ interface NeuKanbanKeyboardMove {
                               {{ assigneeInitials(card.assignee) }}
                             }
                           </span>
-                          <span class="neu-kanban__assignee-name">{{ card.assignee.name }}</span>
+                          <span class="neu-kanban__assignee-name" [id]="detailsId + '-assignee'">{{ card.assignee.name }}</span>
                         }
                       </div>
 
                       @if (card.meta || card.dueDate) {
-                        <span class="neu-kanban__meta-value">{{ card.meta || card.dueDate }}</span>
+                        <span class="neu-kanban__meta-value" [id]="detailsId + '-meta'">{{ card.meta || card.dueDate }}</span>
                       }
                     </div>
                   }
@@ -297,6 +298,21 @@ export class NeuKanbanComponent {
     const card = event.item.data as NeuKanbanCard | undefined;
     if (!card) return;
     this.proposeMove(card.id, event.previousContainer.id, targetColumnId, event.currentIndex);
+  }
+
+  protected cardDetailsId(cardId: string): string {
+    return `${this.instructionsId}-details-${encodeURIComponent(cardId)}`;
+  }
+
+  protected cardDescriptions(card: NeuKanbanCard, id: string): string {
+    const ids: string[] = [];
+    if (card.priority) ids.push(id + '-priority');
+    if (card.description) ids.push(id + '-description');
+    if (card.tags?.length) ids.push(id + '-tags');
+    if (card.assignee) ids.push(id + '-assignee');
+    if (card.meta || card.dueDate) ids.push(id + '-meta');
+    ids.push(this.instructionsId);
+    return ids.join(' ');
   }
 
   protected cardAriaLabel(card: NeuKanbanCard, column: NeuKanbanColumn, index: number): string {

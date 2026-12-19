@@ -365,6 +365,21 @@ describe('NeuCascadeSelectComponent', () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it('names the trigger with its field label and current selection', () => {
+    fixture.componentRef.setInput('label', 'Department');
+    fixture.componentRef.setInput('options', [leaf(7, 'Design')]);
+    fixture.componentInstance.value.set(7);
+    fixture.detectChanges();
+    const trigger = fixture.nativeElement.querySelector('.neu-cascade-select__trigger');
+    expect(trigger.getAttribute('aria-label')).toBe('Department: Design');
+    fixture.componentRef.setInput('label', '');
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-label')).toBe('Design');
+    fixture.componentInstance.value.set(null);
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-label')).toBe('Select...');
+  });
+
   it('exposes accessible trigger, listbox, options and disabled state', () => {
     const component = fixture.componentInstance;
     fixture.componentRef.setInput('label', 'Department');
@@ -374,7 +389,7 @@ describe('NeuCascadeSelectComponent', () => {
       '.neu-cascade-select__trigger',
     ) as HTMLElement;
     expect(trigger.getAttribute('aria-haspopup')).toBe('listbox');
-    expect(trigger.getAttribute('aria-label')).toBe('Department');
+    expect(trigger.getAttribute('aria-label')).toBe('Department: Select...');
     expect(trigger.getAttribute('aria-disabled')).toBe('true');
     fixture.componentRef.setInput('disabled', false);
     component.openPanel();

@@ -348,6 +348,11 @@ neu-dialog {
   }
 }
 
+// Keep projected actions clear of the 44px resize handle, including in RTL.
+.neu-dialog__panel:has(> .neu-dialog__resize-handle) > [neu-dialog-footer] {
+  padding-inline-end: max(44px, var(--neu-space-5, 1.25rem));
+}
+
 // Footer inyectado con [neu-dialog-footer]
 [neu-dialog-footer] {
   display: flex;

@@ -304,6 +304,8 @@ describe('NeuUploaderComponent N2-009', () => {
     expect(touch).toHaveBeenCalledTimes(1);
     const dropzone = fixture.nativeElement.querySelector('.neu-uploader__dropzone');
     expect(dropzone.getAttribute('role')).toBe('button');
+    expect(dropzone.getAttribute('aria-label')).toContain(component.dropzoneLabel());
+    expect(dropzone.getAttribute('aria-label')).toContain(component.descriptionText());
     expect(dropzone.getAttribute('tabindex')).toBe('0');
   });
 

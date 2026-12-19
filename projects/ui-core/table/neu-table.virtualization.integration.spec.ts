@@ -317,6 +317,24 @@ describe('NeuTable virtual facade integration', () => {
     expect(instance.focusCell({ key: 100, columnId: 'name' })).toBe(false);
   });
 
+  it('preserves scroll geometry during a remote jump while the loading row is shown', async () => {
+    const fixture = TestBed.createComponent(RemoteVirtualHostComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const host = fixture.componentInstance;
+    const scrollHost = viewport(fixture);
+    host.metadata.update((value) => ({ ...value, loading: true }));
+    await fixture.whenStable();
+    await table(fixture).scrollTo({ index: 1_000 });
+    await fixture.whenStable();
+    expect(scrollHost.querySelector('tr[data-state="loading"]')).toBeTruthy();
+    const spacers = scrollHost.querySelectorAll<HTMLElement>('.neu-table2__virtual-spacer td');
+    expect(spacers).toHaveLength(2);
+    expect(parseFloat(spacers[0].style.blockSize)).toBeGreaterThan(0);
+    expect(parseFloat(spacers[1].style.blockSize)).toBeGreaterThan(0);
+    expect(scrollHost.scrollTop).toBe(20_000);
+  });
+
   it('keeps a satisfied remote hydration range silent, then dedupes viewport requests at 1M total', async () => {
     const fixture = TestBed.createComponent(RemoteVirtualHostComponent);
     fixture.detectChanges();

@@ -194,7 +194,9 @@ describe('NeuMegaMenuComponent — C3 navigation-first contract', () => {
     expect(panel.querySelectorAll('section')).toHaveLength(2);
     expect(Array.from(panel.querySelectorAll('h2')).map((node) => node.textContent)).toEqual(['Platform', 'Resources']);
     expect(panel.querySelector('a[href="/api"]')).toBeTruthy();
-    expect(panel.querySelector('a[href="https://example.test"]')).toBeTruthy();
+    const docs = panel.querySelector('a[href="https://example.test"]')!;
+    expect(docs.hasAttribute('target')).toBe(false);
+    expect(docs.hasAttribute('rel')).toBe(false);
     expect(panel.querySelector('[role="grid"], [role="menu"], [role="menuitem"]')).toBeNull();
     expect(rootButtons(fixture)[0].getAttribute('aria-controls')).toBe(panel.id);
   });
@@ -310,6 +312,8 @@ describe('NeuMegaMenuComponent — C3 navigation-first contract', () => {
     expect(fixture.nativeElement.querySelector('.neu-mega-menu__icon')).toBeTruthy();
     expect(fixture.nativeElement.querySelector('.neu-mega-menu__badge')?.textContent).toContain('2');
     const home = fixture.nativeElement.querySelector('a[href="#home"]') as HTMLAnchorElement;
+    expect(home.hasAttribute('target')).toBe(false);
+    expect(home.hasAttribute('rel')).toBe(false);
     home.addEventListener('click', (event) => event.preventDefault());
     home.click();
     expect(emitted).toHaveBeenCalledTimes(1);

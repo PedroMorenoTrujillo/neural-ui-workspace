@@ -96,7 +96,7 @@ interface SelectionPath<T> {
         [attr.aria-haspopup]="'listbox'"
         [attr.aria-expanded]="open() ? 'true' : 'false'"
         [attr.aria-controls]="panelId + '-listbox'"
-        [attr.aria-label]="label() || placeholder()"
+        [attr.aria-label]="triggerName()"
         [attr.aria-disabled]="isDisabled() ? 'true' : null"
         (click)="toggle()"
         (keydown)="onTriggerKeydown($any($event))"
@@ -369,6 +369,13 @@ export class NeuCascadeSelectComponent<
     const current = this.value();
     if (current === null) return null;
     return this.findSelectionPath(this.rootNodes(), current)?.node ?? null;
+  });
+
+  protected readonly triggerName = computed(() => {
+    const node = this.selectedNode();
+    const text = node ? this.optionLabelOf(node) : this.placeholder();
+    const label = this.label();
+    return label && text && label !== text ? `${label}: ${text}` : label || text;
   });
 
   toggle(): void {

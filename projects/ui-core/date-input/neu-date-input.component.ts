@@ -1,9 +1,11 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { ConnectedPosition, Overlay, OverlayModule } from '@angular/cdk/overlay';
 import {
+  afterNextRender,
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   ViewEncapsulation,
   computed,
   inject,
@@ -472,6 +474,7 @@ export class NeuDateInputControl<V = NeuDateAnyValue> implements FormValueContro
   readonly cleared = output<void>();
   readonly viewChange = output<NeuDateViewChangeEvent>();
 
+  private readonly injector = inject(Injector);
   private readonly doc = inject(DOCUMENT);
   private readonly overlay = inject(Overlay);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -1249,7 +1252,8 @@ export class NeuDateInputControl<V = NeuDateAnyValue> implements FormValueContro
     this.viewMonth.set(parsed.getUTCMonth());
     this.activeDate.set(next);
     this.emitViewChange(previous);
-    queueMicrotask(() => this.focusActiveCell());
+    // Crossing a month boundary replaces the grid before the target can receive focus.
+    afterNextRender(() => this.focusActiveCell(), { injector: this.injector });
   }
 
   private focusActiveCell(): void {

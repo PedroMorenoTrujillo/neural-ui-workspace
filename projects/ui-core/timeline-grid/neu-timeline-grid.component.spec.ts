@@ -190,6 +190,8 @@ describe('NeuTimelineGridComponent', () => {
       'neu-timeline-grid__item neu-timeline-grid__item--neutral',
     );
     expect(component.itemAriaLabel(ROWS[0], ROWS[0].items[0])).toBe('Design: Kickoff');
+    expect(component.itemAriaLabel(ROWS[0], { ...ROWS[0].items[0], subtitle: 'Setup', meta: '30m' }))
+      .toBe('Design: Kickoff Setup 30m');
     expect(component.slotAriaLabel(ROWS[0], COLUMNS[0])).toBe('Design: Mon');
     expect(component.slotKey('design', 'mon')).toBe('design:mon');
   });

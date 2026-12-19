@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+## [2.5.5] - 2026-12-19
+
+### Fixed
+
+- FileManager names each rename and remove action with the file name. TreeSelect uses valid checkbox states, and MegaMenu omits unset link attributes.
+- CascadeSelect announces the current value. Dock exposes badge information, Kanban describes card details, Calendar includes visible agenda notes, and TimelineGrid and Uploader retain visible text in accessible names.
+- Table clears explicit searches, keeps column resizing available during reordering, positions advanced filters in view and preserves scroll position while remote rows load.
+- DateInput keeps keyboard focus across month boundaries. Date and time panels scroll on short screens, and InlineEditor and Dialog actions remain clickable.
+- DragDrop reports accepted pointer drops before drag completion. Kanban limit badges and Table query actions have improved contrast.
+
 ## [2.5.4] - 2026-12-16
 
 ### Fixed
