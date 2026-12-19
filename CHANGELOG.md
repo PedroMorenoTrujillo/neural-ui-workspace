@@ -11,6 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+## [2.5.6] - 2026-12-19
+
+### Fixed
+
+- Menu ignores hidden and disabled items and separators during programmatic activation.
+- Autocomplete omits the form name when none is set, so submitting a form no longer sends a field named `null`.
+- TreeTable keeps the requested virtual scroll position when global CSS transitions are enabled.
+- Table marks deferred query controls for hydration only when the server rendered them.
+
 ## [2.5.5] - 2026-12-19
 
 ### Fixed
