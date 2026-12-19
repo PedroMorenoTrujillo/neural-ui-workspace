@@ -901,7 +901,9 @@ describe('NeuCalendarComponent', () => {
       id: 'notes', title: 'Planning', start: '2026-05-14T09:00:00', description: 'Bring notes',
     }]);
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Bring notes');
+    const button = fixture.nativeElement.querySelector('.neu-calendar__agenda-event');
+    expect(button.textContent).toContain('Bring notes');
+    expect(button.hasAttribute('aria-label')).toBe(false);
     const space = new KeyboardEvent('keydown', { key: ' ', cancelable: true });
     fixture.componentInstance.onDayKeydown(space, new Date('2026-05-14'));
     expect(space.defaultPrevented).toBe(true);

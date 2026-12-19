@@ -149,8 +149,12 @@ describe('NeuKanbanComponent controlled board', () => {
     expect(host.querySelectorAll('.neu-kanban__card')).toHaveLength(4);
     expect(card(host, 'a').getAttribute('role')).toBe('button');
     expect(card(host, 'a').tabIndex).toBe(0);
-    expect(card(host, 'a').getAttribute('aria-describedby'))
-      .toBe(host.querySelector('.neu-kanban__sr-only')?.id);
+    const descriptions = card(host, 'a').getAttribute('aria-describedby')!.split(' ');
+    expect(descriptions).toEqual([
+      card(host, 'a').querySelector('.neu-kanban__tags')?.id,
+      card(host, 'a').querySelector('.neu-kanban__assignee-name')?.id,
+      host.querySelector('.neu-kanban__sr-only')?.id,
+    ]);
     expect(host.querySelector('.neu-kanban__empty')?.textContent).toContain('Drop cards here');
     expect(host.textContent).toContain('AM');
     expect(host.textContent).toContain('urgent');
@@ -192,6 +196,9 @@ describe('NeuKanbanComponent controlled board', () => {
     ] }]);
     const host = fixture.nativeElement as HTMLElement;
     const rich = card(host, 'rich');
+    const details = rich.getAttribute('aria-describedby')!.split(' ').slice(0, -1);
+    expect(details.map(id => document.getElementById(id)?.textContent?.trim()))
+      .toEqual(['high', 'Check package', 'Ada Lovelace', 'Tomorrow']);
     expect(rich.querySelector('.neu-kanban__priority')?.textContent).toContain('high');
     expect(rich.querySelector('.neu-kanban__description')?.textContent).toContain('Check package');
     expect(rich.querySelector<HTMLImageElement>('.neu-kanban__avatar img')?.alt).toBe('Ada Lovelace');

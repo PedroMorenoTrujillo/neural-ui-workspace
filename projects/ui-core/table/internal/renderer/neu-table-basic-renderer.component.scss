@@ -27,6 +27,10 @@
   gap: var(--neu-table-space-xs, 0.25rem);
 }
 
+.neu-table2__builder-host:only-child {
+  margin-inline-start: auto;
+}
+
 .neu-table2__builder-host,
 th {
   position: relative;

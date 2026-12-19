@@ -510,6 +510,27 @@ describe('NeuTable 2 controlled query UI integration', () => {
     expect(search.value).toBe('');
   });
 
+  it('clears the visible search after a controlled explicit submission', async () => {
+    const fixture = TestBed.createComponent(QueryUiHostComponent);
+    fixture.componentInstance.accept = true;
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const native = fixture.nativeElement as HTMLElement;
+    const search = native.querySelector<HTMLInputElement>('.neu-table2__search input')!;
+    search.focus();
+    search.value = 'Sevilla';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    search.closest('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await fixture.whenStable();
+    expect(fixture.componentInstance.query().search).toBe('Sevilla');
+    expect(search.value).toBe('Sevilla');
+    native.querySelector<HTMLButtonElement>('button[aria-label="Clear table search"]')!.click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.query().search).toBe('');
+    expect(search.value).toBe('');
+  });
+
   it('keeps search/menu drafts ephemeral and preserves nested filter branches', async () => {
     const fixture = TestBed.createComponent(QueryUiHostComponent);
     fixture.detectChanges();

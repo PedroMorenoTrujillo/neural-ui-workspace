@@ -1203,6 +1203,25 @@ describe('NeuDateInputComponent', () => {
     expect(fixture.componentInstance.value()).toBe('2026-04-02');
   });
 
+  it('keeps focus inside the overlay when keyboard navigation replaces the month', async () => {
+    const fixture = create();
+    const component = fixture.componentInstance;
+    component.value.set(civilDate('2024-02-29'));
+    fixture.detectChanges();
+    component.open();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const day = document.querySelector<HTMLElement>('[data-civil-date="2024-02-29"]')!;
+    day.focus();
+    const touches = vi.fn();
+    component.touch.subscribe(touches);
+    day.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.activeElement?.getAttribute('data-civil-date')).toBe('2024-03-01');
+    expect(touches).not.toHaveBeenCalled();
+  });
+
   it('skips disabled days during keyboard movement', () => {
     const fixture = create();
     fixture.componentRef.setInput('disabledDates', [

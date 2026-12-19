@@ -345,11 +345,12 @@ describe('NeuTreeSelectComponent N2-019', () => {
     await fixture.whenStable();
     const root = document.querySelector<HTMLElement>('[data-neu-tree-select-index="0"]')!;
     expect(root.textContent).toContain('Engineering');
+    expect(root.getAttribute('aria-checked')).toBe('false');
     root.click();
     fixture.detectChanges();
     expect(component.value()).toEqual(['engineering', 'platform']);
     expect(component.value()).not.toContain('disabled');
-    expect(root.getAttribute('aria-checked')).toBe('checked');
+    expect(root.getAttribute('aria-checked')).toBe('true');
     (fixture.nativeElement.querySelector('.neu-tree-select__clear') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(component.value()).toEqual([]);

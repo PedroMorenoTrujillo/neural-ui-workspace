@@ -141,7 +141,7 @@ export type NeuFileRequest =
                   type="button"
                   variant="outline"
                   size="sm"
-                  [attr.aria-label]="(es ? 'Renombrar ' : 'Rename ') + entry.name"
+                  [ariaLabel]="(es ? 'Renombrar ' : 'Rename ') + entry.name"
                   (click)="begin('rename', entry, $event)"
                 >
                   {{ es ? 'Renombrar' : 'Rename' }}
@@ -151,7 +151,7 @@ export type NeuFileRequest =
                   type="button"
                   variant="ghost"
                   size="sm"
-                  [attr.aria-label]="(es ? 'Eliminar ' : 'Remove ') + entry.name"
+                  [ariaLabel]="(es ? 'Eliminar ' : 'Remove ') + entry.name"
                   (click)="begin('remove', entry, $event)"
                 >
                   {{ es ? 'Eliminar' : 'Remove' }}

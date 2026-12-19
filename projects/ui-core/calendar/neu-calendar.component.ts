@@ -342,7 +342,7 @@ function defaultCalendarLabels(locale: string): NeuCalendarLabels {
                   event.tone || 'brand'
                 }}"
                 [attr.title]="eventTooltip(event)"
-                [attr.aria-label]="eventTooltip(event)"
+                [attr.aria-label]="eventTpl() ? eventTooltip(event) : null"
                 (click)="onEventClick($event, event)"
               >
                 @if (eventTpl()) {

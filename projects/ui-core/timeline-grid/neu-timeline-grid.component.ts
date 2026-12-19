@@ -199,7 +199,8 @@ export class NeuTimelineGridComponent {
   }
 
   itemAriaLabel(row: NeuTimelineGridRow, item: NeuTimelineGridItem): string {
-    return `${row.label}: ${item.title}`;
+    const content = [item.title, item.subtitle, item.meta].filter(Boolean).join(' ');
+    return `${row.label}: ${content}`;
   }
 
   slotAriaLabel(row: NeuTimelineGridRow, column: NeuTimelineGridColumn): string {

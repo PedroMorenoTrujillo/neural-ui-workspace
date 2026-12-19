@@ -108,7 +108,7 @@ const FILE_STATUS_LABELS: Record<'en' | 'es', Record<NeuUploaderFileStatus, stri
           role="button"
           [attr.tabindex]="isInteractionBlocked() ? -1 : 0"
           [attr.aria-disabled]="isInteractionBlocked() ? 'true' : null"
-          [attr.aria-label]="dropzoneLabel()"
+          [attr.aria-label]="dropzoneName()"
           [attr.aria-describedby]="describedBy()"
           (click)="openFilePicker()"
           (keydown.enter)="onDropzoneKey($event)"
@@ -438,6 +438,11 @@ export class NeuUploaderComponent implements FormValueControl<readonly File[]> {
       parts.push(`${this.maxFileSizeTextLabel()}: ${this.formatBytes(this.maxFileSize() ?? 0)}`);
     }
     return parts.join(' · ');
+  });
+  protected readonly dropzoneName = computed(() => {
+    const label = this.dropzoneLabel();
+    const text = this.descriptionText();
+    return !text || label.includes(text) ? label : [label, text].filter(Boolean).join(': ');
   });
   readonly summaryText = computed(() => {
     const totalSize = this.fileItems().reduce((acc, item) => acc + item.size, 0);

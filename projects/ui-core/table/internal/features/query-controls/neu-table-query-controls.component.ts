@@ -401,7 +401,7 @@ export interface TableQueryControls {
     :host(.pagination) input {
       inline-size: 4.5rem;
     }
-    button,
+    button:not([neu-button]),
     input,
     select {
       font: inherit;
@@ -465,6 +465,9 @@ export class NeuTableQueryControlsComponent {
     const target = event.currentTarget as HTMLElement | null;
     const width = target?.closest('th')?.getBoundingClientRect().width;
     if (target === null || width === undefined) return;
+    // Prevent native column dragging from cancelling the resize pointer.
+    event.preventDefault();
+    target.focus({ preventScroll: true });
     target.setPointerCapture?.(event.pointerId);
     this.resizeGesture = { controls, startX: event.clientX, width, direction: this.resizeDirection(target) };
   }
@@ -511,6 +514,12 @@ export class NeuTableQueryControlsComponent {
     this.searchDraft.set(null);
     if (action !== 'cancel') state.propose(action === 'clear' ? '' : value);
     this.restoreSearch(control, state.appliedValue);
+    if (action === 'cancel') return;
+    // The host may accept or reject a controlled query. Read the applied value after rendering.
+    afterNextRender(() => {
+      const current = this.controls().search;
+      if (current && this.searchDraft() === null) this.restoreSearch(control, current.appliedValue);
+    }, { injector: this.injector });
   };
   private restoreSearch(control: NeuInputComponent, value: string): void {
     this.restoreControl(() => control.value.set(value));
