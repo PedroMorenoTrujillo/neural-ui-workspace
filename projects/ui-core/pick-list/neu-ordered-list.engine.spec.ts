@@ -25,19 +25,19 @@ const ids = (items: readonly Row[]) => items.map((item) => item.id);
 
 describe('private ordered-list engine', () => {
   it('permutes only visible slots and never mutates applied data', () => {
-    const next = reorderVisible(rows, [rows[1]!, rows[3]!], 'D', 0, keyOf, disabled);
+    const next = reorderVisible(rows, [rows[1]!, rows[3]!], 'D', 0, keyOf);
     expect(ids(next!)).toEqual(['A', 'D', 'C', 'B']);
     expect(ids(rows)).toEqual(['A', 'B', 'C', 'D']);
     expect(next).not.toBe(rows);
   });
 
   it('uses the same algorithm for unfiltered reorder and rejects no-ops', () => {
-    expect(ids(reorderVisible(rows, rows, 'D', 0, keyOf, disabled)!)).toEqual([
+    expect(ids(reorderVisible(rows, rows, 'D', 0, keyOf)!)).toEqual([
       'D', 'A', 'B', 'C',
     ]);
-    expect(reorderVisible(rows, rows, 'B', 1, keyOf, disabled)).toBeNull();
-    expect(reorderVisible(rows, rows, 'B', -1, keyOf, disabled)).toBeNull();
-    expect(reorderVisible(rows, rows, 'B', 1.5, keyOf, disabled)).toBeNull();
+    expect(reorderVisible(rows, rows, 'B', 1, keyOf)).toBeNull();
+    expect(reorderVisible(rows, rows, 'B', -1, keyOf)).toBeNull();
+    expect(reorderVisible(rows, rows, 'B', 1.5, keyOf)).toBeNull();
   });
 
   it('keeps hidden positions for top/bottom and skips single-visible no-ops', () => {
@@ -46,11 +46,19 @@ describe('private ordered-list engine', () => {
     expect(moveSelectedVisible(rows, [rows[3]!], ['D'], 'top', keyOf, disabled)).toBeNull();
   });
 
-  it('treats disabled visible items as movement barriers', () => {
+  it('moves disabled rows directly and lets a selection cross them without selecting them', () => {
     const applied: Row[] = [{ id: 'A' }, { id: 'locked', disabled: true }, { id: 'B' }];
-    expect(reorderVisible(applied, applied, 'B', 0, keyOf, disabled)).toBeNull();
-    expect(moveSelectedVisible(applied, applied, ['B'], 'top', keyOf, disabled)).toBeNull();
-    expect(reorderVisible(applied, applied, 'locked', 0, keyOf, disabled)).toBeNull();
+    expect(ids(reorderVisible(applied, applied, 'B', 0, keyOf)!)).toEqual(['B', 'A', 'locked']);
+    expect(ids(reorderVisible(applied, applied, 'locked', 0, keyOf)!)).toEqual(['locked', 'A', 'B']);
+    for (const move of ['up', 'down', 'top', 'bottom'] as const) {
+      const key = move === 'up' || move === 'top' ? 'B' : 'A';
+      const next = moveSelectedVisible(applied, applied, [key, 'locked'], move, keyOf, disabled);
+      expect(ids(next!)).toEqual({
+        up: ['A', 'B', 'locked'], down: ['locked', 'A', 'B'],
+        top: ['B', 'A', 'locked'], bottom: ['locked', 'B', 'A'],
+      }[move]);
+    }
+    expect(ids(applied)).toEqual(['A', 'locked', 'B']);
   });
 
   it('inserts before a visible anchor, after the last, or at full-array end', () => {
@@ -93,10 +101,10 @@ describe('private ordered-list engine', () => {
 
   it('rejects stale visible projections before a reorder or insertion can alter applied rows', () => {
     const stale = { id: 'missing' };
-    expect(reorderVisible(rows, [rows[0]!, stale], 'missing', 0, keyOf, disabled)).toBeNull();
+    expect(reorderVisible(rows, [rows[0]!, stale], 'missing', 0, keyOf)).toBeNull();
     expect(moveSelectedVisible(rows, [rows[0]!, stale], ['A'], 'bottom', keyOf, disabled)).toBeNull();
     expect(visibleAnchorIndex(rows, [stale], 0, keyOf)).toBeNull();
-    expect(reorderVisible(rows, rows, 'missing', 0, keyOf, disabled)).toBeNull();
+    expect(reorderVisible(rows, rows, 'missing', 0, keyOf)).toBeNull();
     expect(ids(rows)).toEqual(['A', 'B', 'C', 'D']);
   });
 });

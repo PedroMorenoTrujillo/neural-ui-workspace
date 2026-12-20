@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+### Changed
+
+- OrderList and PickList allow unselectable rows to move via arrows or drag handles. PickList includes them in move-all actions while keeping them out of selected-only transfers.
+- Range sliders reserve 44 px for touch interaction and keep the visible thumb at 18 px.
+
 ## [2.5.8] - 2026-12-20
 
 ### Fixed

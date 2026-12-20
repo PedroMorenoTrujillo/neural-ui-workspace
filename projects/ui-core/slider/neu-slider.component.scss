@@ -8,7 +8,7 @@ neu-slider[hidden] {
 // ============================================================
 
 $thumb-size: 18px;
-$hit-size: 24px;
+$hit-size: var(--_neu-slider-hit-size, 24px);
 $track-height: 4px;
 
 .neu-slider {
@@ -17,6 +17,10 @@ $track-height: 4px;
   gap: 8px;
   width: 100%;
   font-family: var(--neu-font-sans);
+
+  @media (pointer: coarse) {
+    --_neu-slider-hit-size: 44px;
+  }
 
   &--disabled {
     pointer-events: none;
