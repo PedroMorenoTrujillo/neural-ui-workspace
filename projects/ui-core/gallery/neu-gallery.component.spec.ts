@@ -195,10 +195,11 @@ describe('NeuGalleryComponent', () => {
       '.neu-gallery__preview',
     ) as HTMLButtonElement;
     fixture.componentInstance.openPreview(trigger);
-    expect(document.activeElement).toBe(trigger);
+    const preview = document.querySelector('.neu-iv') as HTMLElement;
+    // The modal owns Escape immediately, before the toolbar takes focus.
+    expect(document.activeElement).toBe(preview);
     fixture.detectChanges();
     await fixture.whenStable();
-    const preview = document.querySelector('.neu-iv') as HTMLElement;
     const controls = Array.from(preview.querySelectorAll<HTMLElement>('button, a[href]')).filter(
       (control) => !control.hasAttribute('disabled'),
     );

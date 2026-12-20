@@ -515,6 +515,8 @@ export class NeuImageViewerDirective implements OnDestroy {
       flip: (axis) => componentRef.instance._flipAxis(axis),
       resetTransform: () => componentRef.instance._resetTransform(),
     });
+    // Capture keyboard events until the toolbar receives focus after rendering.
+    componentRef.location.nativeElement.focus({ preventScroll: true });
     this.opened.emit();
   }
 
