@@ -151,7 +151,11 @@ describe('NeuVirtualListComponent fixed-height window', () => {
     expect(rows).toHaveLength(12);
     expect(rows[0].getAttribute('aria-posinset')).toBe('1');
     expect(rows[0].getAttribute('aria-setsize')).toBe('100');
-    expect(fixture.nativeElement.querySelectorAll('.neu-virtual-list__spacer')).toHaveLength(2);
+    const spacers = fixture.nativeElement.querySelectorAll('.neu-virtual-list__spacer');
+    expect(spacers).toHaveLength(2);
+    for (const spacer of spacers) {
+      expect(getComputedStyle(spacer).transitionProperty).toBe('none');
+    }
     expect(fixture.nativeElement.querySelectorAll('[aria-hidden="true"]')).toHaveLength(2);
   });
 

@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- VirtualList preserves the requested scroll position when global styles apply transitions to its spacers.
+- Table group buttons use the projected header as their accessible name when a custom template is provided.
 - ImageViewer and Gallery now handle Escape as soon as the preview opens, even before the toolbar receives focus. Closing restores focus to the trigger.
 
 ## [2.5.6] - 2026-12-19

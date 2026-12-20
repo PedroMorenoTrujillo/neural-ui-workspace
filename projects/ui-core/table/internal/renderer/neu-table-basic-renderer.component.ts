@@ -964,10 +964,12 @@ export class NeuTableBasicRendererComponent<
   };
   protected readonly queryGroupToggle = (node: NeuTableGroupNode<T>) => {
     const label = this.groupLabel(node.context);
+    const template = this.groupHeaderTemplate();
     return {
       expanded: node.context.expanded,
-      label,
-      template: this.groupHeaderTemplate(),
+      // Let the button derive its accessible name from the projected header.
+      label: template ? '' : label,
+      template,
       context: node.context,
       content: label,
       activate: (event: Event) => this.#toggleGroup(node.id, event),

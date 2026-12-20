@@ -1,5 +1,9 @@
 .neu-virtual-list { display: block; min-inline-size: 0; }
 .neu-virtual-list__viewport { overflow: auto; inline-size: 100%; }
-.neu-virtual-list__spacer { pointer-events: none; }
+.neu-virtual-list__spacer {
+  pointer-events: none;
+  // Apply virtual offsets atomically even under global transition rules.
+  transition-property: none;
+}
 .neu-virtual-list__item { box-sizing: border-box; inline-size: 100%; overflow: hidden; }
 .neu-virtual-list__empty { color: var(--neu-text-muted); }

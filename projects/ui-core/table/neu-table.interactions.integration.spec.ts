@@ -578,8 +578,11 @@ describe('NeuTable H editing, expansion and grouping integration', () => {
     const native = fixture.nativeElement as HTMLElement;
     const requestsBeforeToggle = host.dataRequests;
     expect(native.querySelectorAll('.neu-table2__group-row')).toHaveLength(2);
-    expect(native.textContent).toContain('Compiler loaded 2');
-    click(native.querySelector('.neu-table2__group-row button'));
+    const group = native.querySelector<HTMLButtonElement>('.neu-table2__group-row button')!;
+    expect(group.textContent).toContain('Compiler loaded 2');
+    expect(group.hasAttribute('aria-label')).toBe(false);
+    expect(group.getAttribute('aria-expanded')).toBe('false');
+    click(group);
     expect(host.groupingChanges).toHaveLength(1);
     expect(host.dataRequests).toBe(requestsBeforeToggle);
     host.grouping.set(host.groupingChanges[0].next);
