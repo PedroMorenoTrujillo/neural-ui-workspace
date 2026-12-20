@@ -92,7 +92,7 @@ const DEFAULT_COLOR_VALUE = serializeColor(DEFAULT_COLOR, 'hex', false, 210);
       [attr.aria-expanded]="_isOpen()"
       [attr.aria-controls]="_isOpen() ? panelId : null"
       aria-haspopup="dialog"
-      [attr.aria-label]="ariaLabel() || 'Color: ' + (_textValue() || text('not set', 'sin seleccionar'))"
+      [attr.aria-label]="triggerName()"
       [attr.aria-labelledby]="ariaLabelledBy() || null"
       [attr.aria-describedby]="ariaDescribedBy() || null"
       [attr.aria-required]="required() ? 'true' : null"
@@ -414,6 +414,11 @@ export class NeuColorPickerComponent implements FormValueControl<string> {
       ? serializeColor(this._color(), 'hex', this._serializeAlpha(), this._hueHint())
       : '',
   );
+  protected readonly triggerName = computed(() => {
+    const label = this.ariaLabel()?.trim() || 'Color: ' + (this._textValue() || this.text('not set', 'sin seleccionar'));
+    const hex = this._hexValue();
+    return !hex || label.includes(hex) ? label : `${label}: ${hex}`;
+  });
   protected readonly _displayText = computed(() => this._draft() ?? this._textValue());
   protected readonly _cssColor = computed(() =>
     this._hasValue() ? serializeColor(this._color(), 'rgb', true, this._hueHint()) : 'transparent',

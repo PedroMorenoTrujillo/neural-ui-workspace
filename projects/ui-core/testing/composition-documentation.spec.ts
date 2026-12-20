@@ -16,9 +16,9 @@ describe('composition documentation regressions', () => {
     f.componentRef.setInput('steps', [{ label: 'Contacto', completed: true }, { label: 'Entrega' }]);
     f.detectChanges();
     const button = f.nativeElement.querySelector('button');
-    expect(button.getAttribute('aria-label')).toBe('Contacto, paso 1 de 2, completado');
+    expect(button.getAttribute('aria-label')).toBe('Paso 1. Contacto (2 pasos), completado');
     document.documentElement.lang = 'en'; await Promise.resolve(); f.detectChanges();
-    expect(button.getAttribute('aria-label')).toBe('Contacto, step 1 of 2, completed');
+    expect(button.getAttribute('aria-label')).toBe('Step 1. Contacto (2 steps), completed');
   });
 
   it('next proposes a step without marking the current one completed', () => {

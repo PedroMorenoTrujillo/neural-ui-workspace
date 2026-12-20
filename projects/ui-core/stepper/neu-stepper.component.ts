@@ -92,7 +92,7 @@ export interface NeuStepperStep {
               <span class="neu-stepper__step-info">
                 <span class="neu-stepper__step-label">{{ step.label }}</span>
                 @if (step.description) {
-                  <span class="neu-stepper__step-desc">{{ step.description }}</span>
+                  <span class="neu-stepper__step-desc">&ngsp;{{ step.description }}</span>
                 }
               </span>
             </button>
@@ -145,8 +145,12 @@ export class NeuStepperComponent {
   readonly stepAriaLabel = (step: NeuStepperStep, index?: number) => {
     if (index === undefined) return this.stepTooltip(step);
     const es = this.activeLocale().toLowerCase().startsWith('es');
-    return this.stepTooltip(step) + (es ? `, paso ${index + 1} de ${this.steps().length}` : `, step ${index + 1} of ${this.steps().length}`)
-      + (this.isCompleted(index) ? (es ? ', completado' : ', completed') : '');
+    const position = (es ? 'Paso ' : 'Step ') + (index + 1);
+    const text = step.description ? `${step.label} ${step.description}` : step.label;
+    const count = this.steps().length;
+    const total = count > 1 ? ` (${count} ${es ? 'pasos' : 'steps'})` : '';
+    const completed = this.isCompleted(index) ? (es ? ', completado' : ', completed') : '';
+    return `${position}. ${text}${total}${completed}`;
   };
 
   goTo(i: number): void {
