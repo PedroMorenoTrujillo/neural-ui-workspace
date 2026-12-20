@@ -68,10 +68,10 @@ describe('NeuInlineEditorComponent N2-009', () => {
     expect(cancelled).not.toHaveBeenCalled();
   });
 
-  it('names the Neural edit trigger independently of its displayed value', async () => {
+  it('names the edit trigger with its displayed value and keeps the field label independent', async () => {
     const fixture = await setup({ value: 'Atlas', editLabel: 'Edit customer' });
     const trigger = fixture.nativeElement.querySelector('.neu-inline-editor__display') as HTMLButtonElement;
-    expect(trigger.getAttribute('aria-label')).toBe('Edit customer');
+    expect(trigger.getAttribute('aria-label')).toBe('Edit customer: Atlas');
     const pencil = trigger.querySelector('neu-icon-outlet svg')!;
     expect(pencil.getAttribute('viewBox')).toBe('0 0 24 24');
     expect(pencil.getAttribute('stroke-width')).toBe('1.75');
@@ -79,7 +79,18 @@ describe('NeuInlineEditorComponent N2-009', () => {
     expect(pencil.parentElement?.style.width).toBe('14px');
     fixture.componentRef.setInput('editLabel', 'Editar cliente');
     await detectStableChanges(fixture);
-    expect(trigger.getAttribute('aria-label')).toBe('Editar cliente');
+    expect(trigger.getAttribute('aria-label')).toBe('Editar cliente: Atlas');
+    fixture.componentRef.setInput('value', 'Nova');
+    await detectStableChanges(fixture);
+    expect(trigger.getAttribute('aria-label')).toBe('Editar cliente: Nova');
+    fixture.componentRef.setInput('editLabel', 'Editar cliente: Nova');
+    await detectStableChanges(fixture);
+    expect(trigger.getAttribute('aria-label')).toBe('Editar cliente: Nova');
+    fixture.componentRef.setInput('editLabel', 'Editar cliente');
+    await detectStableChanges(fixture);
+    trigger.click();
+    await detectStableChanges(fixture);
+    expect(fixture.nativeElement.querySelector('input').getAttribute('aria-label')).toBe('Editar cliente');
     fixture.destroy();
   });
 

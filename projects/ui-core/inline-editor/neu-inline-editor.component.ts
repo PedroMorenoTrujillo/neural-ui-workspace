@@ -149,7 +149,7 @@ interface NeuInlineEditorValueCommitEvent<V> {
         [size]="size()"
         [disabled]="disabled()"
         [attr.aria-readonly]="readonly() ? 'true' : null"
-        [ariaLabel]="editLabel()"
+        [ariaLabel]="displayName()"
         (click)="beginEdit()"
       >
         <span class="neu-inline-editor__value" [class.neu-inline-editor__value--empty]="isEmpty()">
@@ -218,6 +218,13 @@ export class NeuInlineEditorControl<V = string | number | null> implements FormV
   readonly displayValue = computed(() =>
     this.isEmpty() ? this.emptyLabel() : String(this.value()),
   );
+
+  protected readonly displayName = computed(() => {
+    const text = this.displayValue();
+    const label = this.editLabel()?.trim();
+    if (!label) return text;
+    return !text || label.includes(text) ? label : `${label}: ${text}`;
+  });
 
   constructor() {
     afterNextRender(() => {

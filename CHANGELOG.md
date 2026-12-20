@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+## [2.5.8] - 2026-12-20
+
+### Fixed
+
+- Stepper now announces the visible step number, title and description in order, preserving the completed state.
+- ColorPicker and InlineEditor now include the displayed colour or text in the trigger’s accessible name as the value changes.
+
 ## [2.5.7] - 2026-12-20
 
 ### Fixed

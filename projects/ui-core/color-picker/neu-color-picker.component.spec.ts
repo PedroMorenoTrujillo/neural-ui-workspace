@@ -37,6 +37,22 @@ describe('NeuColorPickerComponent N2-009', () => {
   );
   afterEach(() => vi.unstubAllGlobals());
 
+  it('keeps the displayed hex value in the trigger name as the colour changes', () => {
+    const fixture = setup({ value: '#175d95', ariaLabel: 'Accent colour' });
+    const trigger = fixture.nativeElement.querySelector('.neu-cp__trigger') as HTMLButtonElement;
+    expect(trigger.getAttribute('aria-label')).toBe('Accent colour: #175d95');
+    fixture.componentRef.setInput('value', '#223344');
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-label')).toBe('Accent colour: #223344');
+    fixture.componentRef.setInput('ariaLabel', 'Accent colour: #223344');
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-label')).toBe('Accent colour: #223344');
+    fixture.componentRef.setInput('ariaLabel', 'Accent colour');
+    fixture.componentRef.setInput('value', '');
+    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-label')).toBe('Accent colour');
+  });
+
   it('preserves the preset colour paint when resetting native button styling', async () => {
     await openPanel();
     const swatches = document.querySelectorAll<HTMLButtonElement>('.neu-cp__sw');

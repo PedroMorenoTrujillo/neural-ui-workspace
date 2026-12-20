@@ -26,11 +26,11 @@ describe('NeuStepperComponent', () => {
     try {
       const { f, comp } = mk();
       expect(comp.stepAriaLabel(STEPS[0])).toBe('Datos personales');
-      expect(comp.stepAriaLabel(STEPS[0], 0)).toContain('paso 1 de 3');
+      expect(comp.stepAriaLabel(STEPS[0], 0)).toBe('Paso 1. Datos personales (3 pasos)');
       document.documentElement.lang = 'en-US';
       await Promise.resolve();
       f.detectChanges();
-      expect(comp.stepAriaLabel(STEPS[0], 0)).toContain('step 1 of 3');
+      expect(comp.stepAriaLabel(STEPS[0], 0)).toBe('Step 1. Datos personales (3 steps)');
     } finally {
       document.documentElement.lang = previous;
     }
@@ -69,17 +69,19 @@ describe('NeuStepperComponent', () => {
     expect(f.nativeElement.textContent).toContain('Rellena tus datos');
   });
 
-  it('should expose label and description in aria-label', () => {
-    const steps: NeuStepperStep[] = [{ label: 'Paso 1', description: 'Rellena tus datos' }];
+  it('keeps the visible number, label and description together in the accessible name', () => {
+    const steps: NeuStepperStep[] = [{ label: 'Contact', description: 'Your details' }];
     const { f } = mk({ steps });
     const button: HTMLButtonElement = f.nativeElement.querySelector('.neu-stepper__step-btn');
-    expect(button.getAttribute('aria-label')).toBe('Paso 1 - Rellena tus datos, step 1 of 1');
+    expect(button.getAttribute('aria-label')).toBe('Step 1. Contact Your details');
+    expect(button.querySelector('.neu-stepper__step-info')?.textContent).toBe('Contact Your details');
   });
 
   it('should mark steps completed (i < activeStep)', () => {
     const { f } = mk({ activeStep: 2 });
     const completed = f.nativeElement.querySelectorAll('.neu-stepper__step--completed');
     expect(completed.length).toBeGreaterThan(0);
+    expect(completed[0].querySelector('button').getAttribute('aria-label')).toContain('completed');
   });
 
   it('should show connector--done for completed steps', () => {
