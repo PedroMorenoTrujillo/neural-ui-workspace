@@ -481,6 +481,24 @@ describe('NeuImageViewerDirective', () => {
     dir.close();
   });
 
+  it('handles Escape on the first frame and keeps focus on the trigger after rendering', async () => {
+    const f = TestBed.createComponent(HostForDirective);
+    f.detectChanges();
+    await f.whenStable();
+    const trigger = f.nativeElement.querySelector('img') as HTMLImageElement;
+    trigger.focus();
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    const viewer = document.querySelector('neu-image-viewer-overlay');
+    expect(viewer).not.toBeNull();
+    expect(viewer!.contains(document.activeElement)).toBe(true);
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
+    expect(document.querySelector('neu-image-viewer-overlay')).toBeNull();
+    await f.whenStable();
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it('opens from Enter, focuses the modal toolbar, and restores the trigger on close', async () => {
     const f = TestBed.createComponent(HostForDirective);
     f.detectChanges();

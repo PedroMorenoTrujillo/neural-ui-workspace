@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+## [2.5.7] - 2026-12-20
+
+### Fixed
+
+- ImageViewer and Gallery now handle Escape as soon as the preview opens, even before the toolbar receives focus. Closing restores focus to the trigger.
+
 ## [2.5.6] - 2026-12-19
 
 ### Fixed
