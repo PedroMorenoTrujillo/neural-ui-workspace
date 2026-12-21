@@ -182,6 +182,25 @@ describe('N2-C2 ordered DnD contract', () => {
     expect(values(proposed)).toEqual(['H1', 'H2', 'X']);
   });
 
+  it('PickList moves a disabled row between lists via drag or filtered move all', () => {
+    const locked = row('locked', 'match locked', true);
+    const fixture = pick([row('A'), locked], [row('B')]);
+    const component = fixture.componentInstance;
+    const proposals = vi.spyOn(component.itemsChange, 'emit');
+    fixture.componentRef.setInput('filter', true);
+    component.setFilter('source', 'match');
+    fixture.detectChanges();
+    component.toggleSource('locked');
+    expect(component.hasSourceSelection()).toBe(false);
+    expect(component.hasMovableSourceItems()).toBe(true);
+    component.moveAllToTarget();
+    component.onDrop(drop(component.dragData(locked, 'source'), 0), 'target');
+    expect(proposals.mock.calls.map(([items]) => [values(items.source), values(items.target)])).toEqual([
+      [['A'], ['B', 'locked']], [['A'], ['locked', 'B']],
+    ]);
+    expect(values(component.source())).toEqual(['A', 'locked']);
+  });
+
   it('PickList transfer buttons append in source order and moveAllScope respects the filter', () => {
     const fixture = pick([row('A', 'match A'), row('B'), row('C', 'match C')]);
     fixture.componentRef.setInput('filter', true);
@@ -280,7 +299,22 @@ describe('N2-C2 ordered DnD contract', () => {
     expect(values(applied)).toEqual(['A', 'B', 'C', 'D']);
   });
 
-  it('OrderList blocks disabled barriers and indexless drops', () => {
+  it('keeps focus on a movable arrow after a disabled row reaches the boundary', async () => {
+    const locked = row('locked', 'Locked', true);
+    const fixture = order([row('A'), locked]);
+    fixture.componentInstance.orderChange.subscribe((items) => fixture.componentRef.setInput('items', items));
+    const host: HTMLElement = fixture.nativeElement;
+    const item = host.querySelectorAll('.neu-order-list__item')[1]!;
+    const [up, down] = item.querySelectorAll<HTMLButtonElement>('button[neu-button]');
+    up!.focus();
+    up!.click();
+    await fixture.whenStable();
+    expect(up!.disabled).toBe(true);
+    expect(document.activeElement).toBe(down);
+    expect(item.querySelector('.neu-order-list__option')?.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('OrderList allows crossing and dragging disabled rows but rejects indexless drops', () => {
     const applied = [row('A'), row('locked', 'match locked', true), row('B', 'match B')];
     const fixture = order(applied);
     fixture.componentRef.setInput('selectionKeys', ['B']);
@@ -288,8 +322,11 @@ describe('N2-C2 ordered DnD contract', () => {
     const proposals = vi.spyOn(fixture.componentInstance.orderChange, 'emit');
     fixture.componentInstance.moveSelection('top');
     fixture.componentInstance.onDrop(orderDrop(applied[2], 0));
+    fixture.componentInstance.onDrop(orderDrop(applied[1], 0));
     fixture.componentInstance.onDrop(orderDrop(applied[2]));
-    expect(proposals).not.toHaveBeenCalled();
+    expect(proposals.mock.calls.map(([items]) => values(items))).toEqual([
+      ['B', 'A', 'locked'], ['B', 'A', 'locked'], ['locked', 'A', 'B'],
+    ]);
   });
 
   it('OrderList rejects duplicate keys without selecting an arbitrary first row', () => {

@@ -92,7 +92,7 @@ describe('NeuPickListComponent', () => {
     expect(buttons[0].disabled).toBe(true);
     expect(buttons[1].disabled).toBe(true);
     expect(buttons[2].disabled).toBe(false);
-    expect(buttons[3].disabled).toBe(true);
+    expect(buttons[3].disabled).toBe(false);
   });
 
   it('reorders a row without selecting or transferring it and preserves controlled selection', () => {
@@ -147,13 +147,16 @@ describe('NeuPickListComponent', () => {
     expect(component.target()[0]).toBe(one);
   });
 
-  it('disables row actions at disabled barriers and when identities are ambiguous', () => {
+  it('allows disabled rows to move but rejects ambiguous identities', () => {
     fixture.componentRef.setInput('source', [alpha, { value: 'locked', label: 'Locked', disabled: true }, beta]);
     fixture.detectChanges();
     const actions = fixture.nativeElement.querySelectorAll(
       '.neu-pick-list__column:first-child .neu-pick-list__item-move',
     ) as NodeListOf<HTMLButtonElement>;
-    expect([...actions].every((button) => button.disabled)).toBe(true);
+    expect([...actions].map((button) => button.disabled)).toEqual([true, false, false, false, false, true]);
+    const changed = vi.spyOn(fixture.componentInstance.sourceChange, 'emit');
+    actions[2]!.click();
+    expect(changed.mock.calls[0]![0].map((item) => item.value)).toEqual(['locked', 'a', 'b']);
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
     fixture.componentRef.setInput('source', [alpha, { ...alpha }]);
     fixture.detectChanges();
@@ -245,6 +248,8 @@ describe('NeuPickListComponent', () => {
   it('keeps action selection after an unapplied transfer proposal', () => {
     const component = fixture.componentInstance;
     component.toggleTarget('d');
+    expect(component.hasTargetSelection()).toBe(false);
+    fixture.componentRef.setInput('targetSelectionKeys', ['d']);
     component.moveToSource();
     expect(component.targetSelection().size).toBe(0);
     expect(component.sourceChange.emit).toBeTruthy();
@@ -384,13 +389,15 @@ describe('NeuPickListComponent', () => {
     expect(primitiveTargetChange).toHaveBeenLastCalledWith(['write']);
   });
 
-  it('does not move disabled items through the public transfer methods', () => {
+  it('excludes disabled items from selection but includes them in move all', () => {
     const component = fixture.componentInstance;
     const sourceChange = vi.spyOn(component.sourceChange, 'emit');
     component.toggleTarget('d');
     component.moveToSource();
     expect(component.target().map((item) => item.value)).toEqual(['d']);
     expect(sourceChange).not.toHaveBeenCalled();
+    component.moveAllToSource();
+    expect(sourceChange).toHaveBeenCalledWith([alpha, beta, ...component.target()]);
   });
 
   it('filters without mutating inputs and moves all visible eligible items', () => {
@@ -737,7 +744,7 @@ describe('NeuOrderListComponent', () => {
     expect(changed).toHaveBeenLastCalledWith([items[1], items[0], items[2]]);
   });
 
-  it('supports generic labels and prevents a disabled item from reordering', async () => {
+  it('moves a disabled item by its generic accessor while keeping selection disabled', async () => {
     await TestBed.configureTestingModule({ imports: [NeuOrderListComponent] }).compileComponents();
     const fixture = TestBed.createComponent(NeuOrderListComponent) as ComponentFixture<
       NeuOrderListComponent<{ id: number; name: string; disabled?: boolean }, number>
@@ -756,10 +763,12 @@ describe('NeuOrderListComponent', () => {
 
     expect(fixture.componentInstance['optionLabelOf'](items[0]!)).toBe('Alpha');
     fixture.componentInstance.move(1, 1);
-    expect(changed).not.toHaveBeenCalled();
-    expect(
-      (fixture.nativeElement.querySelectorAll('button')[2] as HTMLButtonElement).disabled,
-    ).toBe(true);
+    expect(changed).toHaveBeenCalledWith([items[0], items[2], items[1]]);
+    const option = fixture.nativeElement.querySelectorAll('.neu-order-list__option')[1];
+    expect(option.disabled).toBe(true);
+    const selection = vi.spyOn(fixture.componentInstance.selectionChange, 'emit');
+    fixture.componentInstance.toggle(items[1]!);
+    expect(selection).not.toHaveBeenCalled();
   });
 
   it('supports controlled selection, filtering and bounded block moves', async () => {

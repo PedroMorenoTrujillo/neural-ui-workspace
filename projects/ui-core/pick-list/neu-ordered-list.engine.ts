@@ -64,14 +64,11 @@ export function reorderVisible<T, K>(
   draggedKey: K,
   destinationIndex: number,
   keyOf: (item: T) => K,
-  disabled: (item: T) => boolean,
 ): T[] | null {
   if (!Number.isInteger(destinationIndex) || destinationIndex < 0 || !visible.length) return null;
   const from = visible.findIndex((item) => Object.is(keyOf(item), draggedKey));
   const to = Math.min(destinationIndex, visible.length - 1);
-  if (from < 0 || from === to || disabled(visible[from]!)) return null;
-  for (let index = Math.min(from, to); index <= Math.max(from, to); index++)
-    if (index !== from && disabled(visible[index]!)) return null;
+  if (from < 0 || from === to) return null;
   const slots = visibleSlots(applied, visible, keyOf);
   if (!slots) return null;
   const ordered = [...visible];
@@ -80,7 +77,7 @@ export function reorderVisible<T, K>(
   return projectVisible(applied, slots, ordered);
 }
 
-/** Selected toolbar movement over visible, disabled-bounded segments. */
+/** Only selectable rows participate in the selection. All visible rows can change position. */
 export function moveSelectedVisible<T, K>(
   applied: readonly T[],
   visible: readonly T[],
@@ -93,26 +90,19 @@ export function moveSelectedVisible<T, K>(
   if (!slots) return null;
   const selectedTokens = new Set(selected.map(keyToken));
   const chosen = (item: T) => !disabled(item) && selectedTokens.has(keyToken(keyOf(item)));
-  const ordered = [...visible];
+  let ordered = [...visible];
   if (move === 'up') {
     for (let index = 1; index < ordered.length; index++)
-      if (chosen(ordered[index]!) && !chosen(ordered[index - 1]!) && !disabled(ordered[index - 1]!))
+      if (chosen(ordered[index]!) && !chosen(ordered[index - 1]!))
         [ordered[index - 1], ordered[index]] = [ordered[index]!, ordered[index - 1]!];
   } else if (move === 'down') {
     for (let index = ordered.length - 2; index >= 0; index--)
-      if (chosen(ordered[index]!) && !chosen(ordered[index + 1]!) && !disabled(ordered[index + 1]!))
+      if (chosen(ordered[index]!) && !chosen(ordered[index + 1]!))
         [ordered[index], ordered[index + 1]] = [ordered[index + 1]!, ordered[index]!];
   } else {
-    let start = 0;
-    while (start < ordered.length) {
-      let end = start;
-      while (end < ordered.length && !disabled(ordered[end]!)) end++;
-      const segment = ordered.slice(start, end);
-      const chosenItems = segment.filter(chosen);
-      const rest = segment.filter((item) => !chosen(item));
-      ordered.splice(start, segment.length, ...(move === 'top' ? [...chosenItems, ...rest] : [...rest, ...chosenItems]));
-      start = end + 1;
-    }
+    const chosenItems = ordered.filter(chosen);
+    const rest = ordered.filter((item) => !chosen(item));
+    ordered = move === 'top' ? chosenItems.concat(rest) : rest.concat(chosenItems);
   }
   if (ordered.every((item, index) => item === visible[index])) return null;
   return projectVisible(applied, slots, ordered);

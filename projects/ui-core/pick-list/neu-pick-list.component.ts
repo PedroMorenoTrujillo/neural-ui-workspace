@@ -71,6 +71,24 @@ function listIconText(key: string): string | null {
   return key === iconDrag ? '⋮⋮' : null;
 }
 
+// At the first or last position the pressed arrow can become disabled.
+function createMoveClickHandler() {
+  const injector = inject(Injector);
+  return (event: MouseEvent) => {
+    event.stopPropagation();
+    const button = event.currentTarget as HTMLButtonElement | null;
+    if (!button || button.ownerDocument.activeElement !== button) return;
+    afterNextRender(() => {
+      const doc = button.ownerDocument;
+      if (!button.isConnected || (doc.activeElement !== doc.body && doc.activeElement !== button)) return;
+      const next = button.disabled
+        ? button.parentElement?.querySelector<HTMLButtonElement>(':scope > button[neu-button]:enabled')
+        : button;
+      next?.focus();
+    }, { injector });
+  };
+}
+
 export interface NeuTransferItem {
   value: string;
   label: string;
@@ -193,7 +211,6 @@ export class NeuOrderListItemDirective<T = NeuTransferItem> {
                 [class.neu-pick-list__item--draggable]="dragDrop()"
                 [neuDraggable]="dragData(item, location)"
                 neuDragScope="neu-pick-list"
-                [neuDraggableDisabled]="isOptionDisabled(item)"
                 [neuDragPointer]="dragDrop()"
                 [neuDragKeyboard]="false"
                 [neuDragTabIndex]="-1"
@@ -242,7 +259,7 @@ export class NeuOrderListItemDirective<T = NeuTransferItem> {
                     [iconOnly]="true"
                     [ariaLabel]="itemMoveLabel(item, direction)"
                     [disabled]="!canMoveItem(location, index, direction)"
-                    (click)="$event.stopPropagation(); moveItem(location, index, direction)"
+                    (click)="onMoveClick($event); moveItem(location, index, direction)"
                   >
                     <neu-icon-outlet [icon]="moveIcon(direction === -1 ? 'up' : 'down')" [fallbackPath]="iconFallbackPath(moveIcon(direction === -1 ? 'up' : 'down'))" [fallbackText]="iconFallbackText(moveIcon(direction === -1 ? 'up' : 'down'))" size="1em" aria-hidden="true" />
                   </button>
@@ -281,6 +298,7 @@ export class NeuOrderListItemDirective<T = NeuTransferItem> {
   styleUrl: './neu-pick-list.component.scss',
 })
 export class NeuPickListComponent<T = NeuTransferItem, V = NeuOptionValue<T>> {
+  protected readonly onMoveClick = createMoveClickHandler();
   protected readonly iconFallbackPath = listIconPath;
   protected readonly iconFallbackText = listIconText;
   protected readonly iconDrag = iconDrag;
@@ -293,6 +311,7 @@ export class NeuPickListComponent<T = NeuTransferItem, V = NeuOptionValue<T>> {
   readonly target = input<readonly T[]>([]);
   readonly optionLabel = input<NeuOptionLabelAccessor<T> | null>(null);
   readonly optionValue = input<NeuOptionValueAccessor<T, V> | null>(null);
+  /** Disables selection only. Individual rows remain movable. */
   readonly optionDisabled = input<NeuOptionDisabledAccessor<T> | null>(null);
   readonly sourceHeader = input('Available');
   readonly targetHeader = input('Selected');
@@ -421,16 +440,10 @@ export class NeuPickListComponent<T = NeuTransferItem, V = NeuOptionValue<T>> {
     this.transfer('target', this.selectedSet('target'));
   }
   moveAllToTarget(): void {
-    this.transfer(
-      'source',
-      this.valuesOf(this.moveAllScope() === 'filtered' ? this.visibleSource() : this.source()),
-    );
+    this.transfer('source', this.valuesOf(this.allCandidates('source')), 'all');
   }
   moveAllToSource(): void {
-    this.transfer(
-      'target',
-      this.valuesOf(this.moveAllScope() === 'filtered' ? this.visibleTarget() : this.target()),
-    );
+    this.transfer('target', this.valuesOf(this.allCandidates('target')), 'all');
   }
 
   protected hasLocationSelection(location: NeuListLocation): boolean {
@@ -496,8 +509,7 @@ export class NeuPickListComponent<T = NeuTransferItem, V = NeuOptionValue<T>> {
     if (this.duplicate()) return false;
     const visible = this.columnItems(location);
     const destination = index + direction;
-    return index >= 0 && index < visible.length && destination >= 0 && destination < visible.length &&
-      !this.isOptionDisabled(visible[index]!) && !this.isOptionDisabled(visible[destination]!);
+    return index >= 0 && index < visible.length && destination >= 0 && destination < visible.length;
   }
 
   protected moveItem(location: NeuListLocation, index: number, direction: -1 | 1): void {
@@ -510,7 +522,6 @@ export class NeuPickListComponent<T = NeuTransferItem, V = NeuOptionValue<T>> {
       this.optionValueOf(visible[index]!),
       index + direction,
       (item) => this.optionValueOf(item),
-      (item) => this.isOptionDisabled(item),
     );
     if (next) this.commit(
       location === 'source' ? next : [...this.source()],
@@ -557,8 +568,7 @@ export class NeuPickListComponent<T = NeuTransferItem, V = NeuOptionValue<T>> {
       neuOptionValuesEqual(this.optionValueOf(item), draggedKey),
     );
     const appliedIndex = this.indexOf(sourceItems, payload.item);
-    if (previousIndex < 0 || appliedIndex < 0 || this.isOptionDisabled(sourceItems[appliedIndex]!))
-      return;
+    if (previousIndex < 0 || appliedIndex < 0) return;
     let nextSource: T[];
     let nextTarget: T[];
     const currentIndex = Math.min(
@@ -572,7 +582,6 @@ export class NeuPickListComponent<T = NeuTransferItem, V = NeuOptionValue<T>> {
         draggedKey,
         currentIndex,
         (item) => this.optionValueOf(item),
-        (item) => this.isOptionDisabled(item),
       );
       if (!reordered) return;
       nextSource = target === 'source' ? reordered : [...this.source()];
@@ -652,10 +661,10 @@ export class NeuPickListComponent<T = NeuTransferItem, V = NeuOptionValue<T>> {
     );
   }
   hasMovableSourceItems(): boolean {
-    return !this.duplicate() && this.allCandidates('source').some((item) => !this.isOptionDisabled(item));
+    return !this.duplicate() && this.allCandidates('source').length > 0;
   }
   hasMovableTargetItems(): boolean {
-    return !this.duplicate() && this.allCandidates('target').some((item) => !this.isOptionDisabled(item));
+    return !this.duplicate() && this.allCandidates('target').length > 0;
   }
 
   private toggleLocation(location: NeuListLocation, value: V): void {
@@ -676,7 +685,7 @@ export class NeuPickListComponent<T = NeuTransferItem, V = NeuOptionValue<T>> {
     }
   }
 
-  private transfer(from: NeuListLocation, selected: Set<V>): void {
+  private transfer(from: NeuListLocation, selected: Set<V>, scope: 'selected' | 'all' = 'selected'): void {
     if (!this.validIdentity()) return;
     const sourceItems = from === 'source' ? this.source() : this.target();
     const targetItems = from === 'source' ? this.target() : this.source();
@@ -685,7 +694,7 @@ export class NeuPickListComponent<T = NeuTransferItem, V = NeuOptionValue<T>> {
       targetItems,
       [...selected],
       (item) => this.optionValueOf(item),
-      (item) => this.isOptionDisabled(item),
+      (item) => scope === 'selected' && this.isOptionDisabled(item),
     );
     if (!proposal) return;
     const movedKey = this.optionValueOf(proposal.target[targetItems.length]!);
@@ -811,7 +820,6 @@ export class NeuPickListComponent<T = NeuTransferItem, V = NeuOptionValue<T>> {
             [neuDraggable]="item"
             neuDragScope="neu-order-list"
             neuDragRole="group"
-            [neuDraggableDisabled]="isOptionDisabled(item)"
             [neuDragPointer]="dragDrop()"
             [neuDragKeyboard]="false"
             [neuDragTabIndex]="-1"
@@ -857,7 +865,7 @@ export class NeuPickListComponent<T = NeuTransferItem, V = NeuOptionValue<T>> {
                 [iconOnly]="true"
                 [ariaLabel]="itemMoveLabel(item, direction)"
                 [disabled]="!canMove(index, direction)"
-                (click)="$event.stopPropagation(); move(index, direction)"
+                (click)="onMoveClick($event); move(index, direction)"
               >
                 <neu-icon-outlet [icon]="direction === -1 ? iconArrowUp : iconArrowDown" [fallbackPath]="iconFallbackPath(direction === -1 ? iconArrowUp : iconArrowDown)" [fallbackText]="iconFallbackText(direction === -1 ? iconArrowUp : iconArrowDown)" size="1em" aria-hidden="true" />
               </button>
@@ -893,6 +901,7 @@ export class NeuPickListComponent<T = NeuTransferItem, V = NeuOptionValue<T>> {
   styleUrl: './neu-pick-list.component.scss',
 })
 export class NeuOrderListComponent<T = NeuTransferItem, V = NeuOptionValue<T>> {
+  protected readonly onMoveClick = createMoveClickHandler();
   protected readonly iconFallbackPath = listIconPath;
   protected readonly iconFallbackText = listIconText;
   protected readonly iconArrowUp = iconArrowUp;
@@ -904,6 +913,7 @@ export class NeuOrderListComponent<T = NeuTransferItem, V = NeuOptionValue<T>> {
   readonly items = input<readonly T[]>([]);
   readonly optionLabel = input<NeuOptionLabelAccessor<T> | null>(null);
   readonly optionValue = input<NeuOptionValueAccessor<T, V> | null>(null);
+  /** Disables selection only. Individual rows remain movable. */
   readonly optionDisabled = input<NeuOptionDisabledAccessor<T> | null>(null);
   readonly selectionKeys = input<readonly V[] | undefined>(undefined);
   readonly filter = input(false);
@@ -975,7 +985,6 @@ export class NeuOrderListComponent<T = NeuTransferItem, V = NeuOptionValue<T>> {
       this.optionValueOf(visible[index]!),
       index + direction,
       (item) => this.optionValueOf(item),
-      (item) => this.isOptionDisabled(item),
     );
     if (next) this.orderChange.emit(next);
   }
@@ -983,13 +992,7 @@ export class NeuOrderListComponent<T = NeuTransferItem, V = NeuOptionValue<T>> {
     if (this.duplicate()) return false;
     const visible = this.visibleItems();
     const target = index + direction;
-    return (
-      index >= 0 &&
-      target >= 0 &&
-      target < visible.length &&
-      !this.isOptionDisabled(visible[index]!) &&
-      !this.isOptionDisabled(visible[target]!)
-    );
+    return index >= 0 && index < visible.length && target >= 0 && target < visible.length;
   }
   toggle(item: T): void {
     if (!this.validIdentity() || this.isOptionDisabled(item)) return;
@@ -1040,7 +1043,6 @@ export class NeuOrderListComponent<T = NeuTransferItem, V = NeuOptionValue<T>> {
       key,
       currentIndex,
       (candidate) => this.optionValueOf(candidate),
-      (candidate) => this.isOptionDisabled(candidate),
     );
     if (!next) return;
     this.orderChange.emit(next);
