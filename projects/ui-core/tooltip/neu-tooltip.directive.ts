@@ -9,11 +9,15 @@ import {
   inject,
   input,
   signal,
+  effect,
+  TemplateRef,
+  Renderer2,
 } from '@angular/core';
+import { addAriaReferencedId, removeAriaReferencedId } from '@angular/cdk/a11y';
 import { Overlay, OverlayRef } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 import { ConnectedPosition } from '@angular/cdk/overlay';
-import { NeuTooltipOverlayComponent } from './neu-tooltip.component';
+import { NeuTooltipOverlayComponent, type NeuTooltipTemplateContext } from './neu-tooltip.component';
 import { NeuIdGenerator } from '@neural-ui/core/internal';
 
 export type NeuTooltipPosition = 'top' | 'bottom' | 'left' | 'right';
@@ -30,12 +34,9 @@ export type NeuTooltipPosition = 'top' | 'bottom' | 'left' | 'right';
  */
 @Directive({
   selector: '[neuTooltip]',
-  host: {
-    '[attr.aria-describedby]': '_isVisible() ? _tooltipId : null',
-  },
 })
 export class NeuTooltipDirective implements OnDestroy, OnInit {
-  readonly neuTooltip = input.required<string>();
+  readonly neuTooltip = input.required<string | TemplateRef<NeuTooltipTemplateContext>>();
   readonly neuTooltipPosition = input<NeuTooltipPosition>('top');
   readonly neuTooltipDisabled = input<boolean>(false);
 
@@ -54,6 +55,22 @@ export class NeuTooltipDirective implements OnDestroy, OnInit {
   private _tooltipRef: ComponentRef<NeuTooltipOverlayComponent> | null = null;
   private _hideTimeout: ReturnType<typeof setTimeout> | null = null;
   protected readonly _isVisible = signal(false);
+
+  private readonly _renderer = inject(Renderer2);
+  private _listeners: (() => void)[] = [];
+  private _resizeObserver?: ResizeObserver;
+
+  constructor() {
+    effect(() => {
+      if (!this._isVisible()) return;
+      const content = this.neuTooltip();
+      if (!content || this.neuTooltipDisabled()) {
+        this._detach();
+        return;
+      }
+      this._tooltipRef?.setInput('text', content);
+    });
+  }
 
   ngOnInit(): void {
     const host = this._elementRef.nativeElement;
@@ -75,12 +92,33 @@ export class NeuTooltipDirective implements OnDestroy, OnInit {
     this._createOverlay();
     const portal = new ComponentPortal(NeuTooltipOverlayComponent, null, this._injector);
     this._tooltipRef = this._overlayRef!.attach(portal);
-    this._tooltipRef!.setInput('text', this.neuTooltip());
-    this._tooltipRef!.setInput('tooltipId', this._tooltipId);
+    const trigger = this._elementRef.nativeElement;
+    this._tooltipRef.setInput('context', { $implicit: trigger, trigger });
+    this._tooltipRef.setInput('text', this.neuTooltip());
+    addAriaReferencedId(trigger, 'aria-describedby', this._tooltipId);
+    const overlay = this._overlayRef!;
+    if (typeof ResizeObserver !== 'undefined') {
+      this._resizeObserver = new ResizeObserver(() => {
+        if (overlay.hasAttached()) overlay.updatePosition();
+      });
+      this._resizeObserver.observe(this._tooltipRef.location.nativeElement);
+    }
+    // Subscribe only while open. Leave other keys to any parent overlay.
+    this._listeners = [
+      this._renderer.listen('document', 'keydown.escape', (event: KeyboardEvent) => this.dismiss(event)),
+      this._renderer.listen(overlay.overlayElement, 'mouseenter', () => this.show()),
+      this._renderer.listen(overlay.overlayElement, 'mouseleave', () => this.onMouseLeave()),
+    ];
+    this._tooltipRef.setInput('tooltipId', this._tooltipId);
     this._isVisible.set(true);
   }
 
   @HostListener('mouseleave')
+  protected onMouseLeave(): void {
+    const trigger = this._elementRef.nativeElement;
+    if (trigger !== trigger.ownerDocument.activeElement) this.hide();
+  }
+
   @HostListener('blur')
   hide(): void {
     if (this._hideTimeout) clearTimeout(this._hideTimeout);
@@ -92,10 +130,6 @@ export class NeuTooltipDirective implements OnDestroy, OnInit {
     if (!(event instanceof KeyboardEvent) || !this._isVisible()) return;
     event.preventDefault();
     event.stopPropagation();
-    if (this._hideTimeout) {
-      clearTimeout(this._hideTimeout);
-      this._hideTimeout = null;
-    }
     this._detach();
   }
 
@@ -105,6 +139,8 @@ export class NeuTooltipDirective implements OnDestroy, OnInit {
     const positionStrategy = this._overlay
       .position()
       .flexibleConnectedTo(this._elementRef)
+      .withViewportMargin(8)
+      .withGrowAfterOpen(true)
       .withPositions(this._getPositions());
 
     this._overlayRef = this._overlay.create({
@@ -149,6 +185,14 @@ export class NeuTooltipDirective implements OnDestroy, OnInit {
   }
 
   private _detach(): void {
+    if (this._hideTimeout) clearTimeout(this._hideTimeout);
+    for (const remove of this._listeners) remove();
+    this._listeners = [];
+    this._resizeObserver?.disconnect();
+    this._resizeObserver = undefined;
+    if (this._isVisible()) {
+      removeAriaReferencedId(this._elementRef.nativeElement, 'aria-describedby', this._tooltipId);
+    }
     const overlayRef = this._overlayRef;
     this._overlayRef = null;
     this._tooltipRef = null;
@@ -158,11 +202,6 @@ export class NeuTooltipDirective implements OnDestroy, OnInit {
   }
 
   ngOnDestroy(): void {
-    if (this._hideTimeout) clearTimeout(this._hideTimeout);
-    this._hideTimeout = null;
-    this._isVisible.set(false);
-    this._overlayRef?.dispose();
-    this._overlayRef = null;
-    this._tooltipRef = null;
+    this._detach();
   }
 }

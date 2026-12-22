@@ -1,14 +1,16 @@
 .neu-tooltip-panel {
-  pointer-events: none;
+  pointer-events: auto;
 }
 
 .neu-tooltip {
   display: block;
+  min-width: 0;
   animation: neu-tooltip-in 150ms ease forwards;
 }
 
 .neu-tooltip__text {
   display: inline-block;
+  box-sizing: border-box;
   padding: var(--neu-space-2) var(--neu-space-3);
   background: var(--neu-tooltip-bg, #0f172a);
   color: var(--neu-tooltip-fg, #ffffff);
@@ -21,6 +23,11 @@
   white-space: normal;
   max-width: min(280px, calc(100vw - 16px));
   overflow-wrap: anywhere;
+}
+
+.neu-tooltip__text img {
+  max-width: 100%;
+  height: auto;
 }
 
 @keyframes neu-tooltip-in {

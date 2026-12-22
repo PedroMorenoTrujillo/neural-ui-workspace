@@ -22,6 +22,25 @@ class TestHostComponent {
 })
 class DisabledTooltipHost {}
 
+@Component({
+  imports: [NeuTooltipDirective],
+  template: `
+    <ng-template #hint let-host let-trigger="trigger">
+      <strong>{{ host.id }}</strong>
+      <span>{{ trigger.dataset.label }} {{ count() }}</span>
+    </ng-template>
+    <button id="report" data-label="Rows" aria-describedby="help"
+      [neuTooltip]="rich() ? hint : plain()" [neuTooltipDisabled]="disabled()">Report</button>
+    <span id="help">Existing description</span>
+  `,
+})
+class RichTooltipHost {
+  rich = signal(true);
+  count = signal(3);
+  plain = signal('<em>literal</em>');
+  disabled = signal(false);
+}
+
 describe('NeuTooltipDirective', () => {
   let fixture: ComponentFixture<TestHostComponent>;
   let host: TestHostComponent;
@@ -33,6 +52,45 @@ describe('NeuTooltipDirective', () => {
     fixture = TestBed.createComponent(TestHostComponent);
     host = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  it('renders bindings and both trigger aliases, switches to escaped text and preserves existing descriptions', async () => {
+    const view = TestBed.createComponent(RichTooltipHost);
+    view.detectChanges();
+    const button: HTMLButtonElement = view.nativeElement.querySelector('button');
+    button.focus();
+    await view.whenStable();
+    const tip = document.querySelector<HTMLElement>('.neu-tooltip')!;
+    expect(tip.querySelector('strong')?.textContent).toBe('report');
+    expect(tip.textContent).toContain('Rows 3');
+    expect(button.getAttribute('aria-describedby')).toBe('help ' + tip.id);
+    expect(document.activeElement).toBe(button);
+    view.componentInstance.count.set(7);
+    await view.whenStable();
+    expect(tip.textContent).toContain('Rows 7');
+    view.componentInstance.rich.set(false);
+    await view.whenStable();
+    expect(tip.textContent).toContain('<em>literal</em>');
+    expect(tip.querySelector('em, strong')).toBeNull();
+    view.componentInstance.disabled.set(true);
+    await view.whenStable();
+    expect(button.getAttribute('aria-describedby')).toBe('help');
+    expect(tip.isConnected).toBe(false);
+  });
+
+  it('dismisses hover-only hints from outside the host and releases listeners', () => {
+    const view = TestBed.createComponent(RichTooltipHost);
+    view.detectChanges();
+    const button: HTMLButtonElement = view.nativeElement.querySelector('button');
+    button.dispatchEvent(new Event('mouseenter'));
+    view.detectChanges();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(button.getAttribute('aria-describedby')).toBe('help');
+    expect(document.querySelector('.neu-tooltip')).toBeNull();
+    button.dispatchEvent(new Event('mouseenter'));
+    view.destroy();
+    expect(button.getAttribute('aria-describedby')).toBe('help');
+    expect(document.querySelector('.neu-tooltip')).toBeNull();
   });
 
   it('should attach directive to button', () => {
