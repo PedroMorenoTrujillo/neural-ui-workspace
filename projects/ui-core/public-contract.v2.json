@@ -1473,7 +1473,8 @@
       "types": "./types/neural-ui-core-tooltip.d.ts",
       "exports": [
         "./tooltip#NeuTooltipDirective",
-        "./tooltip#NeuTooltipPosition"
+        "./tooltip#NeuTooltipPosition",
+        "./tooltip#NeuTooltipTemplateContext"
       ]
     },
     {
@@ -46084,7 +46085,7 @@
           "required": true,
           "static": false,
           "status": "SUPPORTED",
-          "signature": "readonly neuTooltip: import(\"@angular/core\").InputSignal<string>;"
+          "signature": "readonly neuTooltip: import(\"@angular/core\").InputSignal<string | TemplateRef<NeuTooltipTemplateContext>>;"
         },
         {
           "id": "./tooltip#NeuTooltipDirective.input:neuTooltipDisabled",
@@ -46164,6 +46165,32 @@
       "status": "SUPPORTED",
       "signature": "type NeuTooltipPosition = 'top' | 'bottom' | 'left' | 'right';",
       "members": []
+    },
+    {
+      "id": "./tooltip#NeuTooltipTemplateContext",
+      "entrypoint": "./tooltip",
+      "name": "NeuTooltipTemplateContext",
+      "kind": "interface",
+      "status": "SUPPORTED",
+      "signature": "interface NeuTooltipTemplateContext {\n}",
+      "members": [
+        {
+          "id": "./tooltip#NeuTooltipTemplateContext.property:$implicit",
+          "name": "$implicit",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly $implicit: HTMLElement;"
+        },
+        {
+          "id": "./tooltip#NeuTooltipTemplateContext.property:trigger",
+          "name": "trigger",
+          "kind": "property",
+          "static": false,
+          "status": "SUPPORTED",
+          "signature": "readonly trigger: HTMLElement;"
+        }
+      ]
     },
     {
       "id": "./tour#NeuTourComponent",
@@ -70127,7 +70154,7 @@
       "kind": "input",
       "required": true,
       "status": "SUPPORTED",
-      "signature": "readonly neuTooltip: import(\"@angular/core\").InputSignal<string>;"
+      "signature": "readonly neuTooltip: import(\"@angular/core\").InputSignal<string | TemplateRef<NeuTooltipTemplateContext>>;"
     },
     {
       "id": "./tooltip#NeuTooltipDirective.input:neuTooltipDisabled",
@@ -72367,22 +72394,22 @@
   ],
   "summary": {
     "entrypoints": 117,
-    "exportedDeclarations": 942,
+    "exportedDeclarations": 943,
     "declarationKinds": {
       "class": 23,
       "component": 115,
       "directive": 122,
       "function": 60,
-      "interface": 302,
+      "interface": 303,
       "reexport": 48,
       "service": 12,
       "token": 5,
       "type": 208,
       "variable": 47
     },
-    "publicSymbols": 5737,
+    "publicSymbols": 5740,
     "statuses": {
-      "SUPPORTED": 3658,
+      "SUPPORTED": 3661,
       "COMPATIBILITY": 0,
       "DEPRECATED": 0,
       "INTERNAL/UNSUPPORTED": 2034,

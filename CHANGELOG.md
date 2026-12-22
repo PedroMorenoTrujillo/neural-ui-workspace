@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+## [2.6.0] - 2026-12-22
+
+### Added
+
+- Tooltip accepts Angular templates with the trigger as the implicit and named context. Plain strings remain escaped. Dynamic content updates the overlay position and existing descriptions are preserved.
+
 ## [2.5.9] - 2026-12-21
 
 ### Changed
