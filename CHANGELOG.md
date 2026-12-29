@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- next release -->
 
+## [2.6.1] - 2026-12-29
+
+### Fixed
+
+- NumberInput edits currency amounts without symbols, grouping or padded zeros. Home and End move the caret during currency editing, and malformed pasted currency no longer joins digits across a symbol. Blur restores localized formatting without rounding the model.
+
 ## [2.6.0] - 2026-12-22
 
 ### Added
