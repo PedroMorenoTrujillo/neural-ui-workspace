@@ -198,6 +198,112 @@ describe('NeuNumberInputComponent', () => {
     expect(native(fixture).value).toBe(formatted);
   });
 
+  function currencyField(locale = 'es-ES', currency = 'EUR') {
+    const fixture = create();
+    fixture.componentRef.setInput('formatOptions', { locale, style: 'currency', currency });
+    fixture.componentRef.setInput('value', 650);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  it('edits the exact amount, keeping currency in aria-valuetext and the blurred display', () => {
+    const fixture = currencyField();
+    const input = native(fixture);
+    const changes = vi.fn();
+    fixture.componentInstance.value.subscribe(changes);
+    const formatted = input.value;
+    expect(formatted).toContain('€');
+    input.focus();
+    fixture.detectChanges();
+    expect(input.value).toBe('650');
+    expect(input.getAttribute('aria-valuetext')).toBe(formatted);
+    expect(changes).not.toHaveBeenCalled();
+    input.setSelectionRange(3, 3);
+    input.setRangeText('5454', 3, 3, 'end');
+    input.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    fixture.detectChanges();
+    expect(input.value).toBe('6505454');
+    expect(changes).toHaveBeenCalledExactlyOnceWith(6505454);
+    input.blur();
+    expect(input.value).toContain('6.505.454,00');
+    expect(input.value).toContain('€');
+    expect(changes).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps selection, Home and End native in currency editing while arrows still step', () => {
+    const fixture = currencyField();
+    fixture.componentRef.setInput('min', 0);
+    fixture.componentRef.setInput('max', 651);
+    fixture.componentRef.setInput('step', 0.5);
+    fixture.detectChanges();
+    const input = native(fixture);
+    input.focus();
+    fixture.detectChanges();
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, 3]);
+    const press = (key: string, shiftKey = false) => input.dispatchEvent(
+      new KeyboardEvent('keydown', { key, shiftKey, bubbles: true, cancelable: true }),
+    );
+    expect(press('End')).toBe(true);
+    expect(press('Home', true)).toBe(true);
+    expect(fixture.componentInstance.value()).toBe(650);
+    expect(press('ArrowUp')).toBe(false);
+    fixture.detectChanges();
+    expect(input.value).toBe('650,5');
+    press('Enter');
+    expect(input.value).toBe('650,5');
+    fixture.componentRef.setInput('value', -1234.567);
+    fixture.detectChanges();
+    expect(input.value).toBe('-1234,567');
+    input.blur();
+    expect(input.value).toContain('-1234,57');
+    expect(fixture.componentInstance.value()).toBe(-1234.567);
+  });
+
+  it.each([
+    ['es-ES', 'EUR', '1.234,50 €', '1234,5', 1234.5],
+    ['en-US', 'USD', '-$1,234.50', '-1234.5', -1234.5],
+    ['fr-FR', 'EUR', '1 234,50 €', '1234,5', 1234.5],
+  ] as const)('keeps pasted %s currency out of the editable text', (locale, code, raw, text, amount) => {
+    const fixture = currencyField(locale, code);
+    const detail = vi.fn();
+    fixture.componentInstance.inputDetail.subscribe(detail);
+    native(fixture).focus();
+    edit(fixture, raw);
+    expect(native(fixture).value).toBe(text);
+    expect(detail).toHaveBeenCalledExactlyOnceWith({ rawText: raw, state: 'valid', value: amount });
+    expect(fixture.componentInstance.value()).toBe(amount);
+  });
+
+  it.each(['650,00 €5454', '€', '650 €€', '1.234,56.78 €'])(
+    'rejects malformed currency %s without joining digits or clearing the amount',
+    (rawText) => {
+      const fixture = currencyField();
+      const detail = vi.fn();
+      fixture.componentInstance.inputDetail.subscribe(detail);
+      native(fixture).focus();
+      edit(fixture, rawText);
+      expect(native(fixture).value).toBe('650');
+      expect(detail).toHaveBeenCalledExactlyOnceWith({ rawText, state: 'invalid', value: 650 });
+      expect(fixture.componentInstance.value()).toBe(650);
+    },
+  );
+
+  it('accepts a decimal keyboard dot without treating pasted grouping as a decimal', () => {
+    const fixture = currencyField();
+    const input = native(fixture);
+    input.focus();
+    input.value = '12.';
+    input.setSelectionRange(3, 3);
+    input.dispatchEvent(new InputEvent('input', { data: '.', inputType: 'insertText' }));
+    expect(input.value).toBe('12,');
+    expect(input.selectionStart).toBe(3);
+    expect(fixture.componentInstance.value()).toBe(650);
+    edit(fixture, '12,5');
+    expect(fixture.componentInstance.value()).toBe(12.5);
+    edit(fixture, '');
+    expect(fixture.componentInstance.value()).toBeNull();
+  });
+
   it('parses pasted de-DE currency without leaking the formatted string into value', () => {
     const fixture = TestBed.createComponent(NeuNumberInputComponent);
     fixture.componentRef.setInput('formatOptions', {

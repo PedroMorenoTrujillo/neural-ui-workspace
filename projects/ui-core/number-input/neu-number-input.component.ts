@@ -299,10 +299,14 @@ export class NeuNumberInputComponent implements FormValueControl<number | null> 
     return typeof maximum === 'number' && Number.isFinite(maximum) ? maximum : null;
   });
   readonly committedValue = computed(() => (Number.isFinite(this.value()) ? this.value() : null));
+  private readonly editingCurrency = computed(
+    () => this._focused() && !this.isInteractionBlocked() && this.formatOptions().style === 'currency',
+  );
   readonly displayValue = computed(() => {
     const committed = this.committedValue();
     const draft = this.draft();
     if (draft && Object.is(draft.baseValue, committed)) return draft.rawText;
+    if (this.editingCurrency()) return this.editableText(committed);
     return committed === null ? '' : this.formatter().format(committed);
   });
   readonly ariaValueNow = computed(() => this.committedValue());
@@ -343,17 +347,31 @@ export class NeuNumberInputComponent implements FormValueControl<number | null> 
 
   onInput(event: Event): void {
     if (this.destroyed || this.isInteractionBlocked()) return;
-    const rawText = (event.target as HTMLInputElement).value;
+    const input = event.target as HTMLInputElement;
+    const rawText = input.value;
     const before = this.committedValue();
-    const parsed = this.parse(rawText);
+    const text = this.editingCurrency() ? this.currencyInput(input, event as InputEvent) : rawText;
+    const parsed = this.parse(text);
     if (parsed.state === 'valid' && !Object.is(parsed.value, before)) this.value.set(parsed.value);
     const committed = parsed.state === 'valid' ? parsed.value : before;
-    this.draft.set({ rawText, baseValue: committed });
+    let draft = text;
+    if (this.editingCurrency()) {
+      // A pasted display value must not reintroduce a currency symbol into the editor.
+      const symbols = this.symbols();
+      const hasAffix = symbols.removableAffixes.some((affix) => text.includes(affix));
+      if (hasAffix || (parsed.state === 'valid' && text.includes(symbols.group))) {
+        draft = parsed.state === 'valid' ? this.editableText(committed) : this.displayValue();
+        input.value = draft;
+      }
+    }
+    this.draft.set({ rawText: draft, baseValue: committed });
     this.inputDetail.emit({ rawText, value: committed, state: parsed.state });
   }
 
   onKeyDown(event: KeyboardEvent): void {
-    if (this.isInteractionBlocked()) return;
+    if (this.isInteractionBlocked() || event.isComposing) return;
+    // Home/End (including Shift+Home/End) navigate the currency text being edited.
+    if (this.editingCurrency() && (event.key === 'Home' || event.key === 'End')) return;
     if (event.key === 'ArrowUp') {
       event.preventDefault();
       this.increment();
@@ -385,11 +403,20 @@ export class NeuNumberInputComponent implements FormValueControl<number | null> 
   onFocus(): void {
     const input = this.nativeInput().nativeElement;
     this._focused.set(true);
-    const committed = this.committedValue();
+    if (this.editingCurrency()) {
+      const text = this.displayValue();
+      if (input.value !== text) {
+        // select() can trigger focus before the browser applies its selection.
+        // Select synchronously so a later pointer placement or End still wins.
+        input.value = text;
+        if (!input.matches(':active')) input.setSelectionRange(0, text.length);
+      }
+      return;
+    }
     // Native select() may focus before setting its selection. Rewriting value here
     // cancels that selection; a deferred rewrite can cancel a later select-all too.
     // Keep the visible text until the user edits; parsing accepts locale grouping.
-    this.draft.set({ rawText: input.value, baseValue: committed });
+    this.draft.set({ rawText: input.value, baseValue: this.committedValue() });
   }
 
   onFocusOut(event: FocusEvent): void {
@@ -406,7 +433,7 @@ export class NeuNumberInputComponent implements FormValueControl<number | null> 
 
   reset(): void {
     this.draft.set(null);
-    this._focused.set(false);
+    if (!this.editingCurrency()) this._focused.set(false);
   }
 
   private finishEditing(): void {
@@ -456,11 +483,36 @@ export class NeuNumberInputComponent implements FormValueControl<number | null> 
     return value.toString().replace('.', this.symbols().decimal);
   }
 
+  private currencyInput(input: HTMLInputElement, event: InputEvent): string {
+    // Decimal keyboards may send a dot even when the locale uses a comma.
+    const caret = input.selectionStart;
+    if (
+      event.inputType === 'insertText' &&
+      event.data === '.' &&
+      !event.isComposing &&
+      this.symbols().decimal === ',' &&
+      caret &&
+      input.value[caret - 1] === '.'
+    ) {
+      input.setRangeText(',', caret - 1, caret, 'end');
+    }
+    return input.value;
+  }
+
   private parse(rawText: string): ParseResult {
     const symbols = this.symbols();
     let text = rawText.trim().replace(/[\u200e\u200f\u061c]/gu, '');
-    for (const affix of symbols.removableAffixes) text = text.split(affix).join('');
-    text = text.trim();
+    for (const affix of symbols.removableAffixes) {
+      const index = text.indexOf(affix);
+      if (index < 0) continue;
+      const prefix = text.slice(0, index).trim();
+      const suffix = text.slice(index + affix.length).trim();
+      if (suffix && prefix && !['-', '+', symbols.minus, symbols.plus].includes(prefix)) {
+        return { state: 'invalid' };
+      }
+      text = prefix + suffix;
+      if (!text || text.includes(affix)) return { state: 'invalid' };
+    }
     if (text === '') return { state: 'valid', value: null };
     for (const [localized, ascii] of symbols.digits) text = text.split(localized).join(ascii);
     text = text.split(symbols.minus).join('-').split(symbols.plus).join('+').trim();
@@ -477,8 +529,10 @@ export class NeuNumberInputComponent implements FormValueControl<number | null> 
     const mantissa = exponentIndex < 0 ? text : text.slice(0, exponentIndex);
     const exponent = exponentIndex < 0 ? '' : text.slice(exponentIndex);
     if (mantissa.includes(symbols.group)) {
-      const integer = mantissa.replace(/^[+-]/, '').split(symbols.decimal)[0];
-      if (!this.hasValidGrouping(integer, symbols)) return { state: 'invalid' };
+      const [integer, fraction] = mantissa.replace(/^[+-]/, '').split(symbols.decimal);
+      if (!this.hasValidGrouping(integer, symbols) || fraction?.includes(symbols.group)) {
+        return { state: 'invalid' };
+      }
     }
     let normalized = mantissa;
     normalized = normalized.split(symbols.group).join('');
